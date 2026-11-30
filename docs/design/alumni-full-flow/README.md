@@ -80,6 +80,18 @@ Only these copies were changed (EPIC-POSTS, milestone M2); the cloud canvas does
 
 Outbound fundraising clicks are recorded but not shown to schools (decided 2026-11-24; POST-07 waits for Noah).
 
+## Reunions and events · November 30, 2026
+
+Only these copies were changed (EPIC-EVT, milestone M2). Nothing is built yet, and the cloud canvas doesn't have these screens. Spec: [`../reunions.md`](../reunions.md). Gab decided on 2026-11-27 that events live inside Posts, not on a separate Events page.
+
+| Design | Change |
+|---|---|
+| `Posts` | Redrawn as the built month timeline, now titled **News & events**. Adds an Events chip, teal event rows, a **Coming up** strip, the class-reunion helper card and a **Plan a reunion** button. The `helper` tweak hides the card. |
+| `EventNew`, `EventDetail`, `EventManage` | New alumni row **3R**, screens 3.8–3.10. 3.8 is the plan form. 3.9 is the event page with RSVP; its tweaks are `state` (published, pending, rejected, cancelled, full) and `viewer` (attendee, organizer). 3.10 is the organizer's attendee list with the cancel confirmation. |
+| `AdmPosts` | Adds Events and **Waiting for review** tabs, event rows, and a third chooser card, *Event or reunion*. |
+| `AdmPostEvent`, `AdmEventReview` | New A7.5 admin event form, which publishes at once. New A7.6 review page, where a reject needs a reason; its `viewer` tweak shows the reviewer's read-only view. |
+| `NavBar` | The alumni link **Posts** becomes **News & events**, as does the staff-alumnus menu item. |
+
 ## Rules drawn on the canvas
 
 - **School admin** sees every school admin page. **Reviewer** sees the dashboard, decides sign-ups, reads the roster, records and audit log; no record actions, exports, templates, staff or settings (ADR 0005).
@@ -143,6 +155,8 @@ Signed-out pages use the `guest` role: FR, Sign in and the proposed Join now act
 | **Built** · A7.2 News post (`AdmPostNews`) | `/admin/posts/new?kind=news`, `/admin/posts/[id]` | POST-02, POST-04 | `save_post`, `publish_post`, `unpublish_post`, `archive_post`, `delete_post`; covers in the private `post-covers` bucket |
 | **Built** · A7.3 Fundraising post (`AdmPostFundraising`) | `/admin/posts/new?kind=fundraising`, `/admin/posts/[id]` | POST-02, POST-06 | https check constraint on `school_posts` |
 | **Built** · A7.4 Preview (`AdmPostPreview`) | `/admin/posts/[id]/preview` | POST-02 | `school_posts` |
+| A7.5 New event (`AdmPostEvent`) | `/admin/posts/events/new`, `/admin/posts/events/[id]` | EVT-02, EVT-03, EVT-07 | `events` (EVT-01, not built); publishes at once for admins |
+| A7.6 Review an event (`AdmEventReview`) | `/admin/posts/events/[id]/review`; listed under the **Waiting for review** tab of A7.1 | EVT-04 | Approve or reject with a reason; school admins only, reviewers read |
 
 ### Alumni
 
@@ -158,9 +172,13 @@ Signed-out pages use the `guest` role: FR, Sign in and the proposed Join now act
 | **Built** · 3.2 Directory (`Directory`) | `/directory` | DIR-02 |
 | **Built** · 3.3 Profile and message (`Profile`) | `/profile/[id]` | DIR-03, CON-02 |
 | 3.4 Relay email (`RecipientEmail`) | email | CON-02 |
-| **Built** · 3.5 School posts (`Posts`) | `/posts`; a 404 and no nav entry when the school has no live post. The outbound button goes through `/posts/[id]/go`, which records the click. Built as a timeline grouped by month, not the canvas's card grid (`school-posts.md` §5) | POST-03 |
+| **Built** · 3.5 School posts (`Posts`) | `/posts`; a 404 and no nav entry when the school has no live post. The outbound button goes through `/posts/[id]/go`, which records the click. Built as a timeline grouped by month (`school-posts.md` §5); the canvas was redrawn as the timeline on 2026-11-30 | POST-03 |
 | **Built** · 3.6 News post (`PostDetail`) | `/posts/[id]`. Built as the timeline continued (day column, "Also in {month}"), not the canvas's card (`school-posts.md` §5) | POST-03 |
 | 3.7 School page (`SchoolPage`) | `/school`; hidden when the school filled in nothing | SCH-03 |
+| 3.5 with events (`Posts`, redrawn 2026-11-30) | `/posts` as **News & events**: event rows, Coming up and the class helper. With events, it always exists for active alumni | EVT-05, EVT-07, EVT-08 |
+| 3.8 Plan a reunion (`EventNew`) | `/posts/events/new?kind=reunion\|event` | EVT-02, EVT-03, EVT-07 |
+| 3.9 Event (`EventDetail`) | `/posts/events/[id]`; a 404 outside the audience | EVT-04, EVT-05 |
+| 3.10 Manage event (`EventManage`) | `/posts/events/[id]/manage`; organizers and school admins | EVT-02, EVT-05 |
 
 Implementation notes: A2.3 uses a dedicated route with dialog styling. The record edit route was added to cover the fields accepted by `admin_update_profile`; it is not drawn on the canvas. French admin copy and empty states need Noah’s language review.
 

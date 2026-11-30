@@ -16,7 +16,7 @@ button,input,select,textarea{font:inherit}
 button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:2px solid #7b1e3d;outline-offset:1px}
 </style>
 </helmet>
-<div style="min-height: 960px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column">
+<div style="min-height: 1100px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column">
   <dc-import name="NavBar" role="school_admin" active="admin" open="{{ false }}" hint-size="100%,66px"></dc-import>
   <div style="flex: 1; display: flex; flex-wrap: wrap">
     <nav aria-label="Admin" style="flex: 1 1 200px; max-width: 232px; background: #ffffff; border-right: 1px solid #e2e5ee; padding: 20px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
@@ -35,14 +35,14 @@ button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{out
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
         <div style="display: flex; flex-direction: column; gap: 6px">
           <h1 style="margin: 0; font-size: 28px; font-weight: 800">School posts</h1>
-          <p style="margin: 0; font-size: 15px; color: #3a4a70">News and fundraising for Herzliah alumni. Only published posts are visible to them.</p>
+          <p style="margin: 0; font-size: 15px; color: #3a4a70">News, fundraising and events for Herzliah alumni. Only published items are visible to them.</p>
         </div>
         <button type="button" aria-haspopup="dialog" aria-expanded="true" style="padding: 11px 20px; border-radius: 7px; border: 0; background: #7b1e3d; color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="font-size: 18px; line-height: 1">+</span>New post</button>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
         <section style="flex: 999 1 520px; min-width: 0; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; overflow: hidden">
           <div role="tablist" aria-label="Kind" style="display: flex; gap: 8px; padding: 16px; border-bottom: 1px solid #eef0f4; flex-wrap: wrap">
-            <a href="#" aria-current="true" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; background: #0b2159; color: #ffffff">All <span style="font-weight: 500; opacity: 0.8">5</span></a><a href="#" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; background: #ffffff; color: #0b2159; border: 1px solid #d5d9e3">News <span style="font-weight: 500; opacity: 0.8">2</span></a><a href="#" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; background: #ffffff; color: #0b2159; border: 1px solid #d5d9e3">Fundraising <span style="font-weight: 500; opacity: 0.8">3</span></a>
+            <a href="#" aria-current="true" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; background: #0b2159; color: #ffffff">All <span style="font-weight: 500; opacity: 0.8">9</span></a><a href="#" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; background: #ffffff; color: #0b2159; border: 1px solid #d5d9e3">News <span style="font-weight: 500; opacity: 0.8">2</span></a><a href="#" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; background: #ffffff; color: #0b2159; border: 1px solid #d5d9e3">Fundraising <span style="font-weight: 500; opacity: 0.8">3</span></a><a href="#" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; background: #ffffff; color: #0b2159; border: 1px solid #d5d9e3">Events <span style="font-weight: 500; opacity: 0.8">4</span></a><a href="AdmEventReview.dc.html" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; background: #fff4dc; color: #7a4b00; border: 1px solid #f1d48f">Waiting for review <span style="font-weight: 800">2</span></a>
           </div>
           <div style="overflow-x: auto">
           <table style="width: 100%; border-collapse: collapse; font-size: 14px">
@@ -50,6 +50,34 @@ button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{out
               <th scope="col" style="padding: 12px 16px; font-weight: 700">Title</th><th scope="col" style="padding: 12px 16px; font-weight: 700">Kind</th><th scope="col" style="padding: 12px 16px; font-weight: 700">Status</th><th scope="col" style="padding: 12px 16px; font-weight: 700">Date</th><th scope="col" style="padding: 12px 16px"><span style="position: absolute; left: -9999px">Actions</span></th>
             </tr></thead>
             <tbody>
+          <tr style="border-top: 1px solid #eef0f4">
+            <td style="padding: 14px 16px"><a href="AdmEventReview.dc.html" style="color: #0b2159; font-weight: 700; text-decoration: none">Class of 2014 — 12-year reunion</a><span style="display: block; font-size: 12px; color: #4a5575; margin-top: 3px">Dana Levy · Class of 2014 · sent Nov 29</span></td>
+            <td style="padding: 14px 16px"><span style="padding: 3px 9px; border-radius: 6px; background: #e0f1ef; color: #0f5c55; font-size: 12px; font-weight: 700">Event</span></td>
+            <td style="padding: 14px 16px"><span style="padding: 4px 10px; border-radius: 999px; background: #fff4dc; color: #7a4b00; font-size: 12px; font-weight: 700; white-space: nowrap">Pending review</span></td>
+            <td style="padding: 14px 16px; color: #4a5575">Event Jun 12, 2027</td>
+            <td style="padding: 14px 16px; text-align: right"><a href="AdmEventReview.dc.html" style="font-weight: 600">Review</a></td>
+          </tr>
+          <tr style="border-top: 1px solid #eef0f4">
+            <td style="padding: 14px 16px"><a href="AdmEventReview.dc.html" style="color: #0b2159; font-weight: 700; text-decoration: none">Alumni vs. students basketball</a><span style="display: block; font-size: 12px; color: #4a5575; margin-top: 3px">Ari Gold · Class of 2011 · sent Nov 30</span></td>
+            <td style="padding: 14px 16px"><span style="padding: 3px 9px; border-radius: 6px; background: #e0f1ef; color: #0f5c55; font-size: 12px; font-weight: 700">Event</span></td>
+            <td style="padding: 14px 16px"><span style="padding: 4px 10px; border-radius: 999px; background: #fff4dc; color: #7a4b00; font-size: 12px; font-weight: 700; white-space: nowrap">Pending review</span></td>
+            <td style="padding: 14px 16px; color: #4a5575">Event Mar 7, 2027</td>
+            <td style="padding: 14px 16px; text-align: right"><a href="AdmEventReview.dc.html" style="font-weight: 600">Review</a></td>
+          </tr>
+          <tr style="border-top: 1px solid #eef0f4">
+            <td style="padding: 14px 16px"><a href="AdmPostEvent.dc.html" style="color: #0b2159; font-weight: 700; text-decoration: none">Alumni Hanukkah party</a><span style="display: block; font-size: 12px; color: #4a5575; margin-top: 3px">Organized by the school · 64 going</span></td>
+            <td style="padding: 14px 16px"><span style="padding: 3px 9px; border-radius: 6px; background: #e0f1ef; color: #0f5c55; font-size: 12px; font-weight: 700">Event</span></td>
+            <td style="padding: 14px 16px"><span style="padding: 4px 10px; border-radius: 999px; background: #e3f3e8; color: #1b5e33; font-size: 12px; font-weight: 700; white-space: nowrap">Published</span></td>
+            <td style="padding: 14px 16px; color: #4a5575">Event Dec 17, 2026</td>
+            <td style="padding: 14px 16px; text-align: right"><a href="AdmPostEvent.dc.html" style="font-weight: 600">Edit</a></td>
+          </tr>
+          <tr style="border-top: 1px solid #eef0f4">
+            <td style="padding: 14px 16px"><a href="AdmPostEvent.dc.html" style="color: #0b2159; font-weight: 700; text-decoration: none">Young alumni networking night</a><span style="display: block; font-size: 12px; color: #4a5575; margin-top: 3px">Noam Azoulay · Class of 2019 · 27 going · edited after approval</span></td>
+            <td style="padding: 14px 16px"><span style="padding: 3px 9px; border-radius: 6px; background: #e0f1ef; color: #0f5c55; font-size: 12px; font-weight: 700">Event</span></td>
+            <td style="padding: 14px 16px"><span style="padding: 4px 10px; border-radius: 999px; background: #e3f3e8; color: #1b5e33; font-size: 12px; font-weight: 700; white-space: nowrap">Published</span></td>
+            <td style="padding: 14px 16px; color: #4a5575">Event Jan 21, 2027</td>
+            <td style="padding: 14px 16px; text-align: right"><a href="AdmPostEvent.dc.html" style="font-weight: 600">Edit</a></td>
+          </tr>
           <tr style="border-top: 1px solid #eef0f4">
             <td style="padding: 14px 16px"><a href="AdmPostFundraising.dc.html" style="color: #0b2159; font-weight: 700; text-decoration: none">Library campaign 2027</a></td>
             <td style="padding: 14px 16px"><span style="padding: 3px 9px; border-radius: 6px; background: #f1dce3; color: #611630; font-size: 12px; font-weight: 700">Fundraising</span></td>
@@ -99,13 +127,17 @@ button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{out
             <span style="display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 15px">Fundraising</span>
             <span style="font-size: 13px; color: #3a4a70; line-height: 1.45">A short card that links to your school's donation page. No money goes through the network.</span>
           </a>
+          <a href="AdmPostEvent.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid #d5d9e3; border-radius: 10px; text-decoration: none; color: #0b2159">
+            <span style="display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 15px">Event or reunion</span>
+            <span style="font-size: 13px; color: #3a4a70; line-height: 1.45">A date alumni can RSVP to. Publishes at once when you create it.</span>
+          </a>
         </div>
       </div>
     </main>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

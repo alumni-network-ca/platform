@@ -600,10 +600,10 @@
     },
     "AdmPosts.dc.html": {
       "expand": "fill",
-      "h": 960,
+      "h": 1100,
       "is_interactive": true,
       "page": "school-admin",
-      "title": "A7.1 School posts — list and new-post chooser",
+      "title": "A7.1 School posts — list with Events and Waiting for review, chooser",
       "w": 1280,
       "x": 0,
       "y": 8280
@@ -640,10 +640,10 @@
     },
     "Posts.dc.html": {
       "expand": "fill",
-      "h": 1100,
+      "h": 1400,
       "is_interactive": true,
       "page": "alumni",
-      "title": "3.5 School posts — All / News / Fundraising",
+      "title": "3.5 News & events — timeline with events, Coming up, class helper",
       "w": 1280,
       "x": 6800,
       "y": 3000
@@ -667,6 +667,56 @@
       "w": 1280,
       "x": 9520,
       "y": 3000
+    },
+    "EventNew.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "page": "alumni",
+      "title": "3.8 Plan a reunion — kind, form, audience (tweak: kind)",
+      "w": 1280,
+      "x": 0,
+      "y": 4900
+    },
+    "EventDetail.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "alumni",
+      "title": "3.9 Event — RSVP (tweaks: state, viewer)",
+      "w": 1280,
+      "x": 1360,
+      "y": 4900
+    },
+    "EventManage.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "alumni",
+      "title": "3.10 Manage event — totals, attendees, cancel (tweak: confirm)",
+      "w": 1280,
+      "x": 2720,
+      "y": 4900
+    },
+    "AdmPostEvent.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "school-admin",
+      "title": "A7.5 New event — admin form, publishes at once",
+      "w": 1280,
+      "x": 5940,
+      "y": 8280
+    },
+    "AdmEventReview.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "school-admin",
+      "title": "A7.6 Review an event — approve or reject with reason (tweak: viewer)",
+      "w": 1280,
+      "x": 7300,
+      "y": 8280
     }
   },
   "createdOnFiles": {
@@ -702,7 +752,10 @@
     "admInviteNeeds",
     "adm7",
     "admPostsRules",
-    "alumniPostsRules"
+    "alumniPostsRules",
+    "alumniEvents",
+    "alumniEventsRules",
+    "admEventsRules"
   ],
   "notes": {
     "adm5": {
@@ -920,6 +973,31 @@
       "w": 420,
       "x": 9520,
       "y": 3000
+    },
+    "alumniEvents": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "alumni",
+      "text": "3R · Reunions and events (M2, EPIC-EVT)",
+      "w": 240,
+      "x": 0,
+      "y": 4600
+    },
+    "alumniEventsRules": {
+      "fill": "blue",
+      "page": "alumni",
+      "text": "Reunions and events\n\nEvents live inside News & events (/posts), stored in their own table.\n\nAn alumnus's event waits for a school admin's approval; an admin's publishes at once.\n\nOnly the audience (whole school, graduation years or invite list) sees an event, even by link.\n\nOrganizers see totals, and names only where profile visibility allows. Never contact details.\n\nSpec: docs/design/reunions.md",
+      "w": 420,
+      "x": 4080,
+      "y": 4900
+    },
+    "admEventsRules": {
+      "fill": "blue",
+      "page": "school-admin",
+      "text": "Events in School posts\n\nAlumni events land in Waiting for review. Approve, or reject with a required reason the organizer receives.\n\nReviewers can open the review page but can't decide.\n\nAdmins can edit or cancel any event of the school.\n\nSpec: docs/design/reunions.md",
+      "w": 420,
+      "x": 8660,
+      "y": 8280
     }
   },
   "order": [
@@ -949,6 +1027,9 @@
     "Posts.dc.html",
     "PostDetail.dc.html",
     "SchoolPage.dc.html",
+    "EventNew.dc.html",
+    "EventDetail.dc.html",
+    "EventManage.dc.html",
     "AdmDashboard.dc.html",
     "AdmQueue.dc.html",
     "AdmReview.dc.html",
@@ -976,6 +1057,8 @@
     "AdmPostNews.dc.html",
     "AdmPostFundraising.dc.html",
     "AdmPostPreview.dc.html",
+    "AdmPostEvent.dc.html",
+    "AdmEventReview.dc.html",
     "SaSchools.dc.html",
     "SaCreate.dc.html",
     "SaSetup.dc.html",

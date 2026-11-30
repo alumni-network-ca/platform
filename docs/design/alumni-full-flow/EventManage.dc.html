@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manage event</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7b1e3d}a:hover{color:#611630}
+button,input,select,textarea{font:inherit}
+button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:2px solid #7b1e3d;outline-offset:1px}
+</style>
+</helmet>
+<div style="min-height: 1100px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column; position: relative">
+  <dc-import name="NavBar" role="alumnus" active="news &amp; events" open="{{ false }}" hint-size="100%,66px"></dc-import>
+  <main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+    <a href="EventDetail.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">← Back to the event</a>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; gap: 8px; align-items: center"><span style="padding: 3px 9px; border-radius: 6px; background: #e0f1ef; color: #0f5c55; font-size: 12px; font-weight: 700">Reunion · Class of 2014</span><span style="padding: 4px 10px; border-radius: 999px; background: #e3f3e8; color: #1b5e33; font-size: 12px; font-weight: 700">Published</span></div>
+        <h1 style="margin: 0; font-size: 28px; font-weight: 800">Class of 2014 — 12-year reunion</h1>
+        <p style="margin: 0; font-size: 15px; color: #3a4a70">Sat, Jun 12, 2027 · 7:00 pm · Le Windsor ballrooms</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <a href="EventNew.dc.html" style="padding: 10px 16px; border-radius: 7px; border: 1px solid #8a93ab; background: #ffffff; color: #0b2159; font-weight: 700; font-size: 14px; text-decoration: none">Edit event</a>
+        <button type="button" style="padding: 10px 16px; border-radius: 7px; border: 1px solid #8a93ab; background: #ffffff; color: #0b2159; font-weight: 700; font-size: 14px; cursor: pointer">Add co-organizer</button>
+        <button type="button" onClick="{{askCancel}}" style="padding: 10px 16px; border-radius: 7px; border: 1px solid #d9a3b2; background: #ffffff; color: #a1173b; font-weight: 700; font-size: 14px; cursor: pointer">Cancel event</button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
+      <sc-for list="{{totals}}" as="t" hint-placeholder-count="5">
+        <div style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #3a4a70">{{t.label}}</span><strong style="font-size: 26px; font-weight: 800">{{t.value}}</strong><span style="font-size: 12px; color: #4a5575">{{t.sub}}</span></div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 999 1 600px; min-width: 0; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; overflow: hidden">
+        <div role="tablist" aria-label="Answer" style="display: flex; gap: 8px; padding: 16px; border-bottom: 1px solid #eef0f4; flex-wrap: wrap">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.pick}}" aria-selected="{{t.on}}" role="tab" style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}; border: 1px solid {{t.border}}">{{t.label}} <span style="font-weight: 500; opacity: 0.8">{{t.n}}</span></button></sc-for>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="text-align: left; color: #4a5575; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">
+            <th scope="col" style="padding: 12px 16px; font-weight: 700">Name</th><th scope="col" style="padding: 12px 16px; font-weight: 700">Class</th><th scope="col" style="padding: 12px 16px; font-weight: 700">Guests</th><th scope="col" style="padding: 12px 16px; font-weight: 700">Note</th><th scope="col" style="padding: 12px 16px; font-weight: 700">Answered</th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+              <tr style="border-top: 1px solid #eef0f4">
+                <td style="padding: 13px 16px; font-weight: 700">{{r.name}}</td>
+                <td style="padding: 13px 16px; color: #3a4a70">{{r.cls}}</td>
+                <td style="padding: 13px 16px; color: #3a4a70">{{r.guests}}</td>
+                <td style="padding: 13px 16px; color: #3a4a70">{{r.note}}</td>
+                <td style="padding: 13px 16px; color: #4a5575">{{r.when}}</td>
+              </tr>
+            </sc-for>
+            <tr style="border-top: 1px solid #eef0f4; background: #f7f7f6">
+              <td colspan="5" style="padding: 13px 16px; color: #3a4a70"><strong style="font-weight: 700">{{hiddenCount}} people with private profiles</strong> also answered. They count in the totals; their names stay hidden.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <aside style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px">
+        <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 700">Organizers</h2>
+          <span style="font-size: 14px">Dana Levy (you) · 2014</span>
+          <span style="font-size: 14px">Maya Benoit · 2014</span>
+          <span style="font-size: 12px; color: #4a5575">Herzliah staff can also edit or cancel this event.</span>
+        </section>
+        <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 700">Message attendees</h2>
+          <span style="font-size: 13px; color: #3a4a70; line-height: 1.5">Updates go out as event emails, so nobody's address is shared with you. Changing the date, time or place emails everyone who answered automatically.</span>
+          <button type="button" disabled style="padding: 10px 16px; border-radius: 7px; border: 1px solid #d5d9e3; background: #f7f7f6; color: #8a93ab; font-weight: 700; font-size: 14px">Coming with event emails</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <sc-if value="{{confirming}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; background: rgba(11,33,89,0.45); display: flex; align-items: flex-start; justify-content: center; padding-top: 220px">
+      <div role="alertdialog" aria-labelledby="cx-t" style="width: 460px; background: #ffffff; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(11,33,89,0.3)">
+        <h2 id="cx-t" style="margin: 0; font-size: 19px; font-weight: 800">Cancel “Class of 2014 — 12-year reunion”?</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #3a4a70">Everyone who answered (62 people) gets an email. The page stays up, marked cancelled. You can't undo this.</p>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Message to include <span style="font-weight: 400; color: #4a5575">(optional)</span><textarea rows="3" style="padding: 9px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff">The venue cancelled on us. We'll pick a new date soon!</textarea></label>
+        <div style="display: flex; gap: 10px; justify-content: flex-end">
+          <button type="button" onClick="{{keep}}" style="padding: 10px 16px; border-radius: 7px; border: 1px solid #8a93ab; background: #ffffff; color: #0b2159; font-weight: 700; font-size: 14px; cursor: pointer">Keep event</button>
+          <a href="EventDetail.dc.html" style="padding: 10px 16px; border-radius: 7px; background: #a1173b; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none">Cancel event</a>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"confirm":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'going', confirming: null };
+  }
+  renderVals() {
+    var self = this;
+    var tab = this.state.tab;
+    var data = {
+      going: [['Dana Levy (you)', '2014', '1', '', 'Nov 20'], ['Maya Benoit', '2014', '1', '', 'Nov 20'], ['Noam Azoulay', '2014', '0', 'Flying in from Tel Aviv!', 'Nov 21'], ['Léa Tremblay', '2014', '1', 'Vegetarian for my partner, please!', 'Nov 22'], ['Ari Gold', '2014', '0', '', 'Nov 24'], ['Sarah Cohen', '2014', '2', '', 'Nov 26']],
+      maybe: [['Daniel Amar', '2014', '0', 'Depends on work travel', 'Nov 23'], ['Rachel Ohayon', '2014', '1', '', 'Nov 25']],
+      no: [['Jonathan Sebag', '2014', '—', 'Wedding that weekend, have fun!', 'Nov 21']]
+    };
+    var hidden = { going: 35, maybe: 10, no: 8 };
+    var tabs = [['going', 'Going', 41], ['maybe', 'Maybe', 12], ['no', "Can't go", 9]].map(function (t) {
+      var on = t[0] === tab;
+      return { label: t[1], n: t[2], on: on, bg: on ? '#0b2159' : '#ffffff', fg: on ? '#ffffff' : '#0b2159', border: on ? '#0b2159' : '#d5d9e3', pick: function () { self.setState({ tab: t[0] }); } };
+    });
+    var confirming = this.state.confirming === null ? !!this.props.confirm : this.state.confirming;
+    return {
+      totals: [
+        { label: 'Going', value: '41', sub: '+ 19 guests = 60 people' },
+        { label: 'Maybe', value: '12', sub: '+ 4 guests' },
+        { label: "Can't go", value: '9', sub: '' },
+        { label: 'Not answered', value: '22', sub: 'of the Class of 2014 on the network' },
+        { label: 'Spots left', value: '90', sub: 'of 150' }
+      ],
+      tabs: tabs,
+      rows: data[tab].map(function (r) { return { name: r[0], cls: r[1], guests: r[2], note: r[3] || '—', when: r[4] }; }),
+      hiddenCount: hidden[tab],
+      confirming: confirming,
+      askCancel: function () { self.setState({ confirming: true }); },
+      keep: function () { self.setState({ confirming: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

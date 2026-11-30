@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Event</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7b1e3d}a:hover{color:#611630}
+button,input,select,textarea{font:inherit}
+button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:2px solid #7b1e3d;outline-offset:1px}
+</style>
+</helmet>
+<div style="min-height: 1200px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column">
+  <dc-import name="NavBar" role="alumnus" active="news &amp; events" open="{{ false }}" hint-size="100%,66px"></dc-import>
+  <main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 18px">
+    <a href="Posts.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">← News &amp; events</a>
+
+    <sc-if value="{{hasBanner}}" hint-placeholder-val="{{false}}">
+      <div role="status" style="display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; padding: 14px 18px; border-radius: 10px; background: {{bannerBg}}; border: 1px solid {{bannerBorder}}; color: {{bannerFg}}">
+        <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5"><strong style="font-size: 15px; font-weight: 800">{{bannerTitle}}</strong><span>{{bannerText}}</span></div>
+        <sc-if value="{{bannerAction}}" hint-placeholder-val="{{false}}"><a href="EventNew.dc.html" style="padding: 9px 16px; border-radius: 7px; background: #7b1e3d; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none">Edit and resend</a></sc-if>
+      </div>
+    </sc-if>
+
+    <div role="img" aria-label="Class of 2014 reunion cover" style="height: 260px; border-radius: 12px; background: linear-gradient(135deg, #0f5c55 0%, #4fa39a 100%); opacity: {{coverOpacity}}"></div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+      <article style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span style="padding: 3px 9px; border-radius: 6px; background: #e0f1ef; color: #0f5c55; font-size: 12px; font-weight: 700">Reunion · Class of 2014</span><sc-if value="{{hasChip}}" hint-placeholder-val="{{false}}"><span style="padding: 4px 10px; border-radius: 999px; background: {{chipBg}}; color: {{chipFg}}; font-size: 12px; font-weight: 700">{{chip}}</span></sc-if></div>
+        <h1 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.2; text-decoration: {{titleDeco}}">Class of 2014 — 12-year reunion</h1>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: #23325c">
+          <span style="display: flex; gap: 10px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5c55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><strong style="font-weight: 700">Sat, Jun 12, 2027 · 7:00–11:00 pm</strong></span>
+          <span style="display: flex; gap: 10px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5c55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>Le Windsor ballrooms · 1170 Peel St, Montreal</span>
+          <span style="display: flex; gap: 10px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5c55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.6 5.2"></path></svg>Organized by <a href="Profile.dc.html" style="font-weight: 700">Dana Levy</a> and <a href="Profile.dc.html" style="font-weight: 700">Maya Benoit</a> · Class of 2014</span>
+        </div>
+        <div style="font-size: 16px; line-height: 1.65; color: #23325c; max-width: 680px; display: flex; flex-direction: column; gap: 12px">
+          <p style="margin: 0">It's been 12 years! Join the Class of 2014 for drinks, dinner and the slideshow we promised at graduation. Partners welcome.</p>
+          <p style="margin: 0">Dinner is served at 8:00. Tickets cover dinner and two drinks; the rest goes to the Herzliah scholarship fund.</p>
+        </div>
+        <sc-if value="{{showWho}}" hint-placeholder-val="{{true}}">
+          <section aria-labelledby="who" style="display: flex; flex-direction: column; gap: 12px; padding-top: 18px; border-top: 1px solid #e2e5ee">
+            <h2 id="who" style="margin: 0; font-size: 17px; font-weight: 800">Who's going <span style="font-weight: 500; color: #4a5575">· 41</span></h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <sc-for list="{{people}}" as="p" hint-placeholder-count="6"><a href="Profile.dc.html" style="display: inline-flex; gap: 8px; align-items: center; padding: 5px 12px 5px 5px; border-radius: 999px; background: #ffffff; border: 1px solid #e2e5ee; color: #0b2159; text-decoration: none; font-size: 13px; font-weight: 600"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: {{p.bg}}; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{p.ini}}</span>{{p.name}}</a></sc-for>
+              <span style="display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; background: #eef0f4; color: #3a4a70; font-size: 13px; font-weight: 600">+ 35 others</span>
+            </div>
+            <span style="font-size: 12px; color: #4a5575">Names show only for alumni whose profile is visible to verified alumni.</span>
+          </section>
+        </sc-if>
+      </article>
+
+      <aside style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px">
+        <sc-if value="{{isOrganizer}}" hint-placeholder-val="{{false}}">
+          <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 15px; font-weight: 700">You're organizing this</h2>
+            <sc-if value="{{orgLive}}" hint-placeholder-val="{{true}}"><div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center">
+              <span style="padding: 10px 4px; border-radius: 8px; background: #f4fbfa"><strong style="display: block; font-size: 20px; font-weight: 800">41</strong><span style="font-size: 12px; color: #3a4a70">going</span></span>
+              <span style="padding: 10px 4px; border-radius: 8px; background: #f7f7f6"><strong style="display: block; font-size: 20px; font-weight: 800">12</strong><span style="font-size: 12px; color: #3a4a70">maybe</span></span>
+              <span style="padding: 10px 4px; border-radius: 8px; background: #f7f7f6"><strong style="display: block; font-size: 20px; font-weight: 800">9</strong><span style="font-size: 12px; color: #3a4a70">can't go</span></span>
+            </div>
+            <a href="EventManage.dc.html" style="padding: 11px 20px; border-radius: 7px; background: #7b1e3d; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; text-align: center">Manage event</a></sc-if>
+            <sc-if value="{{orgWaiting}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #3a4a70; line-height: 1.45">Alumni can answer once Herzliah approves it. You can still edit it, or withdraw it.</span></sc-if>
+            <a href="EventNew.dc.html" style="padding: 10px 16px; border-radius: 7px; border: 1px solid #8a93ab; background: #ffffff; color: #0b2159; font-weight: 700; font-size: 14px; text-decoration: none; text-align: center">Edit</a>
+            <sc-if value="{{orgWaiting}}" hint-placeholder-val="{{false}}"><button type="button" style="padding: 10px 16px; border-radius: 7px; border: 0; background: transparent; color: #a1173b; font-weight: 700; font-size: 14px; cursor: pointer">Withdraw</button></sc-if>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{showRsvp}}" hint-placeholder-val="{{true}}">
+          <section aria-labelledby="rsvp" style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; opacity: {{rsvpOpacity}}">
+            <h2 id="rsvp" style="margin: 0; font-size: 15px; font-weight: 700">{{rsvpHeading}}</h2>
+            <div role="radiogroup" aria-label="Your answer" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px">
+              <sc-for list="{{answers}}" as="a" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{a.on}}" aria-disabled="{{a.off}}" onClick="{{a.pick}}" style="padding: 10px 6px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; background: {{a.bg}}; color: {{a.fg}}; border: 1px solid {{a.border}}; text-decoration: {{a.deco}}">{{a.label}}</button></sc-for>
+            </div>
+            <sc-if value="{{full}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #7a4b00; background: #fff4dc; padding: 8px 10px; border-radius: 7px">This event is full. You can still answer Maybe; the organizers see it.</span></sc-if>
+            <sc-if value="{{answered}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <label style="display: flex; justify-content: space-between; align-items: center; font-size: 14px">Guests you're bringing<select aria-label="Guests" style="padding: 7px 10px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; background: #ffffff"><option>0</option><option selected>1</option><option>2</option></select></label>
+                <textarea aria-label="Note to the organizers" rows="2" placeholder="Note to the organizers (optional)" style="padding: 9px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff; resize: vertical">Vegetarian for my partner, please!</textarea>
+              </div>
+            </sc-if>
+            <a href="#" style="display: inline-flex; gap: 8px; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 7px; border: 1px solid #8a93ab; background: #ffffff; color: #0b2159; font-weight: 700; font-size: 14px; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"></path></svg>Add to calendar</a>
+            <span style="font-size: 12px; color: #4a5575; text-align: center">{{spots}}</span>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{showTickets}}" hint-placeholder-val="{{true}}">
+        <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 700">Tickets</h2>
+          <span style="font-size: 14px; color: #3a4a70; line-height: 1.45">$85 per person, sold by the organizers on lu.ma.</span>
+          <span style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: #f7f7f6; border: 1px solid #e2e5ee; font-size: 13px; line-height: 1.5; color: #3a4a70">You will leave Herzliah Alumni Network. Tickets are sold by the organizers, not by the network.</span>
+          <a href="#" style="padding: 10px 16px; border-radius: 7px; background: #0b2159; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; text-align: center">Get tickets on lu.ma ↗</a>
+        </section>
+        </sc-if>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["published","pending","rejected","cancelled","full"],"default":"published"},"viewer":{"editor":"enum","options":["attendee","organizer"],"default":"attendee"},"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { answer: 'going' };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.props.state || 'published';
+    var organizer = this.props.viewer === 'organizer' || st === 'pending' || st === 'rejected';
+    var full = st === 'full';
+    var live = st === 'published' || st === 'full';
+    var answer = full && this.state.answer === 'going' ? 'maybe' : this.state.answer;
+    var banners = {
+      pending: ['#fff4dc', '#f1d48f', '#5c3900', 'Waiting for Herzliah to review', 'Only you, your co-organizers and school staff can see this event. You will get an email when it is approved, usually within two school days.', false],
+      rejected: ['#fbe4e8', '#efb3c0', '#7d1230', 'Herzliah didn’t approve this event', 'Reason from Ruth Klein: “Please don’t collect scholarship gifts through ticket sales. Link to our Library campaign post for donations instead. Happy to approve once that’s fixed.”', true],
+      cancelled: ['#eef0f4', '#d5d9e3', '#23325c', 'This event was cancelled', 'Cancelled on Nov 28, 2026 by the organizers. Everyone who answered got an email.', false]
+    };
+    var b = banners[st];
+    var chips = { pending: ['Pending review', '#fff4dc', '#7a4b00'], rejected: ['Rejected', '#fbe4e8', '#a1173b'], cancelled: ['Cancelled', '#eef0f4', '#4a5575'], full: ['Full', '#fff4dc', '#7a4b00'] };
+    var c = chips[st];
+    var answers = [['going', 'Going'], ['maybe', 'Maybe'], ['no', "Can't go"]].map(function (a) {
+      var off = full && a[0] === 'going';
+      var on = a[0] === answer;
+      return { label: a[1], on: on, off: off, deco: off ? 'line-through' : 'none',
+        bg: on ? '#0f5c55' : (off ? '#f7f7f6' : '#ffffff'), fg: on ? '#ffffff' : (off ? '#8a93ab' : '#0b2159'), border: on ? '#0f5c55' : '#c8cfdf',
+        pick: function () { if (!off && live) self.setState({ answer: a[0] }); } };
+    });
+    var people = [['Dana Levy', 'DL', '#eab6ce'], ['Maya Benoit', 'MB', '#c9d6f2'], ['Noam Azoulay', 'NA', '#d9cdf3'], ['Léa Tremblay', 'LT', '#cfe8d8'], ['Ari Gold', 'AG', '#f4dfb8'], ['Sarah Cohen', 'SC', '#c9d6f2']].map(function (p) { return { name: p[0], ini: p[1], bg: p[2] }; });
+    var labels = { going: "You're going", maybe: 'You answered Maybe', no: "You can't go" };
+    return {
+      hasBanner: !!b, bannerBg: b ? b[0] : '', bannerBorder: b ? b[1] : '', bannerFg: b ? b[2] : '', bannerTitle: b ? b[3] : '', bannerText: b ? b[4] : '', bannerAction: b ? b[5] : false,
+      hasChip: !!c, chip: c ? c[0] : '', chipBg: c ? c[1] : '', chipFg: c ? c[2] : '',
+      titleDeco: st === 'cancelled' ? 'line-through' : 'none',
+      coverOpacity: st === 'cancelled' ? '0.45' : '1',
+      isOrganizer: organizer && st !== 'cancelled',
+      orgLive: live,
+      showTickets: st !== 'cancelled',
+      orgWaiting: !live,
+      showRsvp: live && !organizer,
+      spots: full ? 'No spots left of 150 · 22 classmates haven’t answered' : '90 spots left of 150 · 22 classmates haven’t answered',
+      rsvpOpacity: live ? '1' : '0.5',
+      rsvpHeading: live ? labels[answer] : 'Answers open once the event is approved',
+      answers: answers,
+      answered: live,
+      full: full,
+      showWho: live,
+      people: people
+    };
+  }
+}
+</script>
+</body>
+</html>

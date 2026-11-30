@@ -47,7 +47,7 @@ inactive = `#d2d7e4`, 500):
 | Nav role | Links |
 |---|---|
 | guest, applicant, invitee | none |
-| alumnus | Home · Directory · Posts (only when the school has a published post; EPIC-POSTS, [`school-posts.md`](school-posts.md)) · School (only when the school filled in its page; EPIC-SCHOOL, SCH-03) |
+| alumnus | Home · Directory · News & events (always, once events exist: active alumni can plan one; until then only when the school has a published post. EPIC-POSTS and EPIC-EVT, [`school-posts.md`](school-posts.md), [`reunions.md`](reunions.md); drawn 2026-11-30, not built) · School (only when the school filled in its page; EPIC-SCHOOL, SCH-03) |
 | reviewer, school_admin | Admin (badge = pending sign-ups) · Directory |
 | platform_admin | Schools · Support (badge = active grants) · Health |
 
@@ -125,7 +125,7 @@ exist yet and leave a TODO with the backlog key.
 - Sign out
 
 **school_admin or reviewer with `alsoAlumnus`** — status line "{School} · Class of {year}"; insert after *Admin*:
-- *You are also an alumnus*: Alumni home → `/home` · My alumni profile → `/me` · Browse as an alumnus → `/directory` · School posts → `/posts` (only when the school has a published post)
+- *You are also an alumnus*: Alumni home → `/home` · My alumni profile → `/me` · Browse as an alumnus → `/directory` · News & events → `/posts` (only when the school has a published post; once events are built, always)
 
 **platform_admin** — status line "All schools" (purple)
 - *Console*: Schools (chip = count) · Support access (chip "{n} active", warn) · Platform health (chip "{n} alert(s)" when any, warn)
