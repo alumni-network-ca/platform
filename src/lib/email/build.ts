@@ -11,6 +11,8 @@ import { serverEnv } from "@/config/env/server";
 import { secrets } from "@/config/env/secrets";
 import { PermanentDataError, PermanentEmailError } from "@/lib/email/errors";
 import { renderEmail } from "@/lib/email/render";
+import { placeLabel, whenLabel } from "@/lib/events/events";
+import { translations } from "@/lib/i18n";
 import { schoolBranding } from "@/lib/school";
 import { schoolPrimary } from "@/lib/theme";
 import { schoolUrl, type Origin } from "@/lib/tenant/address";
@@ -119,6 +121,11 @@ export async function buildEmail(
       row.template_key === "post_published" && row.subject_id
         ? schoolUrl(origin, school.data.slug, `/posts/${row.subject_id}`)
         : null,
+    // Event emails (EVT-06): the event's page, which asks a signed-out reader to sign in first.
+    event_link:
+      row.template_key.startsWith("event_") && row.subject_id
+        ? schoolUrl(origin, school.data.slug, `/posts/events/${row.subject_id}`)
+        : null,
   };
   const rendered = renderEmail(template.data, values, {
     networkName: brand.networkName,
@@ -139,6 +146,7 @@ export async function buildEmail(
 async function loadSubject(client: OutboxClient, row: OutboxRow): Promise<Placeholders> {
   if (!row.subject_id) throw new PermanentDataError("outbox row has no subject");
   if (row.template_key === "post_published") return loadPost(client, row, row.subject_id);
+  if (row.template_key.startsWith("event_")) return loadEvent(client, row, row.subject_id);
   if (row.template_key.startsWith("access_")) {
     const { data, error } = await client
       .from("access_requests")
@@ -195,5 +203,57 @@ async function loadPost(
     first_name: person.data?.preferred_name?.trim() || person.data?.first_name || "",
     post_title: post.data.title,
     post_excerpt: post.data.summary,
+  };
+}
+
+/** The state each event email needs when it is sent: an announcement or a reminder for a live event only, and so on. */
+const EVENT_STATUS: Record<string, readonly string[]> = {
+  event_published: ["published"],
+  event_reminder: ["published"],
+  event_rsvp: ["published"],
+  event_changed: ["published"],
+  event_approved: ["published"],
+  event_rejected: ["rejected"],
+  event_cancelled: ["cancelled"],
+};
+
+/**
+ * An event email (EVT-06): the event's title, date, place, and the reason or the cancellation message, with the
+ * recipient's first name. Never another attendee. An email whose event moved on (cancelled before a reminder went
+ * out, approved after a rejection) is dropped rather than sent out of date.
+ */
+async function loadEvent(
+  client: OutboxClient,
+  row: OutboxRow,
+  eventId: string,
+): Promise<Placeholders> {
+  const [event, person] = await Promise.all([
+    client
+      .from("events")
+      .select(
+        "title, starts_at, ends_at, place_name, place_address, online_url, status, review_reason, cancel_message",
+      )
+      .eq("id", eventId)
+      .maybeSingle(),
+    client
+      .from("alumni_profiles")
+      .select("first_name, preferred_name")
+      .eq("institution_id", row.institution_id!)
+      .eq("user_id", row.to_user_id ?? "")
+      .maybeSingle(),
+  ]);
+  if (event.error) throw new Error(`event lookup failed: ${event.error.code}`);
+  if (person.error) throw new Error(`profile lookup failed: ${person.error.code}`);
+  if (!event.data) throw new PermanentDataError("the event no longer exists");
+  if (!EVENT_STATUS[row.template_key]?.includes(event.data.status))
+    throw new PermanentDataError("the event changed before this email went out");
+  const lang = row.locale === "fr" ? "fr-CA" : "en-CA";
+  return {
+    first_name: person.data?.preferred_name?.trim() || person.data?.first_name || "",
+    event_title: event.data.title,
+    event_when: whenLabel(event.data.starts_at, event.data.ends_at, lang),
+    event_place: placeLabel(event.data) ?? translations[row.locale].events.onlineEvent,
+    reason: row.template_key === "event_rejected" ? event.data.review_reason : null,
+    message: row.template_key === "event_cancelled" ? event.data.cancel_message : null,
   };
 }

@@ -475,7 +475,7 @@ describe("navModel", () => {
       });
       expect(menu(withPosts)[1]).toEqual([
         "alsoAlumnus",
-        ["alumniHome", "myAlumniProfile", "browseAsAlumnus", "schoolPosts"],
+        ["alumniHome", "myAlumniProfile", "browseAsAlumnus", "posts"],
       ]);
       expect(model.account?.sections[1]?.title).toBe("You are also an alumnus");
     });

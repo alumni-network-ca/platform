@@ -22,6 +22,7 @@ Decisions marked **Accepted** were settled by the partners on 2026-10-26. Noah c
 | DEC-14 | Tenancy by subdomain | `herzliah.alumninetwork.ca`; the bare `alumninetwork.ca` hosts the landing page; `admin.alumninetwork.ca` hosts the system-admin console (amended 2026-11-09). | Accepted | MT1, MT3 | [0001](adr/0001-tenancy-by-subdomain.md) |
 | DEC-15 | Sign-in method | A one-time code sent by email; no passwords. After sign-in, each person lands on their home page for their role and state (2026-10-27). Amended by DEC-16; since 2026-11-01 an onboarded alumnus's home is `/home` (DIR-06). | Accepted | S1, S4, F9 | [0014](adr/0014-passwordless-sign-in.md) |
 | DEC-16 | Password option | People can also sign in with a password, set after a code sign-in; no reset link: a forgotten password is replaced after signing in with a code (2026-10-27). | Accepted | S1, S4, F9 | [0015](adr/0015-optional-password.md) |
+| DEC-17 | Review of events created by alumni | An alumnus's event stays pending until a school admin approves it or rejects it with a reason; events created by school admins publish at once. Provisional (2026-11-24), owner Noah: Herzliah to confirm whether alumni events need review, whether it should be a school setting, and who reviews. | Proposed | EVT-04 | [0023](adr/0023-events-and-reunions.md) |
 
 ## Technical decisions (accepted by the technical lead)
 
@@ -36,3 +37,4 @@ Decisions marked **Accepted** were settled by the partners on 2026-10-26. Noah c
 | School config (branding, options, permissions) cached across requests | [0018](adr/0018-school-config-cache.md) |
 | School colours as CSS variables, adjusted for contrast | [0019](adr/0019-school-colours.md) |
 | School features (e.g. Yeshiva / Seminary) switched on per school by platform admins | [0021](adr/0021-school-features.md) |
+| Events and reunions: own tables shown inside News & events, audience and review in SQL | [0023](adr/0023-events-and-reunions.md) |

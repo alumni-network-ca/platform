@@ -3,7 +3,8 @@
 Backlog: EPIC-EVT (EVT-01 … EVT-09), milestone M2, in `.github/project/backlog/42-m2-school-requests.yml`. Screens:
 3.8–3.10 on the **Alumni** page and A7.5–A7.6 on the **School admin** page of
 [`alumni-full-flow/`](alumni-full-flow/README.md), plus changes to 3.5 `Posts` and A7.1 `AdmPosts`. Drawn in this
-repository's copy on 2026-11-30; the cloud canvas does not have them yet. Nothing here is built.
+repository's copy on 2026-11-30; the cloud canvas does not have them yet. Built on 2026-11-30 (ADR 0023; see §9 for
+where the build differs from the drawings).
 
 Copy below is English; every string needs an FR entry. Names, dates and counts on the canvas are sample data.
 
@@ -166,7 +167,7 @@ Kind tags on the timeline:
     member since, events organized before), the audience in words ("Class of 2016 · 212 alumni") and the decision.
   - The decision is **Approve and publish**, or **Reject**, which requires a reason that the organizer receives.
   - Optional: "Notify the audience by email when published".
-  - Reviewers can open the page but see no decision buttons ("Only school admins can approve events").
+  - Drawn with a read-only view for reviewers; as built, reviewers have no access to `/admin/posts` (§9).
 
 ## 7. Emails (EVT-06, listed here, not drawn)
 
@@ -184,3 +185,22 @@ Kind tags on the timeline:
 4. Can an alumnus organize a reunion for a class other than their own? Drawn: no. Only admins can, by appointing
    organizers (EVT-07).
 5. Should co-organizers get an email when they are added, and can they decline?
+
+## 9. As built (2026-11-30)
+
+Built with the design above. The database, its rules and the tests are in ADR 0023, `20261130000200_events.sql` and
+`18_events.test.sql`. The build differs from the drawings in these places:
+
+- **No cover images for events yet.** Every event shows a teal band (3.9, A7.6). Covers can reuse the post-covers
+  bucket later.
+- **Reviewers don't open A7.6.** As with posts, `/admin/posts` is for school admins only (`posts.manage`). A
+  reviewer reads events like an alumnus. The database refuses `review_event` from them either way.
+- **Organizers don't answer their own event.** They get the organizer card in place of the answer card (3.9).
+- **No "Message attendees" button.** 3.10 explains that changes reach attendees through the event emails instead.
+- **Admin editing:** a school admin edits any event at `/admin/posts/events/[id]` (A7.5) and sees answers at
+  `/posts/events/[id]/manage`. An alumnus edits at `/posts/events/[id]/edit`.
+- **Answers:** a full event offers Maybe only, with no waitlist (open question 2). Answers close when the event
+  starts.
+- **The page and its nav link:** `/posts` is linked for every active alumnus and school admin, even with no posts or
+  events, because they can plan one there. A reviewer gets the link only while there are live posts.
+

@@ -160,7 +160,13 @@ async function readSchool(): Promise<Reads> {
     platform: grant ? await readPlatform(supabase, user.id, now, true) : null,
     // Invited to the staff here (getAccount reads it for people with no membership or request yet).
     invitation: state.invitation ? { role: state.invitation } : null,
-    hasPosts: !!livePosts,
+    // News & events (POST-03, EVT-08): while the school has a live post, and always for alumni and school admins,
+    // who may plan an event there (ADR 0023). A reviewer sees it only for posts.
+    hasPosts:
+      !!livePosts ||
+      (canOpen(state, "/posts") &&
+        state.membership?.status === "active" &&
+        state.membership.role !== "reviewer"),
   };
 }
 

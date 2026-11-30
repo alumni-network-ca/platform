@@ -55,6 +55,8 @@
   --warn-soft: #fff4dc;
   --info: #123e7a;
   --info-soft: #e3eefc;
+  --event: #0f5c55; /* events and reunions (docs/design/reunions.md §4) */
+  --event-soft: #e0f1ef;
 
   /* The platform console's own colours (design S1–S2): the same for every school. */
   --platform: #15172b;
@@ -105,6 +107,8 @@
   --color-warning-soft: var(--warn-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-event: var(--event);
+  --color-event-soft: var(--event-soft);
   --color-border: var(--line);
   --color-border-subtle: var(--line-subtle);
   --color-border-strong: var(--line-strong);

@@ -23,7 +23,11 @@ export type Placeholders = Partial<
     | "onboarding_link"
     | "post_title"
     | "post_excerpt"
-    | "post_link",
+    | "post_link"
+    | "event_title"
+    | "event_when"
+    | "event_place"
+    | "event_link",
     string | null
   >
 >;

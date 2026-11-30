@@ -784,6 +784,235 @@ export type Database = {
           },
         ];
       };
+      event_invites: {
+        Row: {
+          created_at: string;
+          event_id: string;
+          institution_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_id: string;
+          institution_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string;
+          institution_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "event_invites_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "event_invites_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      event_organizers: {
+        Row: {
+          added_by: string | null;
+          created_at: string;
+          event_id: string;
+          institution_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_by?: string | null;
+          created_at?: string;
+          event_id: string;
+          institution_id: string;
+          user_id: string;
+        };
+        Update: {
+          added_by?: string | null;
+          created_at?: string;
+          event_id?: string;
+          institution_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "event_organizers_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "event_organizers_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      event_rsvps: {
+        Row: {
+          answer: Database["public"]["Enums"]["rsvp_answer"];
+          created_at: string;
+          event_id: string;
+          guests: number;
+          institution_id: string;
+          note: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: Database["public"]["Enums"]["rsvp_answer"];
+          created_at?: string;
+          event_id: string;
+          guests?: number;
+          institution_id: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          answer?: Database["public"]["Enums"]["rsvp_answer"];
+          created_at?: string;
+          event_id?: string;
+          guests?: number;
+          institution_id?: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "event_rsvps_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "event_rsvps_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      events: {
+        Row: {
+          audience: Database["public"]["Enums"]["event_audience"];
+          audience_years: number[];
+          cancel_message: string | null;
+          cancelled_at: string | null;
+          capacity: number | null;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          edited_after_review: boolean;
+          ends_at: string;
+          id: string;
+          institution_id: string;
+          kind: Database["public"]["Enums"]["event_kind"];
+          notified_at: string | null;
+          online_url: string | null;
+          place_address: string | null;
+          place_name: string | null;
+          published_at: string | null;
+          review_reason: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          starts_at: string;
+          status: Database["public"]["Enums"]["event_status"];
+          submitted_at: string | null;
+          ticket_url: string | null;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+          queue_audience_emails: number | null;
+        };
+        ComputedFields: "queue_audience_emails";
+        Insert: {
+          audience?: Database["public"]["Enums"]["event_audience"];
+          audience_years?: number[];
+          cancel_message?: string | null;
+          cancelled_at?: string | null;
+          capacity?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          edited_after_review?: boolean;
+          ends_at: string;
+          id?: string;
+          institution_id: string;
+          kind: Database["public"]["Enums"]["event_kind"];
+          notified_at?: string | null;
+          online_url?: string | null;
+          place_address?: string | null;
+          place_name?: string | null;
+          published_at?: string | null;
+          review_reason?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          starts_at: string;
+          status?: Database["public"]["Enums"]["event_status"];
+          submitted_at?: string | null;
+          ticket_url?: string | null;
+          title: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          audience?: Database["public"]["Enums"]["event_audience"];
+          audience_years?: number[];
+          cancel_message?: string | null;
+          cancelled_at?: string | null;
+          capacity?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          edited_after_review?: boolean;
+          ends_at?: string;
+          id?: string;
+          institution_id?: string;
+          kind?: Database["public"]["Enums"]["event_kind"];
+          notified_at?: string | null;
+          online_url?: string | null;
+          place_address?: string | null;
+          place_name?: string | null;
+          published_at?: string | null;
+          review_reason?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          starts_at?: string;
+          status?: Database["public"]["Enums"]["event_status"];
+          submitted_at?: string | null;
+          ticket_url?: string | null;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "events_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       exports: {
         Row: {
           created_at: string;
@@ -1584,6 +1813,7 @@ export type Database = {
           user_id: string;
         }[];
       };
+      cancel_event: { Args: { p_event: string; p_message?: string }; Returns: number };
       cancel_post_emails: { Args: { p_post: string }; Returns: undefined };
       career_field_allowed: { Args: { p_field: string; p_inst: string }; Returns: boolean };
       change_staff_role: {
@@ -1635,10 +1865,12 @@ export type Database = {
         Args: { p_decision: string; p_link_profile?: string; p_reason?: string; p_request: string };
         Returns: string;
       };
+      delete_event: { Args: { p_event: string }; Returns: undefined };
       delete_my_profile: { Args: { p_inst: string }; Returns: undefined };
       delete_post: { Args: { p_post: string }; Returns: undefined };
       directory_facets: { Args: { p_inst: string }; Returns: Json };
       directory_profile_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
+      drop_event_reminder: { Args: { p_event: string; p_user?: string }; Returns: undefined };
       enqueue_email: {
         Args: {
           p_inst: string;
@@ -1648,6 +1880,68 @@ export type Database = {
           p_to_user: string;
         };
         Returns: string;
+      };
+      event_attendees: {
+        Args: { p_event: string };
+        Returns: {
+          answer: Database["public"]["Enums"]["rsvp_answer"];
+          answered_at: string;
+          grad_year: number;
+          guests: number;
+          name: string;
+          note: string;
+          user_id: string;
+          visible: boolean;
+        }[];
+      };
+      event_counts: {
+        Args: { p_events: string[] };
+        Returns: {
+          declined: number;
+          event_id: string;
+          going: number;
+          guests: number;
+          maybe: number;
+        }[];
+      };
+      event_for_change: {
+        Args: { p_event: string };
+        Returns: {
+          audience: Database["public"]["Enums"]["event_audience"];
+          audience_years: number[];
+          cancel_message: string | null;
+          cancelled_at: string | null;
+          capacity: number | null;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          edited_after_review: boolean;
+          ends_at: string;
+          id: string;
+          institution_id: string;
+          kind: Database["public"]["Enums"]["event_kind"];
+          notified_at: string | null;
+          online_url: string | null;
+          place_address: string | null;
+          place_name: string | null;
+          published_at: string | null;
+          review_reason: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          starts_at: string;
+          status: Database["public"]["Enums"]["event_status"];
+          submitted_at: string | null;
+          ticket_url: string | null;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "events";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       export_my_data: { Args: { p_inst: string }; Returns: Json };
       feature_institutions: { Args: { p_key: string }; Returns: string[] };
@@ -1659,6 +1953,7 @@ export type Database = {
         Args: { p_key: string; p_max: number; p_window: string };
         Returns: boolean;
       };
+      in_event_audience: { Args: { p_event: string }; Returns: boolean };
       initiate_contact: {
         Args: { p_channel: Database["public"]["Enums"]["channel_type"]; p_profile: string };
         Returns: string;
@@ -1671,6 +1966,9 @@ export type Database = {
         };
         Returns: string;
       };
+      is_active_alumnus: { Args: { p_inst: string; p_user: string }; Returns: boolean };
+      is_event_organizer: { Args: { p_event: string }; Returns: boolean };
+      is_event_url: { Args: { p: string }; Returns: boolean };
       is_https_url: { Args: { p_url: string }; Returns: boolean };
       is_member: { Args: { p_inst: string }; Returns: boolean };
       is_social_links: { Args: { p_links: Json }; Returns: boolean };
@@ -1698,6 +1996,15 @@ export type Database = {
         Returns: undefined;
       };
       mint_token: { Args: { p_id: string; p_kind: string }; Returns: string };
+      my_class_summary: {
+        Args: { p_inst: string };
+        Returns: {
+          classmates: number;
+          grad_year: number;
+          has_reunion: boolean;
+        }[];
+      };
+      my_organized_event_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
       my_profile_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
       my_staff_invitation: {
         Args: { p_inst: string };
@@ -1790,6 +2097,57 @@ export type Database = {
         Args: { p_notify?: boolean; p_post: string; p_publish_at?: string };
         Returns: number;
       };
+      queue_attendee_emails: {
+        Args: {
+          p_event: Omit<
+            Database["public"]["Tables"]["events"]["Row"],
+            Database["public"]["Tables"]["events"]["ComputedFields"]
+          >;
+          p_key: Database["public"]["Enums"]["email_template_key"];
+        };
+        Returns: number;
+      };
+      queue_audience_emails: {
+        Args: {
+          p_event: Omit<
+            Database["public"]["Tables"]["events"]["Row"],
+            Database["public"]["Tables"]["events"]["ComputedFields"]
+          >;
+        };
+        Returns: number;
+      };
+      queue_event_email: {
+        Args: {
+          p_at?: string;
+          p_event: Omit<
+            Database["public"]["Tables"]["events"]["Row"],
+            Database["public"]["Tables"]["events"]["ComputedFields"]
+          >;
+          p_key: Database["public"]["Enums"]["email_template_key"];
+          p_user: string;
+        };
+        Returns: number;
+      };
+      queue_event_reminder: {
+        Args: {
+          p_event: Omit<
+            Database["public"]["Tables"]["events"]["Row"],
+            Database["public"]["Tables"]["events"]["ComputedFields"]
+          >;
+          p_user: string;
+        };
+        Returns: undefined;
+      };
+      queue_organizer_emails: {
+        Args: {
+          p_event: Omit<
+            Database["public"]["Tables"]["events"]["Row"],
+            Database["public"]["Tables"]["events"]["ComputedFields"]
+          >;
+          p_key: Database["public"]["Enums"]["email_template_key"];
+        };
+        Returns: number;
+      };
       record_confirmation: {
         Args: { p_profile: string; p_source: Database["public"]["Enums"]["confirmation_source"] };
         Returns: undefined;
@@ -1825,6 +2183,10 @@ export type Database = {
         };
         Returns: Database["public"]["Enums"]["locale"];
       };
+      review_event: {
+        Args: { p_approve: boolean; p_event: string; p_notify?: boolean; p_reason?: string };
+        Returns: undefined;
+      };
       revoke_staff_invitation: { Args: { p_invitation: string }; Returns: undefined };
       roster_matches: {
         Args: {
@@ -1839,6 +2201,15 @@ export type Database = {
           roster_state: string;
         }[];
       };
+      rsvp_event: {
+        Args: {
+          p_answer: Database["public"]["Enums"]["rsvp_answer"];
+          p_event: string;
+          p_guests?: number;
+          p_note?: string;
+        };
+        Returns: undefined;
+      };
       save_email_template: {
         Args: {
           p_body: string;
@@ -1848,6 +2219,27 @@ export type Database = {
           p_subject: string;
         };
         Returns: undefined;
+      };
+      save_event: {
+        Args: {
+          p_audience?: Database["public"]["Enums"]["event_audience"];
+          p_capacity?: number;
+          p_description?: string;
+          p_ends_at?: string;
+          p_event?: string;
+          p_inst: string;
+          p_invitees?: string[];
+          p_kind?: Database["public"]["Enums"]["event_kind"];
+          p_online_url?: string;
+          p_organizers?: string[];
+          p_place_address?: string;
+          p_place_name?: string;
+          p_starts_at?: string;
+          p_ticket_url?: string;
+          p_title?: string;
+          p_years?: number[];
+        };
+        Returns: string;
       };
       save_my_profile: { Args: { p_inst: string; p_payload: Json }; Returns: string };
       save_post: {
@@ -1937,14 +2329,20 @@ export type Database = {
         }[];
       };
       staff_inviter_name: { Args: { p_inst: string; p_invited_by: string }; Returns: string };
+      submit_event: {
+        Args: { p_event: string; p_notify?: boolean };
+        Returns: Database["public"]["Enums"]["event_status"];
+      };
       unpublish_post: { Args: { p_post: string }; Returns: undefined };
       update_school_settings: { Args: { p_inst: string; p_patch: Json }; Returns: undefined };
       validate_template_text: { Args: { p_body: string; p_subject: string }; Returns: undefined };
+      visible_event_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
       withdraw_access_request: { Args: { p_request: string }; Returns: undefined };
       withdraw_consent: {
         Args: { p_document: Database["public"]["Enums"]["consent_document"]; p_inst: string };
         Returns: undefined;
       };
+      withdraw_rsvp: { Args: { p_event: string }; Returns: undefined };
     };
     Enums: {
       channel_type: "email" | "phone" | "linkedin" | "facebook" | "instagram" | "website";
@@ -1973,7 +2371,17 @@ export type Database = {
         | "access_withdrawn"
         | "membership_suspended"
         | "membership_reactivated"
-        | "post_published";
+        | "post_published"
+        | "event_published"
+        | "event_approved"
+        | "event_rejected"
+        | "event_rsvp"
+        | "event_reminder"
+        | "event_changed"
+        | "event_cancelled";
+      event_audience: "school" | "years" | "invite";
+      event_kind: "reunion" | "other";
+      event_status: "draft" | "pending" | "published" | "rejected" | "cancelled";
       locale: "en" | "fr";
       member_role: "school_admin" | "reviewer" | "alumni" | "student";
       member_status: "active" | "suspended" | "revoked";
@@ -1983,6 +2391,7 @@ export type Database = {
       profile_visibility: "hidden" | "members";
       request_source: "signup" | "import";
       request_status: "pending" | "needs_info" | "approved" | "rejected" | "withdrawn";
+      rsvp_answer: "going" | "maybe" | "declined";
       template_status: "draft" | "approved";
     };
     CompositeTypes: {
@@ -2123,7 +2532,17 @@ export const Constants = {
         "membership_suspended",
         "membership_reactivated",
         "post_published",
+        "event_published",
+        "event_approved",
+        "event_rejected",
+        "event_rsvp",
+        "event_reminder",
+        "event_changed",
+        "event_cancelled",
       ],
+      event_audience: ["school", "years", "invite"],
+      event_kind: ["reunion", "other"],
+      event_status: ["draft", "pending", "published", "rejected", "cancelled"],
       locale: ["en", "fr"],
       member_role: ["school_admin", "reviewer", "alumni", "student"],
       member_status: ["active", "suspended", "revoked"],
@@ -2133,6 +2552,7 @@ export const Constants = {
       profile_visibility: ["hidden", "members"],
       request_source: ["signup", "import"],
       request_status: ["pending", "needs_info", "approved", "rejected", "withdrawn"],
+      rsvp_answer: ["going", "maybe", "declined"],
       template_status: ["draft", "approved"],
     },
   },

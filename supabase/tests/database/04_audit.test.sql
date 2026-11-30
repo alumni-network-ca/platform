@@ -331,17 +331,20 @@ select set_eq(
     'platform_create_school', 'platform_appoint_school_admin', 'platform_invite_staff', 'platform_open_grant',
     'platform_revoke_grant', 'platform_set_school_status', 'platform_set_school_features', 'issue_staff_invitation_link', 'revoke_staff_invitation',
     'save_post', 'publish_post', 'unpublish_post', 'archive_post', 'delete_post', 'admin_export_alumni',
+    -- events (EVT-01), audited in 18_events.test.sql
+    'save_event', 'submit_event', 'review_event', 'cancel_event', 'delete_event', 'rsvp_event', 'withdraw_rsvp',
     -- not audited on purpose: reads, preferences, and contact reveals (contact_events)
     'public_school', 'school_config', 'search_directory', 'set_my_locale', 'initiate_contact', 'directory_facets',
     'profile_contact_types',
     'platform_school_summaries', 'platform_admin_emails', 'platform_school_staff',
     'school_staff', 'audit_people', 'admin_dashboard', 'admin_roster', 'admin_profile_email', 'access_request_matches',
     'staff_invitation_preview', 'my_staff_invitation', 'my_staff_invitation_preview',
+    'event_counts', 'event_attendees', 'my_class_summary',
     -- a fundraising click is recorded in post_link_clicks (once per person, post and day), not the audit log
     'record_post_click',
     -- RLS helpers used inside policies (and by search_directory, which runs as the caller)
     'is_system_admin', 'has_active_grant', 'is_member', 'has_permission', 'permitted_institutions', 'my_profile_ids',
-    'directory_profile_ids', 'feature_institutions', 'school_today'
+    'directory_profile_ids', 'feature_institutions', 'school_today', 'visible_event_ids', 'my_organized_event_ids'
   ],
   'every client-callable function is audited, deliberately unaudited, or an RLS helper'
 );

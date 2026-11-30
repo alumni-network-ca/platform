@@ -35,6 +35,13 @@ export const SENDABLE_TEMPLATES = [
   "membership_reactivated",
   "welcome",
   "post_published",
+  "event_published",
+  "event_approved",
+  "event_rejected",
+  "event_rsvp",
+  "event_reminder",
+  "event_changed",
+  "event_cancelled",
 ] as const satisfies readonly EmailTemplateKey[];
 
 /** Wait before attempt 2, 3, 4 and 5; after the fifth failure the row is failed for good. */
@@ -56,6 +63,7 @@ export const LINK_PLACEHOLDERS = [
   "onboarding_link",
   "confirm_link",
   "post_link",
+  "event_link",
 ] as const;
 
 /** A {placeholder} in a template's subject or body. */

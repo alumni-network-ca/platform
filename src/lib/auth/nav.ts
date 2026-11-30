@@ -345,7 +345,7 @@ export function navModel(input: NavInput): NavModel {
             item("alumniHome", "/home"),
             item("myAlumniProfile", "/me"),
             item("browseAsAlumnus", "/directory"),
-            input.hasPosts && item("schoolPosts", "/posts"),
+            input.hasPosts && item("posts", "/posts"),
           ],
           t.alsoAlumnusSection,
         ),
