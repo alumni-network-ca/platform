@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin — Review an event</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7b1e3d}a:hover{color:#611630}
+button,input,select,textarea{font:inherit}
+button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:2px solid #7b1e3d;outline-offset:1px}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column">
+  <dc-import name="NavBar" role="school_admin" active="admin" open="{{ false }}" hint-size="100%,66px"></dc-import>
+  <div style="flex: 1; display: flex; flex-wrap: wrap">
+    <nav aria-label="Admin" style="flex: 1 1 200px; max-width: 232px; background: #ffffff; border-right: 1px solid #e2e5ee; padding: 20px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+      <a href="AdmDashboard.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Dashboard</a>
+      <a href="AdmQueue.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Approvals<span style="min-width: 22px; padding: 2px 7px; box-sizing: border-box; border-radius: 999px; background: #7b1e3d; color: #ffffff; font-size: 12px; font-weight: 700; text-align: center">7</span></a>
+      <a href="AdmRoster.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Alumni</a>
+      <a href="AdmTemplates.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Email templates</a>
+      <a href="AdmPosts.dc.html" aria-current="page" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; background: #faeef3; color: #0b2159; text-decoration: none">Posts</a>
+      <a href="AdmFreshness.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Freshness</a>
+      <a href="AdmExport.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Exports</a>
+      <a href="AdmStaff.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Staff</a>
+      <a href="AdmAudit.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Audit log</a>
+      <a href="AdmSettings.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: transparent; color: #0b2159; text-decoration: none">Settings</a>
+    </nav>
+    <main style="flex: 999 1 640px; min-width: 0; padding: 28px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; max-width: 1100px">
+      <a href="AdmPosts.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">← Waiting for review</a>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; gap: 8px; align-items: center"><span style="padding: 3px 9px; border-radius: 6px; background: #e0f1ef; color: #0f5c55; font-size: 12px; font-weight: 700">Reunion · Class of 2014</span><span style="padding: 4px 10px; border-radius: 999px; background: #fff4dc; color: #7a4b00; font-size: 12px; font-weight: 700">Pending review</span></div><h1 style="margin: 0; font-size: 26px; font-weight: 800">Class of 2014 — 12-year reunion</h1></div>
+        <span style="font-size: 13px; color: #4a5575">Sent Nov 29 by Dana Levy</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section aria-label="As alumni will see it" style="flex: 999 1 480px; min-width: 0; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; overflow: hidden">
+          <div style="padding: 10px 16px; background: #f2f4f8; font-size: 12px; font-weight: 700; color: #3a4a70; letter-spacing: 0.04em; text-transform: uppercase">As alumni will see it</div>
+          <div role="img" aria-label="Cover" style="height: 150px; background: linear-gradient(135deg, #0f5c55 0%, #4fa39a 100%)"></div>
+          <div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55; color: #23325c">
+            <strong style="font-size: 15px; color: #0b2159">Sat, Jun 12, 2027 · 7:00–11:00 pm</strong>
+            <span>Le Windsor ballrooms · 1170 Peel St, Montreal</span>
+            <p style="margin: 0">It's been 12 years! Join the Class of 2014 for drinks, dinner and the slideshow we promised at graduation. Partners welcome.</p>
+            <p style="margin: 0">Dinner is served at 8:00. Tickets cover dinner and two drinks; the rest goes to the Herzliah scholarship fund.</p>
+            <div style="display: grid; grid-template-columns: 130px 1fr; row-gap: 8px; padding-top: 12px; border-top: 1px solid #eef0f4">
+              <span style="color: #4a5575">Ticket link</span><span><strong>lu.ma/herzliah-2014</strong> · https ✓</span>
+              <span style="color: #4a5575">Capacity</span><strong>150</strong>
+              <span style="color: #4a5575">Co-organizer</span><strong>Maya Benoit · 2014</strong>
+            </div>
+          </div>
+        </section>
+        <aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px">
+          <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+            <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #3a4a70">Organizer</h2>
+            <div style="display: grid; grid-template-columns: 120px 1fr; row-gap: 8px"><span style="color: #4a5575">Name</span><a href="AdmRecord.dc.html" style="font-weight: 700">Dana Levy</a><span style="color: #4a5575">Class</span><strong>2014</strong><span style="color: #4a5575">Member since</span><strong>Oct 2026</strong><span style="color: #4a5575">Past events</span><strong>None</strong></div>
+          </section>
+          <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+            <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #3a4a70">Who will see it</h2>
+            <strong>Class of 2014 · 38 alumni on the network</strong>
+            <span style="font-size: 12px; color: #4a5575">Nobody else can see it, even by link.</span>
+          </section>
+          <sc-if value="{{canDecide}}" hint-placeholder-val="{{true}}">
+            <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+              <h2 style="margin: 0; font-size: 17px; font-weight: 700">Decision</h2>
+              <div role="radiogroup" aria-label="Decision" style="display: flex; gap: 8px">
+                <sc-for list="{{choices}}" as="c" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="flex: 1; padding: 10px 14px; border-radius: 8px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 700; cursor: pointer">{{c.label}}</button></sc-for>
+              </div>
+              <sc-if value="{{isApprove}}" hint-placeholder-val="{{true}}">
+                <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4"><input type="checkbox" checked style="margin-top: 3px"><span><strong style="font-weight: 600">Email the Class of 2014 when it goes live</strong><br><span style="font-size: 12px; color: #4a5575">Dana gets an "Event approved" email either way.</span></span></label>
+              </sc-if>
+              <sc-if value="{{isReject}}" hint-placeholder-val="{{false}}">
+                <div style="display: flex; flex-direction: column; gap: 7px"><label for="er-reason" style="font-size: 13px; font-weight: 600">Reason (sent to Dana) <span style="color: #a1173b">*</span></label><textarea id="er-reason" rows="4" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff; line-height: 1.5">Please don't collect scholarship gifts through ticket sales. Link to our Library campaign post for donations instead. Happy to approve once that's fixed.</textarea><span style="font-size: 12px; color: #4a5575">Required. Dana can edit the event and send it again.</span></div>
+              </sc-if>
+              <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #eef0f4">
+                <a href="AdmPosts.dc.html" style="padding: 12px 20px; border-radius: 7px; background: {{ctaBg}}; color: #ffffff; font-weight: 700; font-size: 15px; text-decoration: none; text-align: center">{{ctaLabel}}</a>
+                <span style="font-size: 12px; color: #4a5575; text-align: center">Logged to the audit trail under your name.</span>
+              </div>
+            </section>
+          </sc-if>
+          <sc-if value="{{readOnly}}" hint-placeholder-val="{{false}}">
+            <section style="background: #f2f4f8; border: 1px solid #e2e5ee; border-radius: 12px; padding: 16px 18px; font-size: 14px; color: #3a4a70">Only school admins can approve events.</section>
+          </sc-if>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"viewer":{"editor":"enum","options":["school_admin","reviewer"],"default":"school_admin"},"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { choice: 'approve' };
+  }
+  renderVals() {
+    var self = this;
+    var ch = this.state.choice;
+    var choices = [['approve', 'Approve'], ['reject', 'Reject']].map(function (c) {
+      var on = c[0] === ch;
+      var col = c[0] === 'approve' ? '#1b5e33' : '#a1173b';
+      return { label: c[1], on: on, border: on ? '2px solid ' + col : '1px solid #c8cfdf', bg: on ? (c[0] === 'approve' ? '#e3f3e8' : '#fbe4e8') : '#ffffff', fg: on ? col : '#0b2159',
+        pick: function () { self.setState({ choice: c[0] }); } };
+    });
+    var admin = this.props.viewer !== 'reviewer';
+    return {
+      canDecide: admin, readOnly: !admin,
+      choices: choices,
+      isApprove: ch === 'approve', isReject: ch === 'reject',
+      ctaBg: ch === 'approve' ? '#1b5e33' : '#a1173b',
+      ctaLabel: ch === 'approve' ? 'Approve and publish' : 'Reject and send reason'
+    };
+  }
+}
+</script>
+</body>
+</html>

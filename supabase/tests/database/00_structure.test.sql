@@ -93,11 +93,11 @@ select throws_ok(
 -- Reference data.
 select is(
   (select array_agg(permission order by permission) from public.role_permissions where role = 'alumni'),
-  array['directory.use', 'posts.read'], 'alumni hold only directory.use and posts.read'
+  array['directory.use', 'events.create', 'events.read', 'posts.read'], 'alumni hold only directory.use, events.create, events.read and posts.read'
 );
 select is(
   (select count(*)::int from public.email_templates where institution_id is null),
-  26, 'platform defaults exist for 13 templates in EN and FR'
+  40, 'platform defaults exist for 20 templates in EN and FR'
 );
 
 select * from finish();

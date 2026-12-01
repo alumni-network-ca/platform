@@ -71,14 +71,15 @@ test.describe("nav bar", () => {
     ).toBeVisible();
   });
 
-  test("an alumnus: Home and Directory, no pill, and a keyboard menu", async ({
+  test("an alumnus: Home, Directory and News & events, no pill, and a keyboard menu", async ({
     page,
     context,
     baseURL,
   }) => {
     await signInAs(context, baseURL!, accounts.alumni);
     await page.goto("/directory");
-    expect(await navLinks(page)).toEqual(["Home", "Directory"]);
+    // Every active alumnus may plan a reunion there, so News & events is always linked (EVT-08).
+    expect(await navLinks(page)).toEqual(["Home", "Directory", "News & events"]);
     await expect(mainNav(page).getByRole("link", { name: "Directory" })).toHaveAttribute(
       "aria-current",
       "page",

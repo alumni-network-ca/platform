@@ -77,13 +77,15 @@ items:
       - The provisional rule and its owner are recorded in docs/DECISIONS.md until Herzliah answers.
 
   - key: EVT-05
-    title: "Events list, event page and RSVP"
+    title: "Events in News & events, event page and RSVP"
     epic: EPIC-EVT
     labels: [type:feature, area:directory, area:ui, P1]
     size: L
     depends: [EVT-03]
     summary: |
-      An Events page lists upcoming events the viewer may see (and past ones behind a filter), with a page per event
+      Events live inside Posts (decided by Gab 2026-11-27; docs/design/reunions.md): /posts becomes "News & events"
+      and shows the events the viewer may see as a third kind on the timeline, with a "Coming up" strip (past ones
+      behind a filter). There is a page per event at /posts/events/[id]
       showing details, place, organizers and an RSVP of going, maybe or can't go, an optional guest count and an
       optional note. The organizer sees totals, and attendee names only for people whose profile visibility allows
       it; no email, phone or other contact detail is ever shown. The RSVP can be changed or withdrawn, and capacity
@@ -133,13 +135,14 @@ items:
     size: M
     depends: [EVT-05]
     summary: |
-      Add Events to the shared nav bar (docs/design/nav-bar.md) as one shared component, plus the admin queue entry.
-      No design-canvas screen exists for events yet: Noah or the designer draws list, detail, create/edit and queue
-      before building, and the build follows docs/design/ui-foundation.md. Wording in EN and FR is reviewed by
-      the school.
+      Rename the alumni nav link Posts → "News & events" in the shared nav bar (docs/design/nav-bar.md), and add the
+      Events and "Waiting for review" tabs to the admin School posts page; there is no separate Events nav entry or
+      admin sidebar item. Design screens were drawn on 2026-11-30 (3.5, 3.8–3.10, A7.1, A7.5–A7.6; spec
+      docs/design/reunions.md); the build follows them and docs/design/ui-foundation.md. Wording in EN and FR is
+      reviewed by the school.
     ac:
       - The nav entry shows only for roles and schools that can use it, on desktop and phone.
-      - The design screens exist in docs/design/alumni-full-flow/ before the UI is built.
+      - The design screens exist in docs/design/alumni-full-flow/ before the UI is built (done 2026-11-30, pending Noah's review).
 
   - key: EVT-09
     title: "Events test evidence: isolation, audience, roles, e2e"

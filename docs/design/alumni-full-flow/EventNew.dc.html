@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan a reunion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7b1e3d}a:hover{color:#611630}
+button,input,select,textarea{font:inherit}
+button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:2px solid #7b1e3d;outline-offset:1px}
+</style>
+</helmet>
+<div style="min-height: 1500px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column">
+  <dc-import name="NavBar" role="alumnus" active="news &amp; events" open="{{ false }}" hint-size="100%,66px"></dc-import>
+  <main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 18px">
+    <a href="Posts.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">← News &amp; events</a>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 800">{{heading}}</h1>
+      <p style="margin: 0; font-size: 15px; color: #3a4a70; max-width: 680px">Alumni answer Going, Maybe or Can't go. You see who's coming, never their contact details.</p>
+    </div>
+
+    <fieldset style="border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
+      <legend style="font-size: 13px; font-weight: 600; margin-bottom: 10px">What are you planning?</legend>
+      <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+        <button type="button" onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: 16px; border-radius: 12px; cursor: pointer; background: {{k.bg}}; border: 2px solid {{k.border}}; color: #0b2159">
+          <span aria-hidden="true" style="flex: none; width: 20px; height: 20px; border-radius: 999px; border: 2px solid {{k.border}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; margin-top: 2px"><span style="width: 10px; height: 10px; border-radius: 999px; background: {{k.dot}}"></span></span>
+          <span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 16px; font-weight: 800">{{k.label}}</strong><span style="font-size: 14px; color: #3a4a70; line-height: 1.45">{{k.hint}}</span></span>
+        </button>
+      </sc-for>
+    </fieldset>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 999 1 560px; min-width: 0; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-direction: column; gap: 7px"><label for="ev-title" style="font-size: 13px; font-weight: 600">Title</label><input id="ev-title" value="{{title}}" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; background: #ffffff; font-size: 16px; font-weight: 700"></div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 7px"><label for="ev-date" style="font-size: 13px; font-weight: 600">Date</label><input id="ev-date" value="Sat, Jun 12, 2027" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff"></div>
+          <div style="display: flex; flex-direction: column; gap: 7px"><label for="ev-start" style="font-size: 13px; font-weight: 600">Starts</label><input id="ev-start" value="7:00 pm" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff"></div>
+          <div style="display: flex; flex-direction: column; gap: 7px"><label for="ev-end" style="font-size: 13px; font-weight: 600">Ends</label><input id="ev-end" value="11:00 pm" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff"></div>
+        </div>
+        <span style="font-size: 12px; color: #4a5575; margin-top: -10px">Montreal time (school time zone)</span>
+
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+          <legend style="font-size: 13px; font-weight: 600; margin-bottom: 8px">Where</legend>
+          <div style="display: flex; gap: 18px; flex-wrap: wrap"><label style="display: flex; gap: 8px; align-items: center; font-size: 14px"><input type="radio" name="where" checked> In person</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px"><input type="radio" name="where"> Online</label></div>
+          <input aria-label="Place name" value="Le Windsor ballrooms" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff">
+          <input aria-label="Address" value="1170 Peel St, Montreal" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff">
+        </fieldset>
+
+        <div style="display: flex; flex-direction: column; gap: 7px">
+          <label for="ev-desc" style="font-size: 13px; font-weight: 600">Description</label>
+          <textarea id="ev-desc" rows="4" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff; resize: vertical; line-height: 1.5">{{desc}}</textarea>
+          <span style="font-size: 12px; color: #4a5575; text-align: right">{{descCount}} / 2,000</span>
+        </div>
+
+        <fieldset style="border: 0; margin: 0; padding: 14px 0 0; border-top: 1px solid #eef0f4; display: flex; flex-direction: column; gap: 10px">
+          <legend style="font-size: 13px; font-weight: 600; margin-bottom: 8px; padding-top: 14px">Who's invited</legend>
+          <sc-for list="{{audiences}}" as="a" hint-placeholder-count="3">
+            <button type="button" role="radio" aria-checked="{{a.on}}" onClick="{{a.pick}}" style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; cursor: pointer; border: 0; background: transparent; padding: 0; text-align: left; color: #0b2159"><span aria-hidden="true" style="flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 999px; border: 2px solid {{a.ring}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{a.dot}}"></span></span><span><strong style="font-weight: 600">{{a.label}}</strong><br><span style="font-size: 12px; color: #4a5575">{{a.hint}}</span></span></button>
+          </sc-for>
+          <sc-if value="{{byYears}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-left: 26px">
+              <span style="display: inline-flex; gap: 6px; align-items: center; padding: 5px 8px 5px 12px; border-radius: 999px; background: #e0f1ef; color: #0f5c55; font-size: 13px; font-weight: 700">Class of 2014 <span aria-label="Remove" style="font-size: 16px; line-height: 1">×</span></span>
+              <button type="button" style="padding: 5px 12px; border-radius: 999px; border: 1px dashed #8a93ab; background: #ffffff; color: #0b2159; font-size: 13px; font-weight: 600; cursor: pointer">+ Add a year</button>
+              <span style="font-size: 13px; color: #3a4a70">About 120 alumni · 38 on the network</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{byInvite}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; flex-direction: column; gap: 8px; padding-left: 26px">
+              <input aria-label="Invite people" placeholder="Search alumni by name" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff">
+              <span style="font-size: 12px; color: #4a5575">Only alumni of Herzliah. Invitees don't see who else is invited.</span>
+            </div>
+          </sc-if>
+        </fieldset>
+
+        <div style="display: flex; flex-direction: column; gap: 7px; padding-top: 14px; border-top: 1px solid #eef0f4">
+          <span style="font-size: 13px; font-weight: 600">Co-organizers <span style="font-weight: 400; color: #4a5575">(optional)</span></span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+            <span style="display: inline-flex; gap: 8px; align-items: center; padding: 5px 10px 5px 5px; border-radius: 999px; background: #f1f3f8; font-size: 13px; font-weight: 600"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: #c9d6f2; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">MB</span>Maya Benoit · 2014 <span aria-label="Remove" style="font-size: 16px; line-height: 1">×</span></span>
+            <input aria-label="Add a co-organizer" placeholder="Add someone from the directory" style="flex: 1 1 220px; padding: 8px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff">
+          </div>
+          <span style="font-size: 12px; color: #4a5575">Co-organizers can edit the event and see who's coming.</span>
+        </div>
+
+        <details style="padding-top: 14px; border-top: 1px solid #eef0f4" open>
+          <summary style="font-size: 14px; font-weight: 700; cursor: pointer">More options</summary>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px">
+            <div style="display: flex; flex-direction: column; gap: 7px"><label for="ev-cap" style="font-size: 13px; font-weight: 600">Capacity <span style="font-weight: 400; color: #4a5575">(optional)</span></label><input id="ev-cap" value="150" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff"><span style="font-size: 12px; color: #4a5575">Guests count toward it. When full, people can still answer Maybe.</span></div>
+            <div style="display: flex; flex-direction: column; gap: 7px"><label for="ev-tix" style="font-size: 13px; font-weight: 600">Ticket link <span style="font-weight: 400; color: #4a5575">(optional)</span></label><input id="ev-tix" value="https://lu.ma/herzliah-2014" style="padding: 10px 12px; border: 1px solid #8a93ab; border-radius: 7px; color: #0b2159; font-size: 14px; background: #ffffff"><span style="font-size: 12px; color: #4a5575">Must start with https://. No money goes through the network.</span></div>
+          </div>
+          <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 14px">
+            <div role="img" aria-label="Cover" style="width: 160px; height: 54px; border-radius: 8px; background: linear-gradient(135deg, #0f5c55 0%, #4fa39a 100%)"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><button type="button" style="padding: 9px 14px; border-radius: 7px; border: 1px solid #8a93ab; background: #ffffff; color: #0b2159; font-weight: 700; font-size: 14px; cursor: pointer">Add a cover image</button><span style="font-size: 12px; color: #4a5575">JPG or PNG, up to 5 MB. Shown at 3:1.</span></div>
+          </div>
+        </details>
+      </section>
+
+      <aside style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px">
+        <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 700">What happens next</h2>
+          <ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; color: #3a4a70">
+            <li>Herzliah reviews every event before alumni see it, usually within two school days.</li>
+            <li>You get an email when it's approved, or the reason if it isn't.</li>
+            <li>Once approved, the Class of 2014 sees it in News &amp; events and can answer.</li>
+          </ol>
+        </section>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <a href="EventDetail.dc.html" style="padding: 11px 20px; border-radius: 7px; background: #7b1e3d; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; text-align: center">Send for review</a>
+          <button type="button" style="padding: 10px 16px; border-radius: 7px; border: 0; background: transparent; color: #0b2159; font-weight: 700; font-size: 14px; cursor: pointer">Save draft</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["reunion","event"],"default":"reunion"},"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { kind: null, aud: null };
+  }
+  renderVals() {
+    var self = this;
+    var kind = this.state.kind || this.props.kind || 'reunion';
+    var reunion = kind === 'reunion';
+    var aud = this.state.aud || (reunion ? 'years' : 'school');
+    var kinds = [['reunion', 'Class reunion', "Bring your class back together. We'll invite the Class of 2014."], ['event', 'Other event', 'A gathering for anyone at Herzliah: a game, a talk, a get-together.']].map(function (k) {
+      var on = k[0] === kind;
+      return { label: k[1], hint: k[2], on: on, bg: on ? '#f4fbfa' : '#ffffff', border: on ? '#0f5c55' : '#d5d9e3', dot: on ? '#0f5c55' : 'transparent',
+        pick: function () { self.setState({ kind: k[0], aud: null }); } };
+    });
+    var audiences = [['school', 'Everyone at Herzliah', 'Every verified alumnus can see it and answer.'], ['years', 'Graduation years', 'Only alumni of the years you pick.'], ['invite', 'Invite only', 'Only people you pick from the directory.']].map(function (a) {
+      var on = a[0] === aud;
+      return { label: a[1], hint: a[2], on: on, ring: on ? '#0f5c55' : '#8a93ab', dot: on ? '#0f5c55' : 'transparent', pick: function () { self.setState({ aud: a[0] }); } };
+    });
+    var desc = reunion
+      ? "It's been 12 years! Join the Class of 2014 for drinks, dinner and the slideshow we promised at graduation. Partners welcome."
+      : 'A friendly game between alumni and the senior team, followed by pizza in the cafeteria.';
+    return {
+      heading: reunion ? 'Plan a class reunion' : 'Plan an event',
+      kinds: kinds,
+      audiences: audiences,
+      byYears: aud === 'years',
+      byInvite: aud === 'invite',
+      title: reunion ? 'Class of 2014 — 12-year reunion' : 'Alumni vs. students basketball',
+      desc: desc,
+      descCount: desc.length
+    };
+  }
+}
+</script>
+</body>
+</html>

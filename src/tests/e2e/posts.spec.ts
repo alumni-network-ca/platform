@@ -6,7 +6,7 @@ import { addressOf, signInAs, stack } from "./fixtures/session";
 
 // School posts (POST-05): a school admin writes one post of each kind and publishes it; an alumnus reads them, and
 // the fundraising button records the click and sends them on. Runs at the second school, so Herzliah's nav tests
-// (which expect no Posts link) are not affected by these posts.
+// are not affected by these posts.
 const school = "aaaaaaaa-0000-4000-8000-000000000002";
 
 test("a school admin publishes news and fundraising, and alumni read them", async ({
@@ -54,7 +54,7 @@ test("a school admin publishes news and fundraising, and alumni read them", asyn
     await context.clearCookies();
     await signInAs(context, site("/"), accounts.testSchoolAlumni);
     await page.goto(site("/posts"));
-    await expect(page.getByRole("link", { name: "Posts", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "News & events", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: news })).toBeVisible();
     await expect(page.getByRole("heading", { name: fund })).toBeVisible();
     expect(await blockingViolations(page)).toEqual([]);

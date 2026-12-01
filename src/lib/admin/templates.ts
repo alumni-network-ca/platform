@@ -13,6 +13,13 @@ export const templateKeys = [
   "confirmation_reminder_1",
   "confirmation_reminder_2",
   "post_published",
+  "event_published",
+  "event_approved",
+  "event_rejected",
+  "event_rsvp",
+  "event_reminder",
+  "event_changed",
+  "event_cancelled",
 ] as const satisfies readonly Enums<"email_template_key">[];
 // lib/email/outbox.ts fills each of these when it sends the email.
 export const templatePlaceholders: Record<Enums<"email_template_key">, readonly string[]> = {
@@ -36,4 +43,47 @@ export const templatePlaceholders: Record<Enums<"email_template_key">, readonly 
   confirmation_reminder_1: ["first_name", "school_name", "confirm_link"],
   confirmation_reminder_2: ["first_name", "school_name", "confirm_link"],
   post_published: ["first_name", "school_name", "post_title", "post_excerpt", "post_link"],
+  // Events (EVT-06): filled from the event and the recipient's profile when the email is sent.
+  event_published: [
+    "first_name",
+    "school_name",
+    "event_title",
+    "event_when",
+    "event_place",
+    "event_link",
+  ],
+  event_approved: ["first_name", "school_name", "event_title", "event_when", "event_link"],
+  event_rejected: ["first_name", "school_name", "event_title", "reason", "event_link"],
+  event_rsvp: [
+    "first_name",
+    "school_name",
+    "event_title",
+    "event_when",
+    "event_place",
+    "event_link",
+  ],
+  event_reminder: [
+    "first_name",
+    "school_name",
+    "event_title",
+    "event_when",
+    "event_place",
+    "event_link",
+  ],
+  event_changed: [
+    "first_name",
+    "school_name",
+    "event_title",
+    "event_when",
+    "event_place",
+    "event_link",
+  ],
+  event_cancelled: [
+    "first_name",
+    "school_name",
+    "event_title",
+    "event_when",
+    "message",
+    "event_link",
+  ],
 };

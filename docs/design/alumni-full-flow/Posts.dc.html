@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>School posts</title>
+<title>News &amp; events</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -16,55 +16,119 @@ button,input,select,textarea{font:inherit}
 button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:2px solid #7b1e3d;outline-offset:1px}
 </style>
 </helmet>
-<div style="min-height: 1100px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column">
-  <dc-import name="NavBar" role="alumnus" active="posts" open="{{ false }}" hint-size="100%,66px"></dc-import>
-  <main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 32px 24px 56px; display: flex; flex-direction: column; gap: 22px">
-    <div style="display: flex; flex-direction: column; gap: 6px">
-      <h1 style="margin: 0; font-size: 30px; font-weight: 800">News from Herzliah</h1>
-      <p style="margin: 0; font-size: 15px; color: #3a4a70">Updates and campaigns from the school, for verified alumni.</p>
+<div style="min-height: 1400px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column">
+  <dc-import name="NavBar" role="alumnus" active="news &amp; events" open="{{ false }}" hint-size="100%,66px"></dc-import>
+  <main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 32px 24px 56px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-size: 30px; font-weight: 800">News &amp; events from Herzliah</h1>
+        <p style="margin: 0; font-size: 15px; color: #3a4a70">Updates, campaigns and get-togethers, for verified alumni.</p>
+      </div>
+      <a href="EventNew.dc.html" style="padding: 11px 20px; border-radius: 7px; background: #7b1e3d; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="font-size: 18px; line-height: 1">+</span>Plan a reunion</a>
     </div>
-    <div role="group" aria-label="Show" style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" aria-pressed="true" style="padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; background: #0b2159; color: #ffffff; border: 1px solid #0b2159">All</button><button type="button" aria-pressed="false" style="padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; background: #ffffff; color: #0b2159; border: 1px solid #c8cfdf">News</button><button type="button" aria-pressed="false" style="padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; background: #ffffff; color: #0b2159; border: 1px solid #c8cfdf">Fundraising</button></div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; align-items: start">
-          <article style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
-            <div role="img" aria-label="Library campaign 2027 cover" style="height: 150px; background: linear-gradient(135deg, #7b1e3d 0%, #c45b7d 100%); display: flex; align-items: flex-end; padding: 12px 16px; box-sizing: border-box; color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 600">Cover image</div>
-            <div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px">
-              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span style="padding: 3px 9px; border-radius: 6px; background: #f1dce3; color: #611630; font-size: 12px; font-weight: 700">Fundraising</span><span style="font-size: 13px; color: #4a5575">Until Jun 30, 2027</span></div>
-              <h2 style="margin: 0; font-size: 19px; font-weight: 800">Library campaign 2027</h2>
-              <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3a4a70">We're renewing the library: new study rooms, a maker corner and 4,000 new books. Alumni gifts make it happen.</p>
-              <span style="font-size: 14px; font-weight: 700">Goal: $250,000 by June</span>
-              <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; background: #f7f7f6; border: 1px solid #e2e5ee; font-size: 13px; line-height: 1.5; color: #3a4a70">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3a4a70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
-                <span>You will leave Herzliah Alumni Network. Donations are handled by Herzliah High School on its own website.</span>
+
+    <div role="group" aria-label="Show" style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.border}}">{{c.label}}</button></sc-for>
+    </div>
+
+    <sc-if value="{{showHelper}}" hint-placeholder-val="{{true}}">
+      <section aria-label="Your class" style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 18px 20px; border-radius: 12px; background: #e0f1ef; border: 1px solid #b9dcd7">
+        <div aria-hidden="true" style="width: 52px; height: 52px; border-radius: 12px; background: #0f5c55; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 10px; font-weight: 700; letter-spacing: 0.06em">CLASS</span><span style="font-size: 17px; font-weight: 800; margin-top: 3px">2014</span></div>
+        <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 4px">
+          <strong style="font-size: 16px; font-weight: 800; color: #0f3d39">The Class of 2014 has no reunion planned.</strong>
+          <span style="font-size: 14px; color: #24524d">38 classmates are on the network. Start one and we'll invite them for you.</span>
+        </div>
+        <a href="EventNew.dc.html" style="padding: 10px 16px; border-radius: 7px; background: #0f5c55; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none">Start a class reunion</a>
+        <button type="button" onClick="{{hideHelper}}" aria-label="Dismiss" style="width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: #24524d; font-size: 20px; cursor: pointer">×</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{showComing}}" hint-placeholder-val="{{true}}">
+      <section aria-labelledby="coming" style="display: flex; flex-direction: column; gap: 12px">
+        <h2 id="coming" style="margin: 0; font-size: 18px; font-weight: 800">Coming up</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px">
+          <sc-for list="{{coming}}" as="e" hint-placeholder-count="3">
+            <a href="EventDetail.dc.html" style="display: flex; gap: 14px; padding: 16px; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; text-decoration: none; color: #0b2159">
+              <span aria-hidden="true" style="flex: none; width: 54px; height: 60px; border-radius: 10px; border: 1px solid #b9dcd7; overflow: hidden; display: flex; flex-direction: column; text-align: center"><span style="background: #0f5c55; color: #ffffff; font-size: 11px; font-weight: 700; padding: 3px 0; letter-spacing: 0.06em">{{e.mon}}</span><span style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800">{{e.day}}</span></span>
+              <span style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><span style="padding: 2px 8px; border-radius: 6px; background: #e0f1ef; color: #0f5c55; font-size: 12px; font-weight: 700">{{e.tag}}</span><sc-if value="{{e.mine}}" hint-placeholder-val="{{false}}"><span style="padding: 2px 8px; border-radius: 999px; background: {{e.mineBg}}; color: {{e.mineFg}}; font-size: 12px; font-weight: 700">{{e.mineLabel}}</span></sc-if></span>
+                <strong style="font-size: 16px; font-weight: 800; line-height: 1.3">{{e.title}}</strong>
+                <span style="font-size: 13px; color: #3a4a70">{{e.when}} · {{e.place}}</span>
+                <span style="font-size: 13px; color: #4a5575">{{e.going}} going</span>
+              </span>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <section aria-labelledby="m-nov" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 id="m-nov" style="margin: 0; font-size: 18px; font-weight: 800">November 2026</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; border-left: 2px solid #e2e5ee; display: flex; flex-direction: column">
+        <sc-for list="{{entries}}" as="p" hint-placeholder-count="4">
+          <li style="position: relative; padding-left: 20px">
+            <span aria-hidden="true" style="position: absolute; top: 24px; left: -7px; width: 12px; height: 12px; border-radius: 999px; background: {{p.dot}}; border: 2px solid #f7f7f6; box-sizing: border-box"></span>
+            <article style="display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 16px; align-items: start; padding: 16px 12px; border-radius: 10px; background: {{p.rowBg}}">
+              <span style="display: flex; flex-direction: column; align-items: center; line-height: 1; padding-top: 2px"><span style="font-size: 24px; font-weight: 800">{{p.day}}</span><span style="margin-top: 4px; font-size: 12px; color: #4a5575">{{p.wd}}</span></span>
+              <div style="min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span style="padding: 3px 9px; border-radius: 6px; background: {{p.tagBg}}; color: {{p.tagFg}}; font-size: 12px; font-weight: 700">{{p.tag}}</span><span style="font-size: 13px; color: #4a5575">{{p.meta}}</span></div>
+                <h3 style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.3"><a href="{{p.href}}" style="color: #0b2159; text-decoration: none">{{p.title}}</a></h3>
+                <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3a4a70">{{p.text}}</p>
+                <sc-if value="{{p.isEvent}}" hint-placeholder-val="{{false}}"><span style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px"><strong style="font-weight: 700">{{p.going}} going</strong><a href="EventDetail.dc.html" style="font-weight: 700">RSVP →</a></span></sc-if>
+                <sc-if value="{{p.isGive}}" hint-placeholder-val="{{false}}"><span style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start"><span style="font-size: 13px; color: #3a4a70">You will leave Herzliah Alumni Network. Donations are handled by Herzliah High School on its own website.</span><a href="#" style="padding: 9px 16px; border-radius: 7px; background: #7b1e3d; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none">Give on herzliah.ca ↗</a></span></sc-if>
               </div>
-              <a href="#" target="_blank" rel="noopener noreferrer" style="padding: 11px 20px; border-radius: 7px; border: 0; background: #7b1e3d; color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start">Give on herzliah.ca<span aria-hidden="true">↗</span><span style="position: absolute; left: -9999px">(opens in a new tab)</span></a>
-            </div>
-          </article>
-          <article style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
-            <div role="img" aria-label="Class of 2016 reunion recap cover" style="height: 150px; background: linear-gradient(135deg, #1b5e33 0%, #5fa77a 100%); display: flex; align-items: flex-end; padding: 12px 16px; box-sizing: border-box; color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 600">Cover image</div>
-            <div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px">
-              <div style="display: flex; gap: 8px; align-items: center"><span style="padding: 3px 9px; border-radius: 6px; background: #e8edf8; color: #0b2159; font-size: 12px; font-weight: 700">News</span><span style="font-size: 13px; color: #4a5575">Nov 12, 2026</span></div>
-              <h2 style="margin: 0; font-size: 19px; font-weight: 800">Class of 2016 reunion recap</h2>
-              <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3a4a70">Over 80 graduates came back for an evening of stories, old yearbooks and a tour of the new wing. Photos inside.</p>
-              <a href="PostDetail.dc.html" style="font-size: 14px; font-weight: 700; align-self: flex-start">Read more →</a>
-            </div>
-          </article>
-          <article style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
-            <div role="img" aria-label="Mazal tov to our debate team cover" style="height: 150px; background: linear-gradient(135deg, #0b2159 0%, #3a4f8f 100%); display: flex; align-items: flex-end; padding: 12px 16px; box-sizing: border-box; color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 600">Cover image</div>
-            <div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px">
-              <div style="display: flex; gap: 8px; align-items: center"><span style="padding: 3px 9px; border-radius: 6px; background: #e8edf8; color: #0b2159; font-size: 12px; font-weight: 700">News</span><span style="font-size: 13px; color: #4a5575">Nov 3, 2026</span></div>
-              <h2 style="margin: 0; font-size: 19px; font-weight: 800">Mazal tov to our debate team</h2>
-              <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3a4a70">Herzliah placed second at the Quebec provincial championship, its best result in ten years.</p>
-              <a href="PostDetail.dc.html" style="font-size: 14px; font-weight: 700; align-self: flex-start">Read more →</a>
-            </div>
-          </article>
-    </div>
+              <div role="img" aria-label="Cover" style="width: 160px; height: 90px; border-radius: 8px; background: {{p.cover}}"></div>
+            </article>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"helper":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":1400}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', hidden: false };
+  }
   renderVals() {
-    return {};
+    var self = this;
+    var f = this.state.filter;
+    var kinds = [['all', 'All'], ['news', 'News'], ['fundraising', 'Fundraising'], ['event', 'Events']];
+    var chips = kinds.map(function (k) {
+      var on = k[0] === f;
+      return { label: k[1], on: on, bg: on ? '#0b2159' : '#ffffff', fg: on ? '#ffffff' : '#0b2159', border: on ? '#0b2159' : '#c8cfdf',
+        pick: function () { self.setState({ filter: k[0] }); } };
+    });
+    var tag = {
+      news: ['News', '#e8edf8', '#0b2159', '#0b2159', 'transparent'],
+      fundraising: ['Fundraising', '#f1dce3', '#611630', '#7b1e3d', 'rgba(241,220,227,0.4)'],
+      event: ['Event', '#e0f1ef', '#0f5c55', '#0f5c55', 'transparent']
+    };
+    var all = [
+      { kind: 'event', day: '20', wd: 'Fri', meta: 'Thu, Dec 17 · 7:00 pm · Herzliah gym', title: 'Alumni Hanukkah party', text: 'Latkes, a candle lighting with Rabbi Cohen and a chance to see the new wing. Partners welcome.', href: 'EventDetail.dc.html', going: 64, cover: 'linear-gradient(135deg, #0f5c55 0%, #4fa39a 100%)' },
+      { kind: 'fundraising', day: '18', wd: 'Wed', meta: 'Until Jun 30, 2027', title: 'Library campaign 2027', text: "We're renewing the library: new study rooms, a maker corner and 4,000 new books.", href: '#', cover: 'linear-gradient(135deg, #7b1e3d 0%, #c45b7d 100%)' },
+      { kind: 'news', day: '12', wd: 'Thu', meta: '', title: 'Class of 2016 reunion recap', text: 'Over 80 graduates came back for an evening of stories, old yearbooks and a tour of the new wing.', href: 'PostDetail.dc.html', cover: 'linear-gradient(135deg, #1b5e33 0%, #5fa77a 100%)' },
+      { kind: 'news', day: '3', wd: 'Tue', meta: '', title: 'Mazal tov to our debate team', text: 'Herzliah placed second at the Quebec provincial championship, its best result in ten years.', href: 'PostDetail.dc.html', cover: 'linear-gradient(135deg, #0b2159 0%, #3a4f8f 100%)' }
+    ];
+    var entries = all.filter(function (p) { return f === 'all' || p.kind === f; }).map(function (p) {
+      var t = tag[p.kind];
+      return Object.assign({}, p, { tag: t[0], tagBg: t[1], tagFg: t[2], dot: t[3], rowBg: t[4], isEvent: p.kind === 'event', isGive: p.kind === 'fundraising' });
+    });
+    var coming = [
+      { mon: 'DEC', day: '17', tag: 'Event', title: 'Alumni Hanukkah party', when: 'Thu 7:00 pm', place: 'Herzliah gym', going: 64, mine: true, mineLabel: "You're going", mineBg: '#e3f3e8', mineFg: '#1b5e33' },
+      { mon: 'JAN', day: '21', tag: 'Event', title: 'Young alumni networking night', when: 'Thu 6:30 pm', place: 'WeWork, 1 Place Ville Marie', going: 27, mine: false, mineLabel: '', mineBg: '', mineFg: '' },
+      { mon: 'MAR', day: '7', tag: 'Event', title: 'Alumni vs. students basketball', when: 'Sun 2:00 pm', place: 'Herzliah gym', going: 18, mine: true, mineLabel: 'Maybe', mineBg: '#fff4dc', mineFg: '#7a4b00' }
+    ];
+    return {
+      chips: chips,
+      entries: entries,
+      coming: coming,
+      showComing: f === 'all' || f === 'event',
+      showHelper: this.props.helper !== false && !this.state.hidden && (f === 'all' || f === 'event'),
+      hideHelper: function () { self.setState({ hidden: true }); }
+    };
   }
 }
 </script>
