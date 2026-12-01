@@ -175,7 +175,7 @@ export async function deleteEvent(form: FormData) {
   );
 }
 
-export type ReviewState = { error: "reason" | "forbidden" | "failed" | null };
+export type ReviewState = { error: "reason" | "started" | "forbidden" | "failed" | null };
 
 /** A school admin approves or rejects a pending event (EVT-04). */
 export async function reviewEvent(_: ReviewState, form: FormData): Promise<ReviewState> {
@@ -191,7 +191,10 @@ export async function reviewEvent(_: ReviewState, form: FormData): Promise<Revie
     p_reason: reason || undefined,
     p_notify: approve && form.get("notify") === "on",
   });
-  if (error) return { error: error.code === "42501" ? "forbidden" : "failed" };
+  if (error) {
+    if (error.message?.includes("already started")) return { error: "started" };
+    return { error: error.code === "42501" ? "forbidden" : "failed" };
+  }
   await sendQueuedEmails(id);
   revalidatePath("/", "layout");
   redirect(`/admin/posts?kind=review&saved=${approve ? "approved" : "rejected"}`);
@@ -247,7 +250,8 @@ export async function searchPeople(query: string): Promise<Person[]> {
   const { supabase, school, user } = await requireAccess("/posts");
   const q = query
     .trim()
-    .replace(/[%_,()\\]/g, " ")
+    // Characters that mean something in a PostgREST filter are dropped; names don't need them to match.
+    .replace(/[%_,()\\"'.:*]/g, " ")
     .slice(0, 60);
   if (q.length < 2) return [];
   const words = q.split(/\s+/).filter(Boolean).slice(0, 3);

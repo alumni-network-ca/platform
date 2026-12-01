@@ -15,7 +15,10 @@ import { EmptyState } from "@/components/EmptyState";
 import { AnswerChip, ClassHelper, ComingUpCard, EventEntry } from "@/components/events/parts";
 import { FundraisingEntry, MonthGroup, NewsEntry, whenOf } from "@/components/posts/PostTimeline";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+const MINE_BADGE = { draft: "neutral", pending: "warning", rejected: "destructive" } as const;
 
 // 3.5 News & events (POST-03, EVT-05, EVT-07; docs/design/reunions.md §5): the school's live posts and the events the
 // viewer may see, newest first on one month timeline, with a "Coming up" strip of upcoming events and, for an alumnus
@@ -110,6 +113,23 @@ export default async function Posts({
         .limit(COMING_UP)
     : { data: [] };
   const upcoming = (upcomingData ?? []) as EventRow[];
+  // The caller's own events that alumni don't see yet (draft, pending, rejected), so they can get back to them.
+  const { data: mineData, error: mineError } = showTop
+    ? await supabase
+        .from("events")
+        .select("id, title, status, starts_at")
+        .eq("institution_id", school.id)
+        .in("status", ["draft", "pending", "rejected"])
+        .in(
+          "id",
+          (
+            await supabase.from("event_organizers").select("event_id").eq("user_id", user.id)
+          ).data?.map((o) => o.event_id) ?? [],
+        )
+        .order("updated_at", { ascending: false })
+    : { data: [], error: null };
+  if (mineError) throw new Error(`Could not load your events: ${mineError.message}`);
+  const mine = mineData ?? [];
   const eventIds = [...new Set([...events, ...upcoming].map((e) => e.id))];
   const [covers, counts, answers] = await Promise.all([
     coverUrls(
@@ -189,6 +209,32 @@ export default async function Posts({
             </Link>
           ))}
         </nav>
+      )}
+
+      {mine.length > 0 && (
+        <section aria-labelledby="your-events" className="flex flex-col gap-2.5">
+          <h2 id="your-events" className="text-lg font-extrabold">
+            {te.yourEvents}
+          </h2>
+          <ul className="flex flex-col divide-y rounded-lg border bg-card">
+            {mine.map((e) => (
+              <li key={e.id}>
+                <Link
+                  href={`/posts/events/${e.id}`}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-base outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/45"
+                >
+                  <span className="font-bold">{e.title}</span>
+                  <span className="flex items-center gap-2.5 text-sm text-muted-foreground">
+                    {dates.format(new Date(e.starts_at))}
+                    <Badge variant={MINE_BADGE[e.status as keyof typeof MINE_BADGE]}>
+                      {te.states[e.status]}
+                    </Badge>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {showTop && summary && !summary.has_reunion && (

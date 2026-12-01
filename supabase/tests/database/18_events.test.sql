@@ -157,6 +157,7 @@ select is((select count(*)::int from public.events where id = pg_temp.id('party'
 reset role;
 select pg_temp.login('11111111-1111-4111-8111-000000000004');
 select is((select count(*)::int from public.events where id = pg_temp.id('party')), 1, 'a reviewer reads published events');
+select throws_ok($$ select public.rsvp_event(pg_temp.id('party'), 'going') $$, '42501', null, 'but staff are not the audience and cannot answer');
 reset role;
 select pg_temp.login('11111111-1111-4111-8111-000000000005');
 select is((select count(*)::int from public.events where id = pg_temp.id('party')), 0, 'an alumnus of another school does not');
@@ -256,6 +257,35 @@ select pg_temp.login('11111111-1111-4111-8111-000000000002');
 insert into ids values ('draft', public.save_event('aaaaaaaa-0000-4000-8000-000000000001', null, 'other', 'Draft', '',
   now() + interval '40 days', now() + interval '40 days 2 hours', null, null, 'https://zoom.test/j/1'));
 select lives_ok($$ select public.delete_event(pg_temp.id('draft')) $$, 'a draft is deleted');
+
+-- A co-organizer cannot remove the creator.
+insert into ids values ('shared', public.save_event('aaaaaaaa-0000-4000-8000-000000000001', null, 'other', 'Shared', '',
+  now() + interval '40 days', now() + interval '40 days 2 hours', 'Gym', null, null, null, null, 'school', '{}',
+  array['11111111-1111-4111-8111-000000000015']::uuid[]));
+reset role;
+select pg_temp.login('11111111-1111-4111-8111-000000000015');
+select lives_ok(
+  $$ select public.save_event('aaaaaaaa-0000-4000-8000-000000000001', pg_temp.id('shared'), null, 'Shared', '',
+       now() + interval '40 days', now() + interval '40 days 2 hours', 'Gym') $$,
+  'a co-organizer edits the event, dropping everyone from the list'
+);
+select ok(
+  exists (select 1 from public.event_organizers where event_id = pg_temp.id('shared')
+          and user_id = '11111111-1111-4111-8111-000000000002'),
+  'the creator stays an organizer'
+);
+reset role;
+
+-- An event whose start has passed while it waited is not approved (a rejection still works).
+insert into public.events (id, institution_id, kind, title, starts_at, ends_at, place_name, status, submitted_at, created_by)
+values ('e0e0e0e0-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'other', 'Stale',
+        now() - interval '1 hour', now() + interval '2 hours', 'Gym', 'pending', now() - interval '3 days',
+        '11111111-1111-4111-8111-000000000002');
+insert into ids values ('stale', 'e0e0e0e0-0000-4000-8000-000000000001');
+select pg_temp.login('11111111-1111-4111-8111-000000000001');
+select throws_ok($$ select public.review_event(pg_temp.id('stale'), true) $$, '22023', 'the event has already started',
+  'an event that has started is not approved');
+select lives_ok($$ select public.review_event(pg_temp.id('stale'), false, 'Too late') $$, 'but it can be rejected');
 reset role;
 
 -- Invite-only -----------------------------------------------------------------------------------------------------

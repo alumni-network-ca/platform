@@ -75,6 +75,11 @@ export default async function ReviewEvent({ params }: { params: Promise<{ id: st
           {t.notPending}
         </Alert>
       )}
+      {event.status === "pending" && new Date(event.starts_at) <= new Date() && (
+        <Alert variant="warning" role="status">
+          {t.reviewErrors.started}
+        </Alert>
+      )}
       <div className="flex flex-wrap items-start gap-5">
         <section
           aria-label={t.asAlumniSee}

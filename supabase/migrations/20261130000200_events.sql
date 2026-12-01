@@ -125,7 +125,11 @@ language sql stable security definer set search_path = '' as $$
     select 1 from public.events e
     where e.id = p_event
       and case e.audience
-        when 'school' then public.is_member(e.institution_id)
+        -- Alumni only: staff read events but are not their audience (ADR 0023).
+        when 'school' then exists (
+          select 1 from public.institution_memberships m
+          where m.institution_id = e.institution_id and m.user_id = auth.uid()
+            and m.role = 'alumni' and m.status = 'active')
         when 'years' then exists (
           select 1 from public.alumni_profiles p
           where p.institution_id = e.institution_id and p.user_id = auth.uid() and p.status = 'active'
@@ -146,7 +150,9 @@ language sql stable security definer set search_path = '' as $$
   select e.id from public.events e
   where e.status in ('published', 'cancelled')
     and e.institution_id in (select public.permitted_institutions('events.read'))
-    and (public.has_active_grant(e.institution_id) or public.in_event_audience(e.id));
+    and (public.has_active_grant(e.institution_id) or public.in_event_audience(e.id)
+         -- Staff read whole-school events too, without being their audience (they can't answer).
+         or (e.audience = 'school' and public.is_member(e.institution_id)));
 $$;
 
 alter table public.events enable row level security;
@@ -419,10 +425,10 @@ begin
       jsonb_build_object('audience', p_audience, 'material', v_material));
   end if;
 
-  -- Co-organizers: alumni keep themselves; the list given replaces the others.
+  -- Co-organizers: alumni keep themselves and the event's creator; the list given replaces the others.
   delete from public.event_organizers
   where event_id = v_id and user_id <> all (coalesce(p_organizers, '{}'))
-    and not (user_id = auth.uid() and not v_manager);
+    and not (not v_manager and (user_id = auth.uid() or user_id = v.created_by));
   insert into public.event_organizers (event_id, institution_id, user_id, added_by)
   select v_id, p_inst, u, auth.uid() from unnest(coalesce(p_organizers, '{}')) u
   on conflict do nothing;
@@ -493,6 +499,9 @@ begin
   perform public.assert_permission(v.institution_id, 'events.manage');
   if v.status <> 'pending' then
     raise exception 'only a pending event can be reviewed' using errcode = '22023';
+  end if;
+  if p_approve and v.starts_at <= now() then
+    raise exception 'the event has already started' using errcode = '22023';
   end if;
   if p_approve then
     update public.events set status = 'published', published_at = now(), reviewed_by = auth.uid(),

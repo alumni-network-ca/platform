@@ -88,6 +88,7 @@ export default async function AdminEvent({
             event,
             team.map((o) => o.userId),
             null,
+            t.privateProfile,
           )}
           mode="admin"
           school={schoolBranding(school).shortName}

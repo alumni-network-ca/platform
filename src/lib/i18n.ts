@@ -1171,6 +1171,8 @@ export const translations = {
       helperBodyNone: "Start one and we'll invite your classmates as they join.",
       helperAction: "Start a class reunion",
       classShort: "Class",
+      yourEvents: "Your events",
+      privateProfile: "Private profile",
       emptyTitle: "Nothing here yet.",
       emptyBody: "Plan the first reunion: your classmates will see it here.",
       newReunionTitle: "Plan a class reunion",
@@ -1388,6 +1390,8 @@ export const translations = {
       reviewErrors: {
         reason: "Write the reason the organizers will get.",
         forbidden: "Only school admins can review events.",
+        started:
+          "This event has already started, so it can't be approved. You can still reject it.",
         failed: "Could not save the decision. Please try again.",
       },
       noEvents: "No events yet.",
@@ -2584,6 +2588,8 @@ export const translations = {
       helperBodyNone: "Lancez-les, nous inviterons vos camarades à mesure qu’ils s’inscrivent.",
       helperAction: "Organiser les retrouvailles de ma promotion",
       classShort: "Promo",
+      yourEvents: "Vos événements",
+      privateProfile: "Profil privé",
       emptyTitle: "Rien ici pour l’instant.",
       emptyBody: "Organisez les premières retrouvailles : vos camarades les verront ici.",
       newReunionTitle: "Organiser des retrouvailles de promotion",
@@ -2811,6 +2817,8 @@ export const translations = {
       reviewErrors: {
         reason: "Écrivez la raison que recevront les organisateurs.",
         forbidden: "Seuls les administrateurs de l’école peuvent examiner les événements.",
+        started:
+          "Cet événement a déjà commencé : il ne peut plus être approuvé. Vous pouvez encore le refuser.",
         failed: "Impossible d’enregistrer la décision. Veuillez réessayer.",
       },
       noEvents: "Aucun événement pour l’instant.",

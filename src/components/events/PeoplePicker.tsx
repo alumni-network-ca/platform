@@ -72,7 +72,7 @@ export function PeoplePicker({
               className="inline-flex items-center gap-1.5 rounded-full bg-secondary py-1 pr-1.5 pl-3 text-sm font-semibold"
             >
               <input type="hidden" name={name} value={p.userId} />
-              {p.name} · {p.gradYear}
+              {p.gradYear ? `${p.name} · ${p.gradYear}` : p.name}
               <button
                 type="button"
                 aria-label={format(t.remove, { name: p.name })}

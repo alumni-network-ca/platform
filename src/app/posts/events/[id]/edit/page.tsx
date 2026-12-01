@@ -42,6 +42,7 @@ export default async function EditEvent({ params }: { params: Promise<{ id: stri
           event,
           team.map((o) => o.userId),
           user.id,
+          t.privateProfile,
         )}
         mode="alumni"
         school={schoolBranding(school).shortName}

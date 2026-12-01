@@ -31,20 +31,24 @@ export function newEventValues(kind: EventKind, now: Date): EventFormValues {
   };
 }
 
-/** The form for an existing event, with its co-organizers (all but `self`) and invite list named. */
+/**
+ * The form for an existing event, with its co-organizers (all but `self`) and invite list named. Someone whose
+ * profile the viewer can't read shows as `privateLabel`, with no class.
+ */
 export async function eventValues(
   supabase: SupabaseClient<Database>,
   schoolId: string,
   event: EventRow,
   organizerIds: string[],
   self: string | null,
+  privateLabel: string,
 ): Promise<EventFormValues> {
   const invited = event.audience === "invite" ? await invitesOf(supabase, event.id) : [];
   const others = organizerIds.filter((id) => id !== self);
   const names = await namesOf(supabase, schoolId, [...others, ...invited]);
   const person = (userId: string) => {
     const n = names.get(userId);
-    return { userId, name: n?.name ?? "—", gradYear: n?.gradYear ?? 0 };
+    return { userId, name: n?.name ?? privateLabel, gradYear: n?.gradYear ?? 0 };
   };
   return {
     id: event.id,

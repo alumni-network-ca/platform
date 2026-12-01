@@ -115,6 +115,8 @@ export function RsvpForm({
           variant="ghost"
           size="sm"
           formAction={withdrawAnswer}
+          // The form starts over: no answer picked, and no guests or note left on screen.
+          onClick={() => setAnswer(null)}
           className="self-center"
         >
           {t.removeAnswer}

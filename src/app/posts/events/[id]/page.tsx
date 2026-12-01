@@ -60,7 +60,8 @@ export default async function EventPage({
   ]);
   const team = organizers.get(id) ?? [];
   const isAdmin = state.membership?.role === "school_admin";
-  const organizing = isAdmin || team.some((o) => o.userId === user.id);
+  const isOrganizer = team.some((o) => o.userId === user.id);
+  const organizing = isAdmin || isOrganizer;
   const status = eventState(event, now);
   const live = event.status === "published" || event.status === "cancelled";
   const people = live ? await attendees(supabase, id) : [];
@@ -269,7 +270,12 @@ export default async function EventPage({
                 id={id}
                 from={isAdmin ? "admin" : "alumni"}
                 canSend={event.status === "draft" || event.status === "rejected"}
-                canWithdraw={["draft", "pending", "rejected"].includes(event.status)}
+                // An admin doesn't withdraw an alumnus's pending event: they review it, and a rejection tells
+                // the organizer why.
+                canWithdraw={
+                  ["draft", "pending", "rejected"].includes(event.status) &&
+                  !(isAdmin && !isOrganizer && event.status === "pending")
+                }
                 sendLabel={isAdmin ? t.sendAdmin : t.send}
                 t={t}
               />
