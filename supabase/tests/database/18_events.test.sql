@@ -288,6 +288,18 @@ select throws_ok($$ select public.review_event(pg_temp.id('stale'), true) $$, '2
 select lives_ok($$ select public.review_event(pg_temp.id('stale'), false, 'Too late') $$, 'but it can be rejected');
 reset role;
 
+-- A suspended organizer loses access at once (ADR 0005) --------------------------------------------------------------
+update public.institution_memberships set status = 'suspended'
+where institution_id = 'aaaaaaaa-0000-4000-8000-000000000001' and user_id = '11111111-1111-4111-8111-000000000002';
+select pg_temp.login('11111111-1111-4111-8111-000000000002');
+select is((select count(*)::int from public.events where id = pg_temp.id('reunion')), 0, 'a suspended organizer no longer sees their event');
+select is((select count(*)::int from public.event_organizers where event_id = pg_temp.id('reunion')), 0, 'nor its organizers');
+select throws_ok($$ select * from public.event_attendees(pg_temp.id('reunion')) $$, '42501', null, 'nor who answered');
+select throws_ok($$ select public.cancel_event(pg_temp.id('reunion')) $$, '42501', null, 'nor changes it');
+reset role;
+update public.institution_memberships set status = 'active'
+where institution_id = 'aaaaaaaa-0000-4000-8000-000000000001' and user_id = '11111111-1111-4111-8111-000000000002';
+
 -- Invite-only -----------------------------------------------------------------------------------------------------
 select pg_temp.login('11111111-1111-4111-8111-000000000001');
 insert into ids values ('invite', public.save_event('aaaaaaaa-0000-4000-8000-000000000001', null, 'other', 'Board dinner', '',

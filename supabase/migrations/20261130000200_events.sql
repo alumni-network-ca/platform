@@ -109,13 +109,20 @@ insert into public.role_permissions (role, permission) values
 -- The caller organizes this event.
 create function public.is_event_organizer(p_event uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.event_organizers where event_id = p_event and user_id = auth.uid());
+  -- Organizer rights last only while the person may still plan events there (an active alumnus of an active
+  -- school): a suspension or revocation takes effect on the next request (ADR 0005).
+  select exists (
+    select 1 from public.event_organizers o
+    where o.event_id = p_event and o.user_id = auth.uid()
+      and public.has_permission(o.institution_id, 'events.create'));
 $$;
 
 -- The events the caller organizes, as a set for policies.
 create function public.my_organized_event_ids() returns setof uuid
 language sql stable security definer set search_path = '' as $$
-  select event_id from public.event_organizers where user_id = auth.uid();
+  select o.event_id from public.event_organizers o
+  where o.user_id = auth.uid()
+    and o.institution_id in (select public.permitted_institutions('events.create'));
 $$;
 
 -- The caller is in the event's audience: an active alumnus of its school whose class or invitation matches.
