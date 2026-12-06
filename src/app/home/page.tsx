@@ -33,6 +33,7 @@ import {
   sideColumn,
   textLink,
 } from "@/components/alumni/parts";
+import { Collapsible } from "@/components/Collapsible";
 import { EmptyState } from "@/components/EmptyState";
 import { SearchBar } from "@/components/SearchBar";
 import { ForwardArrow } from "@/components/icons";
@@ -232,11 +233,8 @@ export default async function HomePage({
               />
             </Form>
             {offers.length > 0 && (
-              <div className="flex flex-col gap-2.5">
-                <span id="home-offers" className="text-sm font-semibold text-subtle-foreground">
-                  {t.openTo}
-                </span>
-                <ul aria-labelledby="home-offers" className="flex flex-wrap gap-2">
+              <Collapsible title={t.openTo} count={offers.length}>
+                <ul aria-label={t.openTo} className="flex flex-wrap gap-2">
                   {offers.map((o) => (
                     <li key={o.key}>
                       <Link
@@ -248,7 +246,7 @@ export default async function HomePage({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Collapsible>
             )}
           </section>
 

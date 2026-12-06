@@ -38,6 +38,28 @@ test.describe("alumni home", () => {
     await expect(page).toHaveURL(addressOf(baseURL!, "herzliah", "/directory?q=Levy"));
   });
 
+  test("the 'open to' chips fold away: closed on a phone, open on a larger screen", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signInAs(context, baseURL!, accounts.alumni);
+    await page.goto("/home");
+    const phone = (page.viewportSize()?.width ?? 1280) <= 720;
+    const toggle = page.getByRole("button", { name: /^Alumni open to/ });
+    const mentoring = page.getByRole("link", { name: "Mentoring", exact: true });
+    await expect(toggle).toHaveAttribute("aria-expanded", phone ? "false" : "true");
+    await expect(mentoring).toBeVisible({ visible: !phone });
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", phone ? "true" : "false");
+    await expect(mentoring).toBeVisible({ visible: phone });
+
+    if (!phone) await toggle.click();
+    await mentoring.click();
+    await expect(page).toHaveURL(/\/directory\?offer=mentoring/);
+  });
+
   test("is only for alumni who finished onboarding", async ({ page, context, baseURL }) => {
     await signInAs(context, baseURL!, accounts.pending);
     await page.goto("/home");
