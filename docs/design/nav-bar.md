@@ -90,13 +90,16 @@ there.
 The same `<nav aria-label="Main">` landmark, drawn as a floating pill near the bottom of the screen instead of
 in the top bar. Only one of the two is ever displayed, so screen readers meet a single main nav.
 
-| Tab | Icon (lucide) | Href | Current on | Shown |
+| Tab (short label EN / FR) | Icon (lucide) | Href | Current on | Shown |
 |---|---|---|---|---|
-| Home | `House` | `homeFor()` (onboarding until done) | that path | always |
-| Directory | `Users` | `/directory` | `/directory`, `/profile` | always |
-| News & events | `Newspaper` | `/posts` | `/posts` (events live under it) | same rule as the top link (§2) |
-| School | `School` | `/school` | `/school` | only when the School page is filled in (SCH-03) |
-| Me | `CircleUser` | `/me` | `/me` | always |
+| Home / Accueil | `House` | `homeFor()` (onboarding until done) | that path | always |
+| Directory / Répertoire | `Users` | `/directory` | `/directory`, `/profile` | always |
+| News / Nouvelles | `Newspaper` | `/posts` | `/posts` (events live under it) | same rule as the top link (§2) |
+| School / École | `School` | `/school` | `/school` | only when the School page is filled in (SCH-03) |
+| Me / Moi | `CircleUser` | `/me` | `/me` | always |
+
+- The tab shows a **short label**; its accessible name (`aria-label`) is the full link label ("News & events",
+  "Nouvelles et événements"), which starts with the short one (axe `label-content-name-mismatch`).
 
 - **Me** is new to the alumni links. It shows only in the tab bar; on wider screens /me stays in the account
   menu ("My profile"), so the desktop bar of §2 does not change.
@@ -113,13 +116,14 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
 
 **Tabs:**
 - Each tab is a link with a **fixed width**, so the pill never resizes when the current tab changes:
-  inactive 48px, current 112px (5 tabs: 4×48 + 112 + gaps + padding = 332px, which fits a 360px phone with
-  14px to spare on each side; with 3–4 tabs the pill is just narrower). Height 44px (the touch minimum).
+  inactive 48px; current `min(136px, 100vw − 32px − 12px − (n−1)×52px)` for n tabs, i.e. the room left once
+  the pill keeps 16px from each screen edge (5 tabs: 136px at 390px wide, 108px at 360px). Height 44px (the
+  touch minimum).
 - Inactive: icon only (22px), colour `#4a5575`, hover `rgba(11,33,89,.06)` background.
-- Current: `aria-current="page"`; a filled `--brand` pill behind it with white icon and its **label**
-  (14px/700) beside the icon, 8px gap, single line with ellipsis when it doesn't fit (French labels run longer).
+- Current: `aria-current="page"`; a filled `--brand` pill behind it with white icon and its short **label**
+  (14px/700) beside the icon, 8px gap, 10px side padding, single line with ellipsis as a last resort.
 - The label stays in the DOM on every tab (visually collapsed with `max-width: 0; opacity: 0` when not
-  current), so each tab's accessible name is its full label. Focus ring as elsewhere (2px, offset 2px,
+  current); every tab carries its full label as `aria-label`. Focus ring as elsewhere (2px, offset 2px,
   `--brand`), and visible on the white pill.
 - Motion: one `--brand` indicator slides between tabs (`transform`/`width`, 380ms, spring
   `cubic-bezier(.34,1.4,.64,1)`); the label opens with `max-width` 320ms ease-out, opacity delayed 80ms;
