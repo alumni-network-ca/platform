@@ -1,0 +1,72 @@
+// The app's service worker (ADR 0024). It does two things only:
+// 1. Opening the app with no connection shows the school's offline page instead of the browser's error.
+// 2. Build files (/_next/static, content-hashed and the same for everyone) are kept to open faster.
+// Pages and API responses are NEVER stored: phones get shared, and the directory, profiles and /me hold other
+// people's personal information (Law 25). Every page comes from the network or not at all.
+// Push notifications are added here by EPIC-NOTIF.
+
+const VERSION = "v1";
+const OFFLINE_CACHE = `offline-${VERSION}`;
+const STATIC_CACHE = `static-${VERSION}`;
+const OFFLINE_URL = "/api/app/offline";
+const OFFLINE_ASSETS = [OFFLINE_URL, "/api/app/icon/192"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(OFFLINE_CACHE)
+      .then((cache) => cache.addAll(OFFLINE_ASSETS))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  const keep = [OFFLINE_CACHE, STATIC_CACHE];
+  event.waitUntil(
+    caches
+      .keys()
+      .then((names) =>
+        Promise.all(
+          names.filter((name) => !keep.includes(name)).map((name) => caches.delete(name)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") {
+    // Network only. The offline page answers only when there is no network at all, never a stored page.
+    event.respondWith(fetch(request).catch(() => offlinePage()));
+    return;
+  }
+  if (OFFLINE_ASSETS.includes(url.pathname)) {
+    event.respondWith(fetch(request).catch(() => caches.match(url.pathname)));
+    return;
+  }
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(staticFile(request));
+  }
+  // Everything else (API, data, images) goes to the browser as if there were no service worker.
+});
+
+async function offlinePage() {
+  const page = await caches.match(OFFLINE_URL);
+  return (
+    page ?? new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } })
+  );
+}
+
+async function staticFile(request) {
+  const cache = await caches.open(STATIC_CACHE);
+  const stored = await cache.match(request);
+  if (stored) return stored;
+  const response = await fetch(request);
+  if (response.ok) await cache.put(request, response.clone());
+  return response;
+}

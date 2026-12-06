@@ -12,5 +12,21 @@ for (const folder of ["app", "pages"]) {
   }
 }
 
-const nextConfig: NextConfig = { poweredByHeader: false, experimental: { authInterrupts: true } };
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  experimental: { authInterrupts: true },
+  async headers() {
+    return [
+      {
+        // The service worker (ADR 0024): always checked for a new version, and only allowed to load itself.
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
+};
 export default nextConfig;

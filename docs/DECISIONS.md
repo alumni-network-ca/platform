@@ -38,3 +38,4 @@ Decisions marked **Accepted** were settled by the partners on 2026-10-26. Noah c
 | School colours as CSS variables, adjusted for contrast | [0019](adr/0019-school-colours.md) |
 | School features (e.g. Yeshiva / Seminary) switched on per school by platform admins | [0021](adr/0021-school-features.md) |
 | Events and reunions: own tables shown inside News & events, audience and review in SQL | [0023](adr/0023-events-and-reunions.md) |
+| Service worker: offline page and build files only, pages and API never stored | [0024](adr/0024-service-worker.md) |
