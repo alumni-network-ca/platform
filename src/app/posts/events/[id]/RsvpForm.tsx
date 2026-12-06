@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { offerInstall } from "@/lib/pwa/install-client";
 import { EVENT_LIMITS, type RsvpAnswer } from "@/lib/events/events";
 import type { EventsCopy } from "@/components/events/EventForm";
 import { Alert } from "@/components/ui/alert";
@@ -29,6 +30,10 @@ export function RsvpForm({
   });
   const [answer, setAnswer] = useState<RsvpAnswer | null>(current?.answer ?? null);
   const goingClosed = full && current?.answer !== "going";
+  // An answer saved: a moment to offer the app (docs/design/install-app.md).
+  useEffect(() => {
+    if (state.saved) offerInstall();
+  }, [state]);
 
   return (
     <form action={action} className="flex flex-col gap-3.5">

@@ -13,6 +13,8 @@ import { Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { onBar } from "./navStyles";
 import { LinkPending } from "./LinkPending";
+import { openInstallGuide, useInstall } from "@/lib/pwa/install-client";
+import { InstallPrompt } from "./InstallPrompt";
 import { TabBar } from "./TabBar";
 import { useHideOnScroll } from "./useHideOnScroll";
 
@@ -56,6 +58,19 @@ export function NavBar({
   const { brand, pill } = model;
   // Alumni on phones get the floating tab bar, and a one-row top bar (nav-bar.md §2a).
   const tabbed = model.tabs.length > 0;
+  // "Install the app" only where this device can install it (docs/design/install-app.md).
+  const install = useInstall();
+  const member =
+    model.role === "alumnus" || model.role === "reviewer" || model.role === "school_admin";
+  const account = model.account && {
+    ...model.account,
+    sections: model.account.sections.map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) => item.action !== "install" || (install && install.kind !== "none"),
+      ),
+    })),
+  };
   const landingTagline =
     pathname === "/" || pathname === "/site" ? platformLandingLabel : undefined;
 
@@ -205,9 +220,15 @@ export function NavBar({
                 </span>
               )}
               <AccountMenu
-                account={model.account}
+                account={account!}
                 platform={model.theme === "platform"}
-                onAction={(action) => (action === "signOut" ? signOut() : switchLanguage())}
+                onAction={(action) =>
+                  action === "signOut"
+                    ? signOut()
+                    : action === "install"
+                      ? openInstallGuide()
+                      : switchLanguage()
+                }
               />
             </>
           ) : (
@@ -247,6 +268,7 @@ export function NavBar({
           )}
         </div>
       </header>
+      {member && <InstallPrompt />}
       {tabbed && (
         <TabBar tabs={model.tabs} current={currentLink(model.tabs, pathname)} label={model.label} />
       )}

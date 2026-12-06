@@ -18,6 +18,7 @@ import { schoolBranding } from "@/lib/school";
 import { cn } from "@/lib/utils";
 import { textLink } from "@/components/alumni/parts";
 import { EventTag } from "@/components/events/parts";
+import { OfferInstall } from "@/components/OfferInstall";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,8 @@ export default async function EventPage({
       <Link href="/posts" className={cn(textLink, "self-start text-base font-semibold")}>
         ← {t.back}
       </Link>
+      {/* Sent for review or published: a moment to offer the app (docs/design/install-app.md). */}
+      {(outcome === "pending" || outcome === "published") && <OfferInstall />}
       {outcome && (
         <Alert variant={outcome === "error" ? "error" : "success"} role="status">
           {t.outcomes[outcome]}

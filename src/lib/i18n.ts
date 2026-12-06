@@ -72,6 +72,48 @@ export const translations = {
       inviteTitle: "Bring your alumni network to life.",
       inviteBody: "See how the platform would work for your school, or ask us for a quote.",
     },
+    // Installing the app (docs/design/install-app.md). {share}, {more}, {menu} and {samsungMenu} become the browser's
+    // own button icons; the button and menu names match what each browser shows.
+    install: {
+      cardTitle: "Get the {app} app",
+      cardBody: "Open the network from your Home Screen, full screen, like any other app.",
+      install: "Install",
+      showMe: "Show me how",
+      notNow: "Not now",
+      close: "Close",
+      guideTitle: "Add {app} to your Home Screen",
+      menuItem: "Install the app",
+      copyLink: "Copy link",
+      copied: "Link copied",
+      shareIcon: "Share",
+      moreIcon: "More",
+      menuIcon: "Menu",
+      iosSignInAgain:
+        "The app keeps its own sign-in: the first time you open it, sign in once more.",
+      // One string per browser, one step per line (stepList in lib/pwa/install.ts).
+      steps: {
+        "ios-safari":
+          "Tap Share {share} in Safari's toolbar. Don't see it? Tap {more} first, then Share.\nScroll down and tap Add to Home Screen. Not in the list? Tap Edit Actions at the bottom and add it.\nKeep Open as Web App on, then tap Add.",
+        "ios-safari-legacy":
+          "Tap Share {share} at the bottom of Safari (at the top on an iPad).\nScroll down and tap Add to Home Screen.\nTap Add.",
+        "ios-chrome":
+          "Tap Share {share} in the address bar.\nTap Add to Home Screen. Not in the list? Scroll down and tap Edit Actions to add it.\nTap Add.",
+        "ios-menu":
+          "Open the browser's menu {more} at the bottom of the screen.\nTap Share {share}.\nTap Add to Home Screen, then Add.",
+        "ios-open-safari":
+          "This browser can't add apps to your Home Screen. Copy the link and open it in Safari.\nInside an app like Gmail or Instagram, look for {more} and choose Open in Safari.",
+        "android-chrome":
+          "Tap the menu {menu} at the top right.\nTap Add to Home screen or Install app.\nTap Install.",
+        "android-samsung":
+          "Tap the menu {samsungMenu} at the bottom right.\nTap Add page to, then Home screen.\nTap Add.",
+        "android-firefox":
+          "Tap the menu {menu}.\nTap Install, or Add app to Home screen.\nTap Add.",
+        "android-open-chrome":
+          "This browser can't install the app. Copy the link and open it in Chrome.\nInside another app, look for {menu} and choose Open in Chrome.",
+        "mac-safari": "In the menu bar, choose File, then Add to Dock.\nClick Add.",
+        prompt: "Click Install, then confirm in your browser's window.",
+      },
+    },
     // The nav bar (docs/design/nav-bar.md). {placeholders} are filled by format().
     nav: {
       main: "Main",
@@ -84,6 +126,7 @@ export const translations = {
       school: "School",
       // The phone tab bar (nav-bar.md §2a): Me opens /me; the News & events tab shows this shorter label.
       me: "Me",
+      installApp: "Install the app",
       postsTab: "News",
       schoolPage: "School page",
       admin: "Admin",
@@ -1475,6 +1518,48 @@ export const translations = {
       inviteBody:
         "Découvrez comment la plateforme pourrait fonctionner pour votre école ou demandez-nous un devis.",
     },
+    install: {
+      cardTitle: "Installez l’app {app}",
+      cardBody:
+        "Ouvrez le réseau depuis votre écran d’accueil, en plein écran, comme toute autre app.",
+      install: "Installer",
+      showMe: "Voir comment",
+      notNow: "Plus tard",
+      close: "Fermer",
+      guideTitle: "Ajoutez {app} à votre écran d’accueil",
+      menuItem: "Installer l’app",
+      copyLink: "Copier le lien",
+      copied: "Lien copié",
+      shareIcon: "Partager",
+      moreIcon: "Plus",
+      menuIcon: "Menu",
+      iosSignInAgain:
+        "L’app garde sa propre connexion : la première fois que vous l’ouvrez, connectez-vous encore une fois.",
+      // One string per browser, one step per line (stepList in lib/pwa/install.ts).
+      steps: {
+        "ios-safari":
+          "Touchez Partager {share} dans la barre de Safari. Vous ne le voyez pas? Touchez d’abord {more}, puis Partager.\nFaites défiler et touchez Sur l’écran d’accueil. Absent de la liste? Touchez Modifier les actions en bas pour l’ajouter.\nLaissez Ouvrir comme app web activé, puis touchez Ajouter.",
+        "ios-safari-legacy":
+          "Touchez Partager {share} en bas de Safari (en haut sur un iPad).\nFaites défiler et touchez Sur l’écran d’accueil.\nTouchez Ajouter.",
+        "ios-chrome":
+          "Touchez Partager {share} dans la barre d’adresse.\nTouchez Sur l’écran d’accueil. Absent de la liste? Faites défiler et touchez Modifier les actions pour l’ajouter.\nTouchez Ajouter.",
+        "ios-menu":
+          "Ouvrez le menu du navigateur {more} en bas de l’écran.\nTouchez Partager {share}.\nTouchez Sur l’écran d’accueil, puis Ajouter.",
+        "ios-open-safari":
+          "Ce navigateur ne peut pas ajouter d’app à l’écran d’accueil. Copiez le lien et ouvrez-le dans Safari.\nDans une app comme Gmail ou Instagram, cherchez {more} et choisissez Ouvrir dans Safari.",
+        "android-chrome":
+          "Touchez le menu {menu} en haut à droite.\nTouchez Ajouter à l’écran d’accueil ou Installer l’application.\nTouchez Installer.",
+        "android-samsung":
+          "Touchez le menu {samsungMenu} en bas à droite.\nTouchez Ajouter la page à, puis Écran d’accueil.\nTouchez Ajouter.",
+        "android-firefox":
+          "Touchez le menu {menu}.\nTouchez Installer, ou Ajouter l’app à l’écran d’accueil.\nTouchez Ajouter.",
+        "android-open-chrome":
+          "Ce navigateur ne peut pas installer l’app. Copiez le lien et ouvrez-le dans Chrome.\nDans une autre app, cherchez {menu} et choisissez Ouvrir dans Chrome.",
+        "mac-safari":
+          "Dans la barre des menus, choisissez Fichier, puis Ajouter au Dock.\nCliquez sur Ajouter.",
+        prompt: "Cliquez sur Installer, puis confirmez dans la fenêtre du navigateur.",
+      },
+    },
     nav: {
       main: "Principal",
       networkName: "Réseau des anciens de {school}",
@@ -1485,6 +1570,7 @@ export const translations = {
       directory: "Répertoire",
       school: "École",
       me: "Moi",
+      installApp: "Installer l’app",
       postsTab: "Nouvelles",
       schoolPage: "Page de l'école",
       admin: "Administration",

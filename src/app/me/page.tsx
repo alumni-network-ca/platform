@@ -35,6 +35,7 @@ import {
 } from "@/components/alumni/profile";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { OfferInstall } from "@/components/OfferInstall";
 
 // The alumnus's own profile (PRF-02; design Me): what other alumni see, each section with its edit page, and
 // the visibility, contact, freshness and data controls beside it.
@@ -104,6 +105,8 @@ export default async function MyProfilePage({
   return (
     <main className={frame.split}>
       <div className={mainColumn}>
+        {/* A saved profile: a moment to offer the app (docs/design/install-app.md). */}
+        {saved && <OfferInstall />}
         {(saved || confirmed) && (
           <p className={notice({ tone: "good" })} role="status">
             {confirmed ? t.confirmed : t.saved}

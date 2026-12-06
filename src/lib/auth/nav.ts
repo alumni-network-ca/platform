@@ -40,7 +40,8 @@ export type NavItem = {
   /** A page, a mailto: address, or "#" while the page is not built (a TODO names its backlog key). */
   href?: string;
   /** An item that acts in the browser instead of opening a page. */
-  action?: "language" | "signOut";
+  /** install: the install steps for this device (docs/design/install-app.md); hidden where it can't install. */
+  action?: "language" | "signOut" | "install";
   chip?: { text: string; kind: ChipKind };
   danger?: boolean;
   /** The page is not built yet ("#"): shown with a "Coming soon" chip, and choosing it does nothing. */
@@ -170,6 +171,8 @@ export function navModel(input: NavInput): NavModel {
     action: "language",
     chip: { text: t.languages, kind: "info" },
   };
+  // Members only: an applicant or a visitor has nothing to open in the app yet.
+  const installApp: NavItem = { key: "installApp", label: t.installApp, action: "install" };
   const contact = school?.replyTo ? item("contactOffice", `mailto:${school.replyTo}`) : null;
   // TODO(PUB-02): the privacy policy and terms pages.
   const privacy = item("privacyAndTerms", "#");
@@ -232,6 +235,7 @@ export function navModel(input: NavInput): NavModel {
         [
           item("emailAndSignIn", "/account/email"),
           language,
+          installApp,
           // The download is a POST from the "Your data" box on /me (each export is audited).
           item("downloadMyData", "/me#your-data"),
         ],
@@ -366,6 +370,7 @@ export function navModel(input: NavInput): NavModel {
             chip: user?.twoFactor ? { text: t.on, kind: "good" } : undefined,
           }),
           language,
+          installApp,
         ],
         t.accountSection,
       ),

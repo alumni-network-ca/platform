@@ -258,6 +258,21 @@
   /* The current tab takes the room left once the pill keeps 16px from each edge: 136px at most. */
   --tab-w: min(136px, calc(100vw - 32px - 12px - (var(--tabs) - 1) * 52px));
 }
+/* The install card (components/InstallPrompt.tsx) floats above the tab bar, or at the bottom where there is none. */
+.install-card {
+  bottom: calc(16px + env(safe-area-inset-bottom) - var(--ios-gap));
+}
+@media (max-width: 720px) {
+  body:has([data-tab-bar]) .install-card {
+    bottom: calc(max(10px, env(safe-area-inset-bottom) - 14px) - var(--ios-gap) + 68px);
+  }
+}
+@media (min-width: 721px) {
+  .install-card {
+    right: 24px;
+    left: auto;
+  }
+}
 @supports not (backdrop-filter: blur(1px)) {
   .tab-bar {
     background: #fff;
