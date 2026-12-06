@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CircleUser, House, Newspaper, School, Users, type LucideIcon } from "lucide-react";
+import { CircleUser, House, Newspaper, School, Shield, Users, type LucideIcon } from "lucide-react";
 import type { NavTab } from "@/lib/auth/nav";
 import { cn } from "@/lib/utils";
 import { LinkPending } from "./LinkPending";
@@ -11,11 +11,12 @@ const ICONS: Record<NavTab["icon"], LucideIcon> = {
   directory: Users,
   posts: Newspaper,
   school: School,
+  admin: Shield,
   me: CircleUser,
 };
 
 /**
- * The floating tab bar alumni get on phones (docs/design/nav-bar.md §2a). It is the "Main" navigation there: the
+ * The floating tab bar alumni and school staff get on phones (docs/design/nav-bar.md §2a). It is the "Main" navigation there: the
  * top bar's links are hidden at the same width, so only one of the two is ever shown. Tabs have fixed widths (the
  * current one wider, with its label) so the pill never resizes; one brand-coloured indicator slides between them.
  */
@@ -56,14 +57,25 @@ export function TabBar({
           <Link
             key={tab.key}
             href={tab.href}
-            aria-label={tab.label}
+            aria-label={tab.badge ? `${tab.label} (${tab.badge.label})` : tab.label}
             aria-current={on ? "page" : undefined}
             className={cn(
               "group relative z-[1] flex h-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-muted-foreground transition-[width,color,scale] duration-300 ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-[0.92]",
               on ? "w-(--tab-w) px-2.5 text-white" : "w-12 hover:bg-brand/6 hover:text-foreground",
             )}
           >
-            <Icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />
+            <span className="relative shrink-0">
+              <Icon aria-hidden size={22} strokeWidth={2} />
+              {tab.badge && (
+                // The count of what waits (e.g. sign-ups to review), on the icon like an app badge.
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1.5 -right-2 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 font-extrabold text-white tabular-nums ring-2 ring-white"
+                >
+                  {tab.badge.count}
+                </span>
+              )}
+            </span>
             <span
               className={cn(
                 "truncate text-sm font-bold transition-[max-width,margin,opacity] duration-300 ease-out",

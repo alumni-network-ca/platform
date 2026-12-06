@@ -115,11 +115,21 @@ test.describe("phone tab bar (nav-bar.md §2a)", () => {
     await expect(tabBar(page)).toBeVisible();
   });
 
-  test("staff keep the top bar's links and get no tab bar", async ({ page, context, baseURL }) => {
+  test("staff without the directory: a one-row top bar, no tab bar, the role as a shield", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
     await signInAs(context, baseURL!, accounts.admin);
     await page.goto("/admin");
+    const header = page.getByRole("banner");
+    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(72);
+    // A lone Admin tab isn't worth a bar: the logo leads to /admin and the admin sub-navigation shows the count.
     await expect(tabBar(page)).toHaveCount(0);
-    await expect(page.getByRole("banner").getByRole("link", { name: /^Admin/ })).toBeVisible();
+    await expect(header.getByRole("link", { name: /^Admin/ })).toHaveCount(0);
+    await expect(header.getByText("School admin")).toHaveAttribute("class", /sr-only/);
+    await expect(accountButton(page)).toBeVisible();
+    expect(await blockingViolations(page)).toEqual([]);
   });
 
   test("an applicant gets no tab bar", async ({ page, context, baseURL }) => {
@@ -130,32 +140,41 @@ test.describe("phone tab bar (nav-bar.md §2a)", () => {
 });
 
 test.describe("nav bar", () => {
-  test("on a phone the bar tucks away on scroll down and returns on scroll up", async ({
+  test("on a phone a multi-row bar tucks away on scroll down; an alumnus's one-row bar stays put", async ({
     page,
     context,
     baseURL,
   }) => {
-    await signInAs(context, baseURL!, accounts.alumni);
-    await page.goto("/directory");
-    // Make sure there is room to scroll whatever the page holds.
-    await page.evaluate(() => {
-      const spacer = document.createElement("div");
-      spacer.style.height = "3000px";
-      document.body.append(spacer);
-    });
-    const header = page.getByRole("banner");
     const phone = (page.viewportSize()?.width ?? 1280) <= 720;
+    const header = page.getByRole("banner");
     const scrollTo = async (y: number) => {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
       await page.waitForTimeout(350); // the slide takes 200ms
     };
+    // Make sure there is room to scroll whatever the page holds.
+    const roomToScroll = () =>
+      page.evaluate(() => {
+        const spacer = document.createElement("div");
+        spacer.style.height = "3000px";
+        document.body.append(spacer);
+      });
 
+    await signInAs(context, baseURL!, accounts.pending);
+    await page.goto("/account/pending");
+    await roomToScroll();
     await scrollTo(0);
     await expect(header).toBeInViewport({ ratio: 1 });
     await scrollTo(800);
     if (phone) await expect(header).not.toBeInViewport();
     else await expect(header).toBeInViewport({ ratio: 1 });
     await scrollTo(700);
+    await expect(header).toBeInViewport({ ratio: 1 });
+
+    await context.clearCookies();
+    await signInAs(context, baseURL!, accounts.alumni);
+    await page.goto("/directory");
+    await roomToScroll();
+    await scrollTo(800);
     await expect(header).toBeInViewport({ ratio: 1 });
   });
 
@@ -271,10 +290,12 @@ test.describe("nav bar", () => {
     await signInAs(context, baseURL!, accounts.reviewer);
     await page.goto("/admin");
     await expect(pill(page)).toHaveText("Reviewer");
-    await expect(mainNav(page).getByRole("link", { name: /^Admin.*pending/ })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    // On a phone a lone Admin link isn't drawn (nav-bar.md §2a): the logo leads there.
+    if (!isPhone(page))
+      await expect(mainNav(page).getByRole("link", { name: /^Admin.*pending/ })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
     await accountButton(page).click();
     await expect(page.getByRole("group", { name: "Admin" })).toBeVisible();
     expect(await menuItems(page)).toEqual([

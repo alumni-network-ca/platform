@@ -17,7 +17,7 @@ import { hasFeature } from "@/lib/tenant/features";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Search, SearchX, X } from "lucide-react";
+import { SearchX, X } from "lucide-react";
 import {
   Avatar,
   PersonCard,
@@ -30,6 +30,7 @@ import {
   textLink,
 } from "@/components/alumni/parts";
 import { EmptyState } from "@/components/EmptyState";
+import { SearchBar } from "@/components/SearchBar";
 import { BackArrow, ForwardArrow } from "@/components/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -127,29 +128,13 @@ export default async function DirectoryPage({
           sort: f.sort,
         }}
       >
-        <div
-          className="flex items-center gap-3 rounded-lg border border-input bg-card py-1.5 pr-1.5 pl-4.5 shadow-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/25"
-          role="search"
-        >
-          <Search
-            aria-hidden
-            size={20}
-            strokeWidth={2.2}
-            className="shrink-0 text-muted-foreground"
-          />
-          <label htmlFor="dir-q" className="sr-only">
-            {t.searchLabel}
-          </label>
-          <input
-            id="dir-q"
-            name="q"
-            type="search"
-            defaultValue={f.q}
-            placeholder={t.searchPlaceholder}
-            className="min-w-0 flex-1 bg-transparent py-3 text-[1rem] text-foreground outline-none placeholder:text-placeholder"
-          />
-          <SubmitButton className="h-10 rounded-sm">{t.search}</SubmitButton>
-        </div>
+        <SearchBar
+          id="dir-q"
+          label={t.searchLabel}
+          placeholder={t.searchPlaceholder}
+          submitLabel={t.search}
+          defaultValue={f.q}
+        />
 
         <div className={columns}>
           <FilterPanel

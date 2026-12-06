@@ -24,6 +24,21 @@ export function iosGap(input: {
   return gap > 0 && gap <= MAX_GAP ? gap : 0;
 }
 
+/** Added to the viewport tag in the installed app only: an app's screens don't pinch or double-tap zoom. */
+const NO_ZOOM = ["maximum-scale=1", "user-scalable=no"];
+
+/**
+ * The viewport tag's content for this display: the server's tag as is in a browser tab, where zoom stays allowed
+ * (WCAG 1.4.4); without zoom in the installed app (docs/design/nav-bar.md §2a).
+ */
+export function viewportContent(base: string, installed: boolean): string {
+  const kept = base
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part && !/^(maximum-scale|minimum-scale|user-scalable)=/.test(part));
+  return (installed ? [...kept, ...NO_ZOOM] : kept).join(", ");
+}
+
 const isIos = () =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -49,7 +64,16 @@ export function AppViewport() {
       document.body.append(probe);
     }
     let timer = 0;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const base = meta?.content ?? "";
+    // iOS ignores user-scalable=no for pinching; cancelling its gesture events is what stops it.
+    const noPinch = (event: Event) => event.preventDefault();
     const fit = () => {
+      const installed = isStandalone();
+      if (meta) meta.content = viewportContent(base, installed);
+      root.classList.toggle("installed-app", installed);
+      if (installed && isIos()) document.addEventListener("gesturestart", noPinch);
+      else document.removeEventListener("gesturestart", noPinch);
       const gap = iosGap({
         ios: isIos(),
         standalone: isStandalone(),
@@ -88,6 +112,8 @@ export function AppViewport() {
       window.removeEventListener("resize", fit);
       window.removeEventListener("orientationchange", later);
       window.clearTimeout(timer);
+      document.removeEventListener("gesturestart", noPinch);
+      if (meta) meta.content = base;
       probe.remove();
     };
   }, []);

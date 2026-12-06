@@ -32,7 +32,7 @@ Derive it on the server from `getAccount()` (`src/lib/auth/account.ts`) and the 
 ## 2. Bar layout
 
 Left → right: **brand** · **primary links** · **right cluster** (role pill + avatar button).
-Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) it tucks away when the page scrolls down and returns as soon as it scrolls up; it stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`). For alumni on phones the primary links move to the floating tab bar (§2a) and the top bar is a single row.
+Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) a bar that wraps onto several rows (staff, applicants) tucks away when the page scrolls down and returns as soon as it scrolls up; it stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`). For alumni on phones the primary links move to the floating tab bar (§2a) and the top bar is a single row that stays put (§2a).
 
 | Theme | Bar background | Brand | Sub-label |
 |---|---|---|---|
@@ -70,20 +70,29 @@ Pill-shaped (padding 3px 8px 3px 3px), 34px initials circle + chevron (down when
 Closed: `1px solid rgba(255,255,255,.3)` border; open: white border + `rgba(255,255,255,.14)` bg.
 Initials-circle colours: alumni `#eab6ce`, school staff `#c9d6f2`, platform `#d9cdf3`.
 
-## 2a. Phone layout: floating tab bar (alumni)
+## 2a. Phone layout: floating tab bar (alumni and school staff)
 
 Added 2026-12-05 for the installable app (EPIC-PWA), restyled 2026-12-06 as a floating bar after Google Photos.
 The canvas has no phone frame for this yet; this section is the source until it is drawn. Sizes and the iPhone
 fixes below come from a pattern already proven on real iPhones (installed and in Safari).
 
-**Who:** nav role `alumnus` only, at ≤720px. Guests, applicants, invitees, staff (including staff with
-`alsoAlumnus`) and the platform console keep the bar of §2 unchanged on phones.
+**Who:** nav roles `alumnus`, `reviewer` and `school_admin`, at ≤720px. Guests, applicants, invitees and the
+platform console keep the bar of §2 unchanged on phones. Staff were added 2026-12-06 (Gab): their bar took three
+rows on a phone (brand and tagline, role pill and avatar, the Admin link). Their tabs are Admin (with the
+pending-requests count on its icon), Directory, and Me when they are also alumni, each only where `canOpen`
+allows. With a single tab (staff who can't use the directory) there is no tab bar: the logo already leads there,
+and the admin sub-navigation shows the count. The top bar is one row either way.
 
-**Top bar (alumnus, ≤720px):** one row, brand left, right cluster right; the primary-links `<nav>` is not shown
+**Role pill (staff, ≤720px):** the shield alone in a 32px circle; the role's name stays as screen-reader text and
+tooltip.
+
+**Top bar (alumnus and staff, ≤720px):** one row, brand left, right cluster right; the primary-links `<nav>` is not shown
 there.
 - Brand: logo tile 36px; name 15px/700 on one line with ellipsis; the sub-label is hidden.
 - Right cluster: (later, EPIC-NOTIF) notifications bell, then the avatar button. Same menu as §3–§4.
-- Still tucks away on scroll down (§2). Height ≈ 56px plus the top safe area.
+- Stays put on scroll, like an app's title bar. (It used to tuck away as in §2; in the installed iPhone app that
+  left a status-bar-tall strip of the bar's colour, which read as a bar stuck halfway.) Height ≈ 56px plus the
+  top safe area.
 
 ### Floating tab bar
 
@@ -132,7 +141,7 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
 - Link-pending feedback (`LinkPending`) as on the top links.
 
 **Behaviour:**
-- It stays put on scroll (the top bar is the one that tucks away).
+- It stays put on scroll, as does the alumni top bar.
 - It hides while a text field, textarea or select has focus, so the on-screen keyboard doesn't carry it
   over the form.
 - Content scrolls underneath it. The alumni layout's main area reserves `calc(88px + env(safe-area-inset-bottom))`
@@ -145,7 +154,7 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   colour runs up behind the status bar), `apple-mobile-web-app-title` = the short name. Manifest `display:
   standalone` (iOS has no `fullscreen`).
 - Top bar: `padding-top: max(12px, env(safe-area-inset-top))`, sides `max(16px, env(safe-area-inset-left/right))`
-  on phones (`32px` minimum on desktop). Tucked away on scroll, it moves up by its height minus the top inset, so a strip of the bar's colour stays behind
+  on phones (`32px` minimum on desktop). Where it tucks away on scroll (§2: multi-row bars), it moves up by its height minus the top inset, so a strip of the bar's colour stays behind
   the status bar and the page never scrolls under the clock.
 - Full-width footers (landing and site pages) add `env(safe-area-inset-bottom)` to their bottom padding.
 - Heights: no `100vh` on phones (iPhone Safari's 100vh ignores its toolbars). Use `dvh`
@@ -158,11 +167,17 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   `--app-h` instead of the reported viewport.
 - A `?viewport` debug readout (display mode, screen, window, safe-area insets, `--app-h`) helps check the fit
   on a real phone. It is off unless asked for and never shows personal data.
-- Standalone only: `-webkit-tap-highlight-color: transparent` and `-webkit-text-size-adjust: 100%`. Don't
-  disable text selection or zoom: this is a reading app (WCAG 1.4.4).
+- Standalone only: `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%` and no zoom, so
+  the installed app feels like an app (Gab, 2026-12-06): `touch-action: manipulation` (no double-tap zoom),
+  `AppViewport` adds `maximum-scale=1, user-scalable=no` to the viewport tag and, on iOS (which ignores those for
+  pinching), cancels `gesturestart`. A browser tab keeps zoom (WCAG 1.4.4); text selection stays everywhere.
+  Inputs are 16px on phones, so focusing one never zooms either.
+- Switching tabs: a page seen in the last 60s shows again at once from the router's in-memory cache
+  (`experimental.staleTimes.dynamic`); its `loading.tsx` skeleton shows otherwise. Memory only: a reload or
+  sign-out empties it, and the service worker still never stores a page (ADR 0024).
 
 **Model:** `navModel()` stays the single source. It adds `tabs: NavLink[]` (each with an `icon` key), equal to
-the alumni `links` plus Me, and empty for every other role. `NavBar` draws both from the same model; no page
+the `links` plus Me (each where `canOpen` allows) for alumni and school staff, and empty for every other role. `NavBar` draws both from the same model; no page
 draws its own bar.
 
 ## 3. Dropdown

@@ -426,19 +426,29 @@ describe("navModel", () => {
         expect(tabs(at(alumnus)).map(([key]) => key)).toEqual(["home", "directory", "me"]);
       });
 
-      it("only alumni get one", () => {
+      it("alumni and school staff get one; visitors, applicants and the console don't", () => {
         expect(at({ user: null, state: null }).tabs).toEqual([]);
         expect(at({ state: { membership: null, profile: null, request: "pending" } }).tabs).toEqual(
           [],
         );
-        expect(
-          at({
-            state: { membership: member("school_admin"), profile: profile(), request: null },
-            permissions: ADMIN,
-            profile: { gradYear: 2010, visibility: "members" },
-          }).tabs,
-        ).toEqual([]);
         expect(at({ school: null, platform: platformAdmin }).tabs).toEqual([]);
+      });
+
+      it("staff get Admin with its count, and Directory and Me when they are also alumni", () => {
+        const reviewer = at({
+          state: { membership: member("reviewer"), profile: null, request: null },
+          permissions: REVIEWER,
+          pendingRequests: 3,
+        });
+        // Without a profile the directory isn't theirs: a lone tab, which NavBar draws as a one-row bar only.
+        expect(tabs(reviewer)).toEqual([["admin", "/admin", "admin"]]);
+        expect(reviewer.tabs[0]!.badge).toMatchObject({ count: 3 });
+        const adminAlumnus = at({
+          state: { membership: member("school_admin"), profile: profile(), request: null },
+          permissions: ADMIN,
+          profile: { gradYear: 2010, visibility: "members" },
+        });
+        expect(tabs(adminAlumnus).map(([key]) => key)).toEqual(["admin", "directory", "me"]);
       });
     });
   });

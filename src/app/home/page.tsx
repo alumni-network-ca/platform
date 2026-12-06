@@ -34,11 +34,11 @@ import {
   textLink,
 } from "@/components/alumni/parts";
 import { EmptyState } from "@/components/EmptyState";
+import { SearchBar } from "@/components/SearchBar";
 import { ForwardArrow } from "@/components/icons";
 import { LinkPending } from "@/components/LinkPending";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 // The alumni home page (DIR-06; design Home): the reader's own status first, then ways into the network. Every
@@ -223,18 +223,13 @@ export default async function HomePage({
         <div className={mainColumn}>
           <section className={cn(panel, "flex flex-col gap-4 p-6")}>
             <h2 className={sectionTitle}>{t.findTitle}</h2>
-            <Form action="/directory" className="flex flex-wrap gap-2.5" role="search">
-              <label htmlFor="home-q" className="sr-only">
-                {t.searchLabel}
-              </label>
-              <Input
+            <Form action="/directory">
+              <SearchBar
                 id="home-q"
-                name="q"
-                type="search"
+                label={t.searchLabel}
                 placeholder={t.searchPlaceholder}
-                className="w-auto flex-[1_1_280px]"
+                submitLabel={t.search}
               />
-              <SubmitButton>{t.search}</SubmitButton>
             </Form>
             {offers.length > 0 && (
               <div className="flex flex-col gap-2.5">
