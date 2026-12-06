@@ -1,0 +1,112 @@
+# Notifications: an in-app list and Web Push from the installed app (ADR 0025). Asked for with the installable app
+# on 2026-12-06. The push defaults per type in ADR 0025 need Gab's confirmation before NOTIF-01's migration.
+defaults:
+  milestone: M2
+  assignee: Gderhy
+  track: Tech
+  epic: EPIC-NOTIF
+
+items:
+  - key: NOTIF-01
+    title: "Notifications data model, RLS and notify() helper"
+    labels: [type:feature, area:db, P1]
+    size: L
+    summary: |
+      One migration: notifications, notification_preferences, push_subscriptions and push_outbox, scoped to the
+      school. A notify() helper writes the in-app rows and one outbox row per subscription with push on for the type.
+      Retention: notifications 90 days, outbox rows 30 days. Removing a membership or deleting the profile removes the
+      person's subscriptions and notifications at the school.
+    ac:
+      - A user at school A can't read school B's notifications or subscriptions (pgTAP isolation test).
+      - A person reads and marks read only their own notifications; nobody but the server inserts them.
+      - Subscription endpoints and keys are never readable from the browser after saving.
+      - Missing preference rows fall back to the defaults in ADR 0025.
+
+  - key: NOTIF-02
+    title: "Web Push with Web Crypto: VAPID and aes128gcm"
+    labels: [type:feature, area:email, P1]
+    size: M
+    summary: |
+      src/lib/push: VAPID (RFC 8292, ES256 JWT) and message encryption (RFC 8291, aes128gcm) with crypto.subtle only,
+      so it runs on Cloudflare Workers. Keys through src/config/env (ADR 0017); `npm run vapid:keys` makes a pair.
+    ac:
+      - Passes the RFC 8291 test vectors and signs a JWT that verifies with the public key.
+      - No Node-only import (crypto, https, web-push) in src/lib/push.
+      - A missing key turns push off with a logged warning; the in-app list still works.
+
+  - key: NOTIF-03
+    title: "Push outbox: send after the transaction, sweeper with backoff"
+    labels: [type:feature, area:email, P1]
+    size: M
+    depends: [NOTIF-01, NOTIF-02]
+    summary: |
+      Send right away with after(), and from /api/cron/push behind CRON_SECRET with backoff, like the email outbox.
+      The outbox id is the push Topic. 404/410 or 5 failures in a row remove the subscription.
+    ac:
+      - A retry never shows the same notification twice.
+      - A gone subscription is deleted on the first 404 or 410.
+      - Logs keep ids and status codes only, never titles or endpoints.
+
+  - key: NOTIF-04
+    title: "Notify on events, posts and sign-ups"
+    labels: [type:feature, area:db, P1]
+    size: M
+    depends: [NOTIF-01]
+    summary: |
+      Call notify() from the existing SQL functions for each type in ADR 0025: event published, changed, cancelled,
+      reminder, reviewed, RSVP (grouped), event pending review, post published, sign-up received. Recipients come
+      from the same rules that decide who may open the subject. Titles name the thing, never another person.
+    ac:
+      - Only people who can open the event, post or request are notified (pgTAP).
+      - No title or text contains another member's name or contact details (test per type).
+      - EN and FR titles follow the recipient's language.
+
+  - key: NOTIF-05
+    title: "Service worker: show notifications and open their link"
+    labels: [type:feature, area:ui, P1]
+    size: S
+    depends: [NOTIF-02]
+    summary: |
+      push and notificationclick in public/sw.js (ADR 0024): show the title, text and school icon; a tap focuses an
+      open window of the app or opens the link. Still no page or API response stored.
+    ac:
+      - The unit test of sw.js covers both handlers and still fails if a page is stored.
+      - A tap on a notification opens the right page in the installed app.
+
+  - key: NOTIF-06
+    title: "Bell, /notifications page and unread count"
+    labels: [type:feature, area:ui, P1]
+    size: M
+    depends: [NOTIF-01]
+    summary: |
+      Design spec docs/design/notifications.md first (the canvas has none). A bell with the unread count in the nav
+      bar for members; /notifications lists them newest first with "Mark all as read". EN and FR.
+    ac:
+      - The spec is reviewed before the screens are built.
+      - The unread count updates after reading; the page is axe-clean on desktop and mobile.
+
+  - key: NOTIF-07
+    title: "Notification settings and the turn-on card"
+    labels: [type:feature, area:profile, P1]
+    size: M
+    depends: [NOTIF-03, NOTIF-06]
+    summary: |
+      /me/notifications (staff: from the account menu): a push switch per type, this device's state, other devices
+      with Remove. A turn-on card after a meaningful action, never on page load, at most twice 30 days apart. On an
+      iPhone outside the installed app it shows the install steps instead. Signing out removes this device's
+      subscription.
+    ac:
+      - Permission is only asked after a tap.
+      - Signing out stops notifications on that device (e2e).
+      - A blocked permission shows how to unblock it, not a dead switch.
+
+  - key: NOTIF-08
+    title: "Notifications test evidence: isolation, Law 25 wording, e2e"
+    labels: [type:test, area:db, P1]
+    size: S
+    depends: [NOTIF-04, NOTIF-07]
+    summary: |
+      Collect the pgTAP isolation tests, the wording tests and an e2e that subscribes, triggers an event and checks
+      the push request reaches a fake push service.
+    ac:
+      - Linked from the epic with the CI runs that pass them.

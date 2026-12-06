@@ -184,6 +184,12 @@ items:
     labels: [type:epic, area:admin, P1]
     summary: A page for signed-in alumni with the school's own links and contacts (website, donate link, socials, about, address, alumni office), all optional and edited by school admins. The platform never handles payments.
 
+  - key: EPIC-NOTIF
+    title: "Epic: Notifications (in-app and phone)"
+    milestone: M2
+    labels: [type:epic, area:ui, P1]
+    summary: Members get an in-app list of what concerns them (events, reviews, sign-ups) and, if they turn it on, phone and browser notifications through Web Push from the installed app. Built with Web Crypto so it runs on Cloudflare Workers; notifications never name another person (Law 25). ADR 0025.
+
   - key: EPIC-FUT
     title: "Epic: Future modules (need separate scope approval)"
     milestone: FUT
