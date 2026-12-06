@@ -30,6 +30,22 @@ describe("renderEmail", () => {
     sign_in_link: "http://herzliah.localhost:3000/login",
   };
 
+  it("gives a notification email a 'Stop emails like this' link in both parts, in its language", () => {
+    const url = "http://herzliah.localhost:3000/email/unsubscribe/tok/post_published";
+    const en = renderEmail(template, values, { ...brand, unsubscribeUrl: url });
+    expect(
+      en.text.endsWith(`
+
+--
+Stop emails like this: ${url}`),
+    ).toBe(true);
+    expect(en.html).toContain(`href="${url}"`);
+    expect(en.html).toContain(">Stop emails like this</a>");
+    const fr = renderEmail(template, values, { ...brand, locale: "fr", unsubscribeUrl: url });
+    expect(fr.html).toContain(">Ne plus recevoir ces courriels</a>");
+    expect(renderEmail(template, values, brand).html).not.toContain("unsubscribe");
+  });
+
   it("builds the subject and the plain-text part", () => {
     const email = renderEmail(template, values, brand);
     expect(email.subject).toBe("Welcome to the Herzliah Alumni Network");

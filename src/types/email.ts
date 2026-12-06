@@ -41,6 +41,8 @@ export type EmailBrand = {
   /** #RRGGBB for the header rule and the links: lib/theme.ts schoolPrimary(), already validated. */
   primaryColor: string;
   locale: "en" | "fr";
+  /** Absolute "Stop emails like this" link of a notification email (ADR 0025 amendment); absent on account emails. */
+  unsubscribeUrl?: string | null;
 };
 
 /** A template after rendering: the subject, the plain-text part and the branded HTML part. */
@@ -54,6 +56,8 @@ export type OutgoingEmail = {
   /** "Herzliah Alumni Network": the sender's display name. */
   fromName: string;
   replyTo: string | null;
+  /** Absolute one-click unsubscribe URL (RFC 8058) for a notification email; null for account emails. */
+  unsubscribeUrl?: string | null;
   subject: string;
   text: string;
   html: string;

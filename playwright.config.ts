@@ -42,6 +42,9 @@ export default defineConfig({
         env: {
           NEXT_PUBLIC_SUPABASE_URL: stack.url,
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stack.publishableKey,
+          // The local stack's own key, for what runs as the server without a session (the email unsubscribe page).
+          // Senders still stop early here: no Resend or VAPID keys in tests.
+          SUPABASE_SECRET_KEY: stack.secretKey,
         },
         timeout: 180_000,
       }

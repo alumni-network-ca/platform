@@ -79,6 +79,12 @@ export const LINK_TRAILING_PUNCTUATION = /[.,;:!?)]+$/;
 export const SIGN_IN_PATH = "/login";
 
 /** Under every email. {network} is the school's network name. */
+/** The footer link of a notification email (ADR 0025 amendment): stops that type's emails in one tap. */
+export const EMAIL_UNSUBSCRIBE = {
+  en: "Stop emails like this",
+  fr: "Ne plus recevoir ces courriels",
+} as const;
+
 export const EMAIL_FOOTER = {
   en: "You receive this email because of your request or membership with the {network}. Reply to reach the alumni office.",
   fr: "Vous recevez ce courriel en lien avec votre demande ou votre adhésion au {network}. Répondez pour joindre le bureau des anciens.",

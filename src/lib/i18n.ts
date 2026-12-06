@@ -88,7 +88,7 @@ export const translations = {
       back: "Back to notifications",
       settingsTitle: "Notification settings",
       settingsIntro:
-        "You always see your notifications here in the app. Choose which ones also reach your phone or computer.",
+        "You always see your notifications here in the app. Choose which ones also come by email, or to your phone or computer.",
       deviceTitle: "This device",
       deviceUnsupported: "Notifications on this device aren’t available in this browser.",
       deviceInstallFirst: "On iPhone, notifications work in the installed app.",
@@ -100,7 +100,11 @@ export const translations = {
       turnOn: "Turn on",
       turnOff: "Turn off",
       failed: "That didn’t work. Try again in a moment.",
-      typesTitle: "What to send to your devices",
+      typesTitle: "What you get, and how",
+      emailColumn: "Email",
+      pushColumn: "Push",
+      noEmail: "No email for this one",
+      switchLabel: "{type}: {channel}",
       devicesTitle: "Your devices",
       noDevices: "No device gets notifications yet.",
       thisDevice: "This device",
@@ -124,6 +128,17 @@ export const translations = {
         event_pending: "Events waiting for your review",
         access_received: "Sign-ups waiting for review",
       },
+    },
+    // "Stop these emails" from a notification email (ADR 0025 amendment): no sign-in needed.
+    unsubscribe: {
+      title: "Stop these emails?",
+      body: "You’ll stop getting emails about “{type}” from the {network}. You’ll still see them in the app.",
+      confirm: "Stop these emails",
+      done: "You won’t get these emails any more. You’ll still see them in the app.",
+      alreadyOff: "These emails are already off.",
+      allSettings: "All notification settings",
+      broken: "This link doesn’t work any more",
+      brokenBody: "Sign in and open your notification settings to choose what you get by email.",
     },
     // The page the service worker shows when the app opens with no connection (ADR 0024).
     offline: {
@@ -1592,7 +1607,7 @@ export const translations = {
       back: "Retour aux notifications",
       settingsTitle: "Réglages des notifications",
       settingsIntro:
-        "Vos notifications s’affichent toujours ici, dans l’app. Choisissez celles qui arrivent aussi sur votre téléphone ou ordinateur.",
+        "Vos notifications s’affichent toujours ici, dans l’app. Choisissez celles qui arrivent aussi par courriel, ou sur votre téléphone ou ordinateur.",
       deviceTitle: "Cet appareil",
       deviceUnsupported: "Les notifications ne sont pas offertes dans ce navigateur.",
       deviceInstallFirst: "Sur iPhone, les notifications fonctionnent dans l’app installée.",
@@ -1604,7 +1619,11 @@ export const translations = {
       turnOn: "Activer",
       turnOff: "Désactiver",
       failed: "Ça n’a pas fonctionné. Réessayez dans un instant.",
-      typesTitle: "Ce qui arrive sur vos appareils",
+      typesTitle: "Ce que vous recevez, et comment",
+      emailColumn: "Courriel",
+      pushColumn: "Appareils",
+      noEmail: "Pas de courriel pour celle-ci",
+      switchLabel: "{type} : {channel}",
       devicesTitle: "Vos appareils",
       noDevices: "Aucun appareil ne reçoit encore de notifications.",
       thisDevice: "Cet appareil",
@@ -1629,6 +1648,17 @@ export const translations = {
         event_pending: "Événements en attente de votre approbation",
         access_received: "Inscriptions en attente d’examen",
       },
+    },
+    unsubscribe: {
+      title: "Ne plus recevoir ces courriels?",
+      body: "Vous ne recevrez plus de courriels sur « {type} » du {network}. Vous les verrez toujours dans l’app.",
+      confirm: "Ne plus recevoir ces courriels",
+      done: "Vous ne recevrez plus ces courriels. Vous les verrez toujours dans l’app.",
+      alreadyOff: "Ces courriels sont déjà désactivés.",
+      allSettings: "Tous les réglages des notifications",
+      broken: "Ce lien ne fonctionne plus",
+      brokenBody:
+        "Connectez-vous et ouvrez vos réglages de notifications pour choisir ce que vous recevez par courriel.",
     },
     // The page the service worker shows when the app opens with no connection (ADR 0024).
     offline: {
