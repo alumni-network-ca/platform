@@ -32,7 +32,7 @@ Derive it on the server from `getAccount()` (`src/lib/auth/account.ts`) and the 
 ## 2. Bar layout
 
 Left → right: **brand** · **primary links** · **right cluster** (role pill + avatar button).
-Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) it tucks away when the page scrolls down and returns as soon as it scrolls up; it stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`).
+Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) it tucks away when the page scrolls down and returns as soon as it scrolls up; it stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`). For alumni on phones the primary links move to the floating tab bar (§2a) and the top bar is a single row.
 
 | Theme | Bar background | Brand | Sub-label |
 |---|---|---|---|
@@ -69,6 +69,100 @@ Avatar button: a real `<button>` with `aria-haspopup="menu"`, `aria-expanded`, `
 Pill-shaped (padding 3px 8px 3px 3px), 34px initials circle + chevron (down when closed, up when open).
 Closed: `1px solid rgba(255,255,255,.3)` border; open: white border + `rgba(255,255,255,.14)` bg.
 Initials-circle colours: alumni `#eab6ce`, school staff `#c9d6f2`, platform `#d9cdf3`.
+
+## 2a. Phone layout: floating tab bar (alumni)
+
+Added 2026-12-05 for the installable app (EPIC-PWA), restyled 2026-12-06 as a floating bar after Google Photos.
+The canvas has no phone frame for this yet; this section is the source until it is drawn. Sizes and the iPhone
+fixes below come from a pattern already proven on real iPhones (installed and in Safari).
+
+**Who:** nav role `alumnus` only, at ≤720px. Guests, applicants, invitees, staff (including staff with
+`alsoAlumnus`) and the platform console keep the bar of §2 unchanged on phones.
+
+**Top bar (alumnus, ≤720px):** one row, brand left, right cluster right; the primary-links `<nav>` is not shown
+there.
+- Brand: logo tile 36px; name 15px/700 on one line with ellipsis; the sub-label is hidden.
+- Right cluster: (later, EPIC-NOTIF) notifications bell, then the avatar button. Same menu as §3–§4.
+- Still tucks away on scroll down (§2). Height ≈ 56px plus the top safe area.
+
+### Floating tab bar
+
+The same `<nav aria-label="Main">` landmark, drawn as a floating pill near the bottom of the screen instead of
+in the top bar. Only one of the two is ever displayed, so screen readers meet a single main nav.
+
+| Tab (short label EN / FR) | Icon (lucide) | Href | Current on | Shown |
+|---|---|---|---|---|
+| Home / Accueil | `House` | `homeFor()` (onboarding until done) | that path | always |
+| Directory / Répertoire | `Users` | `/directory` | `/directory`, `/profile` | always |
+| News / Nouvelles | `Newspaper` | `/posts` | `/posts` (events live under it) | same rule as the top link (§2) |
+| School / École | `School` | `/school` | `/school` | only when the School page is filled in (SCH-03) |
+| Me / Moi | `CircleUser` | `/me` | `/me` | always |
+
+- The tab shows a **short label**; its accessible name (`aria-label`) is the full link label ("News & events",
+  "Nouvelles et événements"), which starts with the short one (axe `label-content-name-mismatch`).
+
+- **Me** is new to the alumni links. It shows only in the tab bar; on wider screens /me stays in the account
+  menu ("My profile"), so the desktop bar of §2 does not change.
+
+**Bar (the pill):**
+- `position: fixed`, centred (`left: 50%; translateX(-50%)`), `width: auto` (it hugs its tabs).
+- Height 56px, padding 6px, gap 4px between tabs, radius 999px.
+- Background white at 88% with `backdrop-filter: blur(20px)` (and `-webkit-`), `1px solid #e2e5ee` border,
+  shadow `0 8px 24px rgba(11,33,89,.14)`. Where blur isn't supported, solid white.
+- Bottom: `max(10px, calc(env(safe-area-inset-bottom) - 14px))`. On an iPhone with a home indicator
+  (inset 34px) that puts it 20px from the bottom edge, just over the indicator, like Google Photos; on phones
+  without one it floats 10px up. Do not use `calc(20px + inset)`: it sits visibly too high on iPhone.
+- `z-index` above page content, below the account menu and dialogs.
+
+**Tabs:**
+- Each tab is a link with a **fixed width**, so the pill never resizes when the current tab changes:
+  inactive 48px; current `min(136px, 100vw − 32px − 12px − (n−1)×52px)` for n tabs, i.e. the room left once
+  the pill keeps 16px from each screen edge (5 tabs: 136px at 390px wide, 108px at 360px). Height 44px (the
+  touch minimum).
+- Inactive: icon only (22px), colour `#4a5575`, hover `rgba(11,33,89,.06)` background.
+- Current: `aria-current="page"`; a filled `--brand` pill behind it with white icon and its short **label**
+  (14px/700) beside the icon, 8px gap, 10px side padding, single line with ellipsis as a last resort.
+- The label stays in the DOM on every tab (visually collapsed with `max-width: 0; opacity: 0` when not
+  current); every tab carries its full label as `aria-label`. Focus ring as elsewhere (2px, offset 2px,
+  `--brand`), and visible on the white pill.
+- Motion: one `--brand` indicator slides between tabs (`transform`/`width`, 380ms, spring
+  `cubic-bezier(.34,1.4,.64,1)`); the label opens with `max-width` 320ms ease-out, opacity delayed 80ms;
+  press feedback `scale(.92)`. The bar rises in once on first paint. All of it off under
+  `prefers-reduced-motion: reduce`.
+- Link-pending feedback (`LinkPending`) as on the top links.
+
+**Behaviour:**
+- It stays put on scroll (the top bar is the one that tucks away).
+- It hides while a text field, textarea or select has focus, so the on-screen keyboard doesn't carry it
+  over the form.
+- Content scrolls underneath it. The alumni layout's main area reserves `calc(88px + env(safe-area-inset-bottom))`
+  of bottom padding at ≤720px so the last card and any footer can be scrolled clear of the pill.
+
+### Full screen and safe areas (all pages)
+
+- Viewport: `width=device-width, initial-scale=1, viewport-fit=cover`. iOS meta:
+  `apple-mobile-web-app-capable=yes`, `apple-mobile-web-app-status-bar-style=black-translucent` (the top bar's
+  colour runs up behind the status bar), `apple-mobile-web-app-title` = the short name. Manifest `display:
+  standalone` (iOS has no `fullscreen`).
+- Top bar: `padding-top: max(12px, env(safe-area-inset-top))`, sides `max(16px, env(safe-area-inset-left/right))`
+  on phones (`32px` minimum on desktop). The hide-on-scroll transform moves it by its full height, inset included.
+- Full-width footers (landing and site pages) add `env(safe-area-inset-bottom)` to their bottom padding.
+- Heights: no `100vh` on phones (iPhone Safari's 100vh ignores its toolbars). Use `dvh`
+  (`min-h-[calc(100dvh-66px)]`, account menu `max-h-[calc(100dvh-90px)]`).
+- **iPhone Home Screen bug:** an installed iOS app with a translucent status bar often reports a viewport
+  shorter than the screen by about the status-bar height, so the page ends early and anything pinned to the
+  bottom (this tab bar) sits too high. A tiny client script, only when iOS **and** running standalone, sets
+  `--app-h` to `max(innerHeight, screen height for the orientation)` and adds `ios-app` to `<html>`, rerun on
+  `resize` and 300ms after `orientationchange`; under `.ios-app` the page and the tab bar's offset use
+  `--app-h` instead of the reported viewport.
+- A `?viewport` debug readout (display mode, screen, window, safe-area insets, `--app-h`) helps check the fit
+  on a real phone. It is off unless asked for and never shows personal data.
+- Standalone only: `-webkit-tap-highlight-color: transparent` and `-webkit-text-size-adjust: 100%`. Don't
+  disable text selection or zoom: this is a reading app (WCAG 1.4.4).
+
+**Model:** `navModel()` stays the single source. It adds `tabs: NavLink[]` (each with an `icon` key), equal to
+the alumni `links` plus Me, and empty for every other role. `NavBar` draws both from the same model; no page
+draws its own bar.
 
 ## 3. Dropdown
 
@@ -143,3 +237,8 @@ and let server route guards stay the real check.
 - Menu is fully keyboard-usable; axe passes in the Playwright suite (`npm run test:e2e`).
 - All strings exist in EN and FR.
 - Works at phone width: bar wraps, menu stays inside the viewport (max-width `calc(100vw - 32px)`).
+- Phone, alumnus: top bar is one row (brand + account button); the floating tab bar shows the tabs of §2a in that
+  order, one current tab, every tab ≥ 44px, the pill inside the viewport at 360px, reachable by Tab key, and axe
+  passes on the Playwright `mobile` project.
+- Phone, every other role: unchanged, no bottom bar.
+- Unit test: `tabs` per role (alumnus with / without News & events and School; empty for the others).
