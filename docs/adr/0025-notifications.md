@@ -1,6 +1,6 @@
 # 0025: Notifications — in-app feed and Web Push
 
-- **Status:** Proposed · **Date:** 2026-12-06 · **Related:** EPIC-NOTIF (NOTIF-01 … NOTIF-08), [0005](0005-authorization-model.md), [0007](0007-transactional-email.md), [0017](0017-configuration.md), [0023](0023-events-and-reunions.md), [0024](0024-service-worker.md)
+- **Status:** Accepted (Gab, 2026-12-06, with the push defaults below) · **Date:** 2026-12-06 · **Related:** EPIC-NOTIF (NOTIF-01 … NOTIF-08), [0005](0005-authorization-model.md), [0007](0007-transactional-email.md), [0017](0017-configuration.md), [0023](0023-events-and-reunions.md), [0024](0024-service-worker.md)
 
 ## Context
 
@@ -72,7 +72,7 @@ catch up. Constraints:
 - If the person blocked notifications in the browser, the settings page explains how to unblock them for this
   browser instead of showing a dead switch.
 
-### Types and defaults (to confirm)
+### Types and defaults (confirmed 2026-12-06)
 
 In-app notifications are always on. Push is per type, with these defaults; email is unchanged by this ADR.
 

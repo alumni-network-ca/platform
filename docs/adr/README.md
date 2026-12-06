@@ -31,4 +31,4 @@ Each ADR records one decision: its context, the decision itself and its conseque
 | [0021](0021-school-features.md) | School features switched on per school by platform admins | Accepted | — |
 | [0022](0022-school-page.md) | School page for links and contacts | Accepted | SCH-01 |
 | [0023](0023-events-and-reunions.md) | Events and reunions: audience, review and answers in the database | Accepted | DEC-17 |
-| [0025](0025-notifications.md) | Notifications: in-app feed and Web Push with Web Crypto | Proposed | EPIC-NOTIF |
+| [0025](0025-notifications.md) | Notifications: in-app feed and Web Push with Web Crypto | Accepted | EPIC-NOTIF |

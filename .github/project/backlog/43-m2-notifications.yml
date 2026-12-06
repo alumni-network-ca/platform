@@ -1,5 +1,5 @@
 # Notifications: an in-app list and Web Push from the installed app (ADR 0025). Asked for with the installable app
-# on 2026-12-06. The push defaults per type in ADR 0025 need Gab's confirmation before NOTIF-01's migration.
+# on 2026-12-06. Gab confirmed the ADR and its push defaults per type on 2026-12-06.
 defaults:
   milestone: M2
   assignee: Gderhy
