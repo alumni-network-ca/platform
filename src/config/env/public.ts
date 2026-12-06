@@ -3,6 +3,10 @@
 import { required } from "./read";
 
 export const publicEnv = {
+  /** A production build (next build), local or deployed: the service worker runs only there (ADR 0024). */
+  get isProductionBuild() {
+    return process.env.NODE_ENV === "production";
+  },
   get supabaseUrl() {
     return required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
   },

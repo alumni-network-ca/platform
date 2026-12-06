@@ -137,8 +137,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except build assets and public files.
+  // Everything except build assets and public files (sw.js too: the root site would rewrite it into /site).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt|xml)$).*)",
   ],
 };
