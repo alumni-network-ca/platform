@@ -2,26 +2,22 @@
 
 import { useEffect, useState } from "react";
 
-/** The largest gap we trust: about a status bar. Anything bigger is another cause (a keyboard, a split view). */
-const MAX_GAP = 80;
-
 /**
- * How much shorter than the screen an installed iPhone app reports its window: with a see-through status bar, iOS
- * often reports the viewport short by about the status bar, so anything pinned to the bottom sits too high. Only
- * for iOS running from the Home Screen; 0 everywhere else.
+ * The real screen height of an installed iPhone app, in CSS pixels, for its orientation; null everywhere else.
+ * Bottom-pinned bars there are placed from the top of the screen with it (globals.css, `.ios-app`): with a
+ * see-through status bar the page starts at the very top of the screen, but iOS reports the window's height short,
+ * late or not at all after a launch or a navigation, so anything pinned with `bottom` sat too high or half off
+ * the screen. The screen's own size is always right.
  */
-export function iosGap(input: {
+export function appScreenHeight(input: {
   ios: boolean;
   standalone: boolean;
   portrait: boolean;
   screen: { width: number; height: number };
-  innerHeight: number;
-}): number {
-  if (!input.ios || !input.standalone) return 0;
+}): number | null {
+  if (!input.ios || !input.standalone) return null;
   const { width, height } = input.screen;
-  const screenHeight = input.portrait ? Math.max(width, height) : Math.min(width, height);
-  const gap = screenHeight - input.innerHeight;
-  return gap > 0 && gap <= MAX_GAP ? gap : 0;
+  return input.portrait ? Math.max(width, height) : Math.min(width, height);
 }
 
 /** Added to the viewport tag in the installed app only: an app's screens don't pinch or double-tap zoom. */
@@ -47,8 +43,8 @@ const isStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /**
- * Fits the installed app to the real screen (docs/design/nav-bar.md §2a): sets --ios-gap on <html>, which the tab
- * bar subtracts from its offset. `?viewport` on any address shows what the phone reports, to check the fit on a
+ * Fits the installed app to the real screen (docs/design/nav-bar.md §2a): sets --app-screen-h and `ios-app` on <html>,
+ * which place the tab bar and the floating cards from the top of the screen. `?viewport` on any address shows what the phone reports, to check the fit on a
  * real device; it shows sizes only, never anything about the person.
  */
 export function AppViewport() {
@@ -74,17 +70,16 @@ export function AppViewport() {
       root.classList.toggle("installed-app", installed);
       if (installed && isIos()) document.addEventListener("gesturestart", noPinch);
       else document.removeEventListener("gesturestart", noPinch);
-      const gap = iosGap({
+      const screenHeight = appScreenHeight({
         ios: isIos(),
-        standalone: isStandalone(),
+        standalone: installed,
         portrait: window.matchMedia("(orientation: portrait)").matches,
         screen: window.screen,
-        innerHeight: window.innerHeight,
       });
       // Only an installed iPhone needs it: everywhere else <html> keeps just the school's theme (ADR 0019).
-      if (gap) root.style.setProperty("--ios-gap", `${gap}px`);
-      else root.style.removeProperty("--ios-gap");
-      root.classList.toggle("ios-app", isIos() && isStandalone());
+      if (screenHeight) root.style.setProperty("--app-screen-h", `${screenHeight}px`);
+      else root.style.removeProperty("--app-screen-h");
+      root.classList.toggle("ios-app", screenHeight !== null);
       if (debug) {
         const inset = getComputedStyle(probe);
         const mode = ["fullscreen", "standalone", "minimal-ui", "browser"].find(
@@ -96,7 +91,7 @@ export function AppViewport() {
             `screen ${screen.width}x${screen.height}`,
             `window ${window.innerWidth}x${window.innerHeight}`,
             `safe t${inset.paddingTop} b${inset.paddingBottom} l${inset.paddingLeft} r${inset.paddingRight}`,
-            `--ios-gap ${gap}px`,
+            `--app-screen-h ${screenHeight ?? "-"}`,
           ].join("\n"),
         );
       }
@@ -108,7 +103,10 @@ export function AppViewport() {
     fit();
     window.addEventListener("resize", fit);
     window.addEventListener("orientationchange", later);
+    // Coming back to the app (from the background or the back-forward cache).
+    window.addEventListener("pageshow", fit);
     return () => {
+      window.removeEventListener("pageshow", fit);
       window.removeEventListener("resize", fit);
       window.removeEventListener("orientationchange", later);
       window.clearTimeout(timer);

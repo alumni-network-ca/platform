@@ -220,3 +220,59 @@ export function FormPageSkeleton({ label, fields = 4 }: { label: string; fields?
     </main>
   );
 }
+
+const CHIP_WIDTHS = ["w-14", "w-20", "w-24"];
+
+/** News & events (/posts): the title, the filter chips and a few post cards. */
+export function FeedSkeleton({ label }: { label: string }) {
+  return (
+    <main className={cn(frame.stack, "max-w-[880px]")} aria-busy="true">
+      <LoadingStatus label={label} />
+      <div className="flex flex-col gap-1.5" aria-hidden="true">
+        <Skeleton className="h-9 w-72 max-w-full" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="flex flex-wrap gap-2" aria-hidden="true">
+        {CHIP_WIDTHS.map((width) => (
+          <Skeleton key={width} className={cn("h-9 rounded-full", width)} />
+        ))}
+      </div>
+      <div className="flex flex-col gap-4" aria-hidden="true">
+        {times(3).map((i) => (
+          <div key={i} className={cn(panel, "flex flex-col gap-3 p-5")}>
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-3.5 w-28" />
+            </div>
+            <Skeleton className="h-6 w-2/3" />
+            <TextLines count={2} />
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+/** A titled list of rows (notifications, their settings). */
+export function ListSkeleton({ label, rows = 5 }: { label: string; rows?: number }) {
+  return (
+    <main className={cn(frame.stack, "max-w-[760px] pb-16")} aria-busy="true">
+      <LoadingStatus label={label} />
+      <div className="flex flex-col gap-2" aria-hidden="true">
+        <Skeleton className="h-9 w-64 max-w-full" />
+        <Skeleton className="h-4 w-80 max-w-full" />
+      </div>
+      <div className={cn(panel, "flex flex-col divide-y")} aria-hidden="true">
+        {times(rows).map((i) => (
+          <div key={i} className="flex items-center gap-3 px-5 py-4">
+            <Skeleton className="size-9 shrink-0 rounded-full" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-3 w-1/3" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}

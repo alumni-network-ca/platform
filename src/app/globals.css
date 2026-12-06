@@ -248,24 +248,34 @@
  * Phones and the installed app (docs/design/nav-bar.md §2a). The page runs under the status bar and the home
  * indicator (viewport-fit=cover), so bars keep clear of them with the safe-area insets.
  */
-:root {
-  /* How much shorter than the screen an installed iPhone app reports its window (components/AppViewport.tsx). */
-  --ios-gap: 0px;
-}
 /* The floating tab bar: 20px from the bottom on an iPhone with a home indicator, 10px elsewhere. */
 .tab-bar {
-  bottom: calc(max(10px, env(safe-area-inset-bottom) - 14px) - var(--ios-gap));
+  --tab-bar-gap: max(10px, env(safe-area-inset-bottom) - 14px);
+  bottom: var(--tab-bar-gap);
   /* The current tab takes the room left once the pill keeps 16px from each edge: 136px at most. */
   --tab-w: min(136px, calc(100vw - 32px - 12px - (var(--tabs) - 1) * 52px));
 }
-/* The install card (components/InstallPrompt.tsx) floats above the tab bar, or at the bottom where there is none. */
+/* The install and alerts cards (components/InstallPrompt.tsx, AlertsPrompt.tsx) float above the tab bar, or at
+   the bottom where there is none. */
 .install-card {
-  bottom: calc(16px + env(safe-area-inset-bottom) - var(--ios-gap));
+  --card-gap: calc(16px + env(safe-area-inset-bottom));
+  bottom: var(--card-gap);
 }
 @media (max-width: 720px) {
   body:has([data-tab-bar]) .install-card {
-    bottom: calc(max(10px, env(safe-area-inset-bottom) - 14px) - var(--ios-gap) + 68px);
+    --card-gap: calc(max(10px, env(safe-area-inset-bottom) - 14px) + 68px);
   }
+}
+/* Installed iPhone app: placed from the top of the real screen (components/AppViewport.tsx sets --app-screen-h),
+   because iOS reports the window's height short or late there, which left bars too high or half off the screen. */
+html.ios-app .tab-bar {
+  bottom: auto;
+  top: calc(var(--app-screen-h) - 56px - var(--tab-bar-gap));
+}
+html.ios-app .install-card {
+  bottom: auto;
+  top: var(--app-screen-h);
+  translate: 0 calc(-100% - var(--card-gap));
 }
 @media (min-width: 721px) {
   .install-card {
@@ -313,5 +323,33 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     touch-action: manipulation;
+  }
+}
+
+/* The first-load screen (components/AppSplash.tsx): the logo breathes and a short bar sweeps across. */
+.app-splash-pulse {
+  animation: app-splash-pulse 1.6s ease-in-out infinite;
+}
+.app-splash-bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 40%;
+  border-radius: inherit;
+  background: currentColor;
+  animation: app-splash-sweep 1.2s ease-in-out infinite;
+}
+@keyframes app-splash-pulse {
+  50% {
+    opacity: 0.7;
+    scale: 0.96;
+  }
+}
+@keyframes app-splash-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
   }
 }

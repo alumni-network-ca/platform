@@ -115,6 +115,36 @@ test.describe("phone tab bar (nav-bar.md §2a)", () => {
     await expect(tabBar(page)).toBeVisible();
   });
 
+  test("installed iPhone app: the bar sits from the screen's height, fully on screen, on short and long pages", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signInAs(context, baseURL!, accounts.alumni);
+    for (const path of ["/notifications", "/directory"]) {
+      await page.goto(path);
+      // What AppViewport sets on an installed iPhone (the test browser isn't one): the screen's real height.
+      await page.evaluate(() => {
+        document.documentElement.classList.add("ios-app");
+        document.documentElement.style.setProperty("--app-screen-h", `${window.innerHeight}px`);
+      });
+      // Measure once the bar has finished rising in.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      );
+      await expect(tabBar(page)).toBeInViewport({ ratio: 1 });
+      const box = (await tabBar(page).boundingBox())!;
+      const height = page.viewportSize()!.height;
+      // 10px from the bottom without a home indicator; never past it.
+      expect(Math.round(height - (box.y + box.height))).toBe(10);
+    }
+  });
+
   test("staff without the directory: a one-row top bar, no tab bar, the role as a shield", async ({
     page,
     context,

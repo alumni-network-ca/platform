@@ -1,12 +1,15 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
+import { AppSplash } from "@/components/AppSplash";
 import { AppViewport } from "@/components/AppViewport";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { Nav } from "@/components/Nav";
 import { SchoolProvider } from "@/components/SchoolProvider";
 import { schoolBranding } from "@/lib/school";
+import { getServerTranslations } from "@/lib/i18n-server";
 import { getSchool } from "@/lib/tenant/server";
 import { appColour, appNames, iconPath, MANIFEST_PATH } from "@/lib/pwa/manifest";
 import { schoolTheme } from "@/lib/theme";
@@ -52,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const school = await getSchool();
+  const [school, { t }] = await Promise.all([getSchool(), getServerTranslations()]);
   // The school's colours as CSS variables, rendered here so pages never flash the default theme (ADR 0019).
   // data-scroll-behavior: globals.css scrolls smoothly for in-page links; Next.js 16 then also glides to the top on
   // every navigation unless told to jump.
@@ -67,8 +70,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SchoolProvider school={school}>
           <LanguageProvider>
             {/* The one nav bar (docs/design/nav-bar.md). In the layout, it stays put while a page loads; actions
-                that change what it shows revalidate the root layout. */}
-            <Nav />
+                that change what it shows revalidate the root layout. While it reads who the person is on a full
+                page load, the school's splash screen shows instead of a blank page (components/AppSplash.tsx). */}
+            <Suspense fallback={<AppSplash school={school} label={t.common.loading} />}>
+              <Nav />
+            </Suspense>
             <AppViewport />
             <ServiceWorker />
             {children}

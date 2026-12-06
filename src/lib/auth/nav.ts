@@ -515,7 +515,8 @@ export function navModel(input: NavInput): NavModel {
             href: "/notifications",
             unread: input.unread,
             label: input.unread
-              ? format(t.notificationsUnread, { count: input.unread })
+              ? // The name says what the badge shows ("9+"), so it holds the visible text (WCAG 2.5.3).
+                format(t.notificationsUnread, { count: input.unread > 9 ? "9+" : input.unread })
               : t.notifications,
           }
         : null,
