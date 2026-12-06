@@ -30,7 +30,7 @@ export function NotificationSettings({
 }: {
   institutionId: string;
   locale: "en" | "fr";
-  types: { type: NotificationType; push: boolean }[];
+  types: { type: NotificationType; push: boolean; email: boolean | null }[];
   devices: Device[];
 }) {
   const { t } = useLanguage();
@@ -41,7 +41,16 @@ export function NotificationSettings({
   const [failed, setFailed] = useState(false);
   const [mine, setMine] = useState<string | null>(null);
   const [, startTransition] = useTransition();
-  const [switches, setSwitches] = useState(() => new Map(types.map((row) => [row.type, row.push])));
+  // "{type}:push" / "{type}:email" → on.
+  const [switches, setSwitches] = useState(
+    () =>
+      new Map(
+        types.flatMap((row) => [
+          [`${row.type}:push`, row.push],
+          ...(row.email === null ? [] : [[`${row.type}:email`, row.email] as const]),
+        ]),
+      ),
+  );
 
   useEffect(() => {
     void deviceState().then(setState);
@@ -74,15 +83,25 @@ export function NotificationSettings({
     setBusy(false);
   }
 
-  async function setPush(type: NotificationType, push: boolean) {
-    setSwitches((current) => new Map(current).set(type, push));
-    const { error } = await createClient().rpc("set_notification_push", {
-      p_inst: institutionId,
-      p_type: type,
-      p_push: push,
-    });
+  async function setChannel(type: NotificationType, channel: "push" | "email", on: boolean) {
+    const key = `${type}:${channel}`;
+    setFailed(false);
+    setSwitches((current) => new Map(current).set(key, on));
+    const client = createClient();
+    const { error } =
+      channel === "push"
+        ? await client.rpc("set_notification_push", {
+            p_inst: institutionId,
+            p_type: type,
+            p_push: on,
+          })
+        : await client.rpc("set_notification_email", {
+            p_inst: institutionId,
+            p_type: type,
+            p_email: on,
+          });
     if (error) {
-      setSwitches((current) => new Map(current).set(type, !push));
+      setSwitches((current) => new Map(current).set(key, !on));
       setFailed(true);
     }
   }
@@ -159,34 +178,41 @@ export function NotificationSettings({
         <h2 id="types-title" className={sectionTitle}>
           {s.typesTitle}
         </h2>
-        <ul className="mt-3 divide-y">
+        {/* Column heads for the two switches; each switch also carries its full name. */}
+        <div
+          aria-hidden="true"
+          className="mt-3 flex justify-end gap-3 text-xs font-bold tracking-[0.04em] text-muted-foreground uppercase"
+        >
+          <span className="w-12 text-center">{s.emailColumn}</span>
+          <span className="w-12 text-center">{s.pushColumn}</span>
+        </div>
+        <ul className="divide-y">
           {types.map(({ type }) => {
-            const on = switches.get(type) ?? false;
-            const id = `push-${type}`;
+            const email = switches.get(`${type}:email`);
             return (
-              <li key={type} className="flex items-center justify-between gap-4 py-3">
-                <span id={id} className="text-base">
-                  {s.types[type]}
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
-                  aria-labelledby={id}
-                  onClick={() => void setPush(type, !on)}
-                  className={cn(
-                    "relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                    on ? "bg-primary" : "bg-muted-foreground/40",
-                  )}
-                >
+              <li key={type} data-type={type} className="flex items-center gap-3 py-3">
+                <span className="min-w-0 flex-1 text-base">{s.types[type]}</span>
+                {email === undefined ? (
                   <span
-                    aria-hidden="true"
-                    className={cn(
-                      "absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform",
-                      on && "translate-x-5",
-                    )}
+                    className="w-12 text-center text-muted-foreground"
+                    title={s.noEmail}
+                    aria-label={s.noEmail}
+                    role="img"
+                  >
+                    —
+                  </span>
+                ) : (
+                  <Switch
+                    on={email}
+                    label={format(s.switchLabel, { type: s.types[type], channel: s.emailColumn })}
+                    onChange={(on) => void setChannel(type, "email", on)}
                   />
-                </button>
+                )}
+                <Switch
+                  on={switches.get(`${type}:push`) ?? false}
+                  label={format(s.switchLabel, { type: s.types[type], channel: s.pushColumn })}
+                  onChange={(on) => void setChannel(type, "push", on)}
+                />
               </li>
             );
           })}
@@ -236,5 +262,38 @@ export function NotificationSettings({
         )}
       </section>
     </>
+  );
+}
+
+/** An on/off switch (docs/design/notifications.md §3), named by `label`. */
+function Switch({
+  on,
+  label,
+  onChange,
+}: {
+  on: boolean;
+  label: string;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className={cn(
+        "relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+        on ? "bg-primary" : "bg-muted-foreground/40",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform",
+          on && "translate-x-5",
+        )}
+      />
+    </button>
   );
 }

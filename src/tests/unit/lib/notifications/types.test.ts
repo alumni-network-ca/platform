@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { translations } from "@/lib/i18n";
 import {
   deviceLabel,
+  emailNotificationType,
   isSitePath,
   NOTIFICATION_TYPES,
   typesFor,
+  unsubscribePaths,
   whenLabel,
 } from "@/lib/notifications/types";
 import { alertsDue } from "@/components/AlertsPrompt";
@@ -118,5 +120,23 @@ describe("isSitePath", () => {
       "events",
     ])
       expect(isSitePath(away)).toBe(false);
+  });
+});
+
+describe("emailNotificationType", () => {
+  it("maps notification emails to their type, and leaves account emails alone (they always go out)", () => {
+    expect(emailNotificationType("event_reminder")).toBe("event_reminder");
+    expect(emailNotificationType("post_published")).toBe("post_published");
+    expect(emailNotificationType("event_approved")).toBe("event_reviewed");
+    expect(emailNotificationType("event_rejected")).toBe("event_reviewed");
+    for (const key of ["access_approved", "welcome", "staff_invitation", "annual_confirmation"])
+      expect(emailNotificationType(key)).toBeNull();
+  });
+
+  it("links the page and the one-click endpoint", () => {
+    expect(unsubscribePaths("tok", "event_published")).toEqual({
+      page: "/email/unsubscribe/tok/event_published",
+      action: "/api/email/unsubscribe/tok/event_published",
+    });
   });
 });

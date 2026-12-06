@@ -36,6 +36,33 @@ describe("resendTransport", () => {
     vi.unstubAllEnvs();
   });
 
+  it("adds one-click unsubscribe headers to a notification email only (RFC 8058)", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    vi.stubEnv("EMAIL_FROM_DOMAIN", "alumninetwork.ca");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ id: "r" }));
+    const send = resendTransport();
+    const email = {
+      id: "o",
+      to: "a@example.test",
+      fromName: "H",
+      replyTo: null,
+      subject: "s",
+      text: "t",
+      html: "h",
+    };
+    const url = "https://herzliah.alumninetwork.ca/api/email/unsubscribe/tok/post_published";
+    await send({ ...email, unsubscribeUrl: url });
+    await send(email);
+    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init!.body)));
+    expect(bodies[0].headers).toEqual({
+      "List-Unsubscribe": `<${url}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    });
+    expect(bodies[1].headers).toBeUndefined();
+    fetchMock.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
   it("marks a rejected address as permanent and a server error as retryable", async () => {
     vi.stubEnv("RESEND_API_KEY", "re_test");
     vi.stubEnv("EMAIL_FROM_DOMAIN", "alumninetwork.ca");

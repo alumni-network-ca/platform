@@ -31,8 +31,16 @@ spec is the source of truth until the canvas gets one. It reuses the canvas's na
   - not asked yet: "Get notified on this device" + "Turn on";
   - on: "This device gets notifications" + "Turn off";
   - blocked in the browser: "Notifications are blocked for this site" and how to unblock (site settings).
-- **What to send to your devices**: one switch per type the person can receive (alumni don't see staff types),
-  with the defaults of ADR 0025. In-app notifications are always on; the line under the title says so.
+- **What you get, and how** (ADR 0025 amendment): one row per type the person can receive (alumni don't see staff
+  types), with two switches, **Email** and **Push**, under column heads. A type without an email shows "—" in the
+  Email column. Push switches apply to all of the person's devices (and to devices added later), so they stay
+  usable with none yet. In-app notifications are always on; the line under the title says
+  so. Each switch is a `role="switch"` named "{type}: email" / "{type}: push". On phones the row keeps the label
+  on the left and the two switches on the right, column heads above them.
+- **Unsubscribe page, `/email/unsubscribe/{token}/{type}`** (from an email's footer): no sign-in needed. "Stop
+  emails about {type}?" + "Stop these emails"; once done: "You won't get these emails any more. You'll still see
+  them in the app." + "All notification settings". An unknown token or type: "This link doesn't work any more." A
+  GET never changes anything.
 - **Your devices**: label ("iPhone · Safari"), added date, last notification, "Remove". "This device" marked.
 
 ## 4. Turn-on card

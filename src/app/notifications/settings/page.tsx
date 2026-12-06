@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { frame, pageTitle } from "@/components/alumni/parts";
 import { NotificationSettings } from "@/components/notifications/NotificationSettings";
 
-// Notification settings (docs/design/notifications.md §3): this device, a push switch per type the person can get,
+// Notification settings (docs/design/notifications.md §3): this device, an email and a push switch per type,
 // and their devices at this school. Every read is the person's own (RLS); endpoints and keys are never read.
 
 export default async function Settings() {
@@ -29,7 +29,7 @@ export default async function Settings() {
   ]);
   if (settings.error) throw new Error(`Could not load the settings: ${settings.error.message}`);
   if (devices.error) throw new Error(`Could not load the devices: ${devices.error.message}`);
-  const push = new Map((settings.data ?? []).map((row) => [row.type, row.push]));
+  const byType = new Map((settings.data ?? []).map((row) => [row.type, row]));
 
   return (
     <main className={cn(frame.stack, "max-w-[760px] pb-16")}>
@@ -47,7 +47,11 @@ export default async function Settings() {
       <NotificationSettings
         institutionId={school.id}
         locale={locale}
-        types={types.map((type) => ({ type, push: push.get(type) ?? false }))}
+        types={types.map((type) => ({
+          type,
+          push: byType.get(type)?.push ?? false,
+          email: byType.get(type)?.email ?? null,
+        }))}
         devices={devices.data ?? []}
       />
     </main>

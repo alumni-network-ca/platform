@@ -1,4 +1,9 @@
-import { EMAIL_FOOTER, LINK_PLACEHOLDERS, PLACEHOLDER_PATTERN } from "@/config/email";
+import {
+  EMAIL_FOOTER,
+  EMAIL_UNSUBSCRIBE,
+  LINK_PLACEHOLDERS,
+  PLACEHOLDER_PATTERN,
+} from "@/config/email";
 import type { EmailBrand, Placeholders, RenderedEmail } from "@/types/email";
 import { escapeHtml, linkifyText } from "@/lib/html";
 
@@ -29,6 +34,9 @@ export function renderEmail(
     LINK_PLACEHOLDERS.map((key) => values[key]).filter((link): link is string => !!link),
   );
   const footer = EMAIL_FOOTER[brand.locale].replace("{network}", brand.networkName);
+  const stop = brand.unsubscribeUrl
+    ? { url: brand.unsubscribeUrl, label: EMAIL_UNSUBSCRIBE[brand.locale] }
+    : null;
   const paragraphs = text
     .split(/\n{2,}/)
     .map(
@@ -50,11 +58,18 @@ export function renderEmail(
 <tr><td style="padding:24px 32px 8px;">${header}</td></tr>
 <tr><td style="padding:16px 32px 8px;">${paragraphs}</td></tr>
 </table>
-<p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#71717a;">${escapeHtml(footer)}</p>
+<p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#71717a;">${escapeHtml(footer)}${stop ? ` <a href="${escapeHtml(stop.url)}" style="color:#71717a;text-decoration:underline;">${escapeHtml(stop.label)}</a>` : ""}</p>
 </td></tr>
 </table>
 </body>
 </html>`;
 
-  return { subject, text, html };
+  // The plain-text part gets the link too, under a separator.
+  const textWithStop = stop
+    ? `${text}
+
+--
+${stop.label}: ${stop.url}`
+    : text;
+  return { subject, text: textWithStop, html };
 }

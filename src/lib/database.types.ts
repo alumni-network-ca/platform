@@ -1189,25 +1189,58 @@ export type Database = {
         };
         Relationships: [];
       };
+      notification_email_tokens: {
+        Row: {
+          created_at: string;
+          institution_id: string;
+          token: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          institution_id: string;
+          token?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          institution_id?: string;
+          token?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notification_email_tokens_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       notification_preferences: {
         Row: {
+          email: boolean | null;
           institution_id: string;
-          push: boolean;
+          push: boolean | null;
           type: Database["public"]["Enums"]["notification_type"];
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          email?: boolean | null;
           institution_id: string;
-          push: boolean;
+          push?: boolean | null;
           type: Database["public"]["Enums"]["notification_type"];
           updated_at?: string;
           user_id: string;
         };
         Update: {
+          email?: boolean | null;
           institution_id?: string;
-          push?: boolean;
+          push?: boolean | null;
           type?: Database["public"]["Enums"]["notification_type"];
           updated_at?: string;
           user_id?: string;
@@ -2238,6 +2271,7 @@ export type Database = {
       my_notification_settings: {
         Args: { p_inst: string };
         Returns: {
+          email: boolean;
           push: boolean;
           type: Database["public"]["Enums"]["notification_type"];
         }[];
@@ -2259,6 +2293,18 @@ export type Database = {
         }[];
       };
       normalize_student_id: { Args: { p_value: string }; Returns: string };
+      notification_email_link: {
+        Args: { p_token: string; p_type: Database["public"]["Enums"]["notification_type"] };
+        Returns: {
+          email: boolean;
+          institution_id: string;
+        }[];
+      };
+      notification_email_token: { Args: { p_inst: string; p_user: string }; Returns: string };
+      notification_has_email: {
+        Args: { p_type: Database["public"]["Enums"]["notification_type"] };
+        Returns: boolean;
+      };
       notification_locale: {
         Args: { p_inst: string; p_user: string };
         Returns: Database["public"]["Enums"]["locale"];
@@ -2279,6 +2325,10 @@ export type Database = {
           body: string;
           title: string;
         }[];
+      };
+      notification_type_of_email: {
+        Args: { p_template: string };
+        Returns: Database["public"]["Enums"]["notification_type"];
       };
       notify: {
         Args: {
@@ -2604,6 +2654,14 @@ export type Database = {
         Args: { p_inst: string; p_visibility: Database["public"]["Enums"]["profile_visibility"] };
         Returns: undefined;
       };
+      set_notification_email: {
+        Args: {
+          p_email: boolean;
+          p_inst: string;
+          p_type: Database["public"]["Enums"]["notification_type"];
+        };
+        Returns: undefined;
+      };
       set_notification_push: {
         Args: {
           p_inst: string;
@@ -2635,6 +2693,10 @@ export type Database = {
         }[];
       };
       staff_inviter_name: { Args: { p_inst: string; p_invited_by: string }; Returns: string };
+      stop_notification_email: {
+        Args: { p_token: string; p_type: Database["public"]["Enums"]["notification_type"] };
+        Returns: boolean;
+      };
       submit_event: {
         Args: { p_event: string; p_notify?: boolean };
         Returns: Database["public"]["Enums"]["event_status"];
@@ -2644,6 +2706,14 @@ export type Database = {
       update_school_settings: { Args: { p_inst: string; p_patch: Json }; Returns: undefined };
       validate_template_text: { Args: { p_body: string; p_subject: string }; Returns: undefined };
       visible_event_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
+      wants_notification_email: {
+        Args: {
+          p_inst: string;
+          p_type: Database["public"]["Enums"]["notification_type"];
+          p_user: string;
+        };
+        Returns: boolean;
+      };
       withdraw_access_request: { Args: { p_request: string }; Returns: undefined };
       withdraw_consent: {
         Args: { p_document: Database["public"]["Enums"]["consent_document"]; p_inst: string };
@@ -2664,7 +2734,8 @@ export type Database = {
         | "complained"
         | "failed"
         | "suppressed"
-        | "skipped_no_template";
+        | "skipped_no_template"
+        | "opted_out";
       email_template_key:
         | "access_approved"
         | "access_needs_info"
@@ -2835,6 +2906,7 @@ export const Constants = {
         "failed",
         "suppressed",
         "skipped_no_template",
+        "opted_out",
       ],
       email_template_key: [
         "access_approved",

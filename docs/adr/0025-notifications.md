@@ -23,7 +23,7 @@ catch up. Constraints:
 | Table | Holds | Who reads / writes |
 |---|---|---|
 | `notifications` | One row per recipient: school, user, `type`, subject (event, post, request id), a short title and link built by SQL, `created_at`, `read_at` | The recipient reads and marks read (RLS). Only the SQL functions below insert. |
-| `notification_preferences` | Per user, school and type: `push` on/off. Missing row = the default of §Types | The person themself |
+| `notification_preferences` | Per user, school and type: `push` and `email` on/off (null = the default of §Types) | The person themself |
 | `push_subscriptions` | Per device: user, school, endpoint, `p256dh`, `auth`, a device label ("iPhone · Safari"), `created_at`, `last_success_at`, `failures` | The person lists and removes their own; the endpoint and keys are never returned to the browser after saving |
 | `push_outbox` | One row per notification × subscription: status, attempts, next attempt, last error code | Server only (secret key), like `email_outbox` |
 
@@ -74,7 +74,7 @@ catch up. Constraints:
 
 ### Types and defaults (confirmed 2026-12-06)
 
-In-app notifications are always on. Push is per type, with these defaults; email is unchanged by this ADR.
+In-app notifications are always on. Push and email are per type, with these defaults (email: see §Email choices).
 
 | Type | Who gets it | Push default |
 |---|---|---|
@@ -103,5 +103,25 @@ In-app notifications are always on. Push is per type, with these defaults; email
 - Our own Web Push code (two RFCs, about 200 lines) instead of a dependency; it must keep passing the RFC test vectors.
 - Push reaches iPhones only once the app is installed; the install card and the enable card work together.
 - Every new notifying feature adds a `type`, a default and its row in the table above.
-- Not in scope: quiet hours, daily digests, email opt-outs per type, and native app push (Phase 3, App Store and
-  Google Play).
+- Not in scope: quiet hours, daily digests, and native app push (Phase 3, App Store and Google Play).
+
+## Amendment 2026-12-06: email choices per type (accepted, Gab)
+
+People choose, per type, whether it also comes by **email**, next to the push switch: a matrix on the settings page.
+
+- **Which types:** the ones that already have an email: `event_published`, `event_changed`, `event_cancelled`,
+  `event_reminder`, `event_reviewed`, `post_published`. All default **on** (as before the amendment, school news
+  included). Staff types (`event_pending`, `access_received`, `event_rsvp`) have no email; a digest would be its own
+  decision.
+- **Not covered:** account and access emails (sign-up decisions, welcome, invitations, confirmations) are not
+  notification types and always go out.
+- **The bell always records everything**, whatever the switches say: it is the history.
+- **Where it is enforced:** when an email is due, not when it is queued. `claim_email_outbox` marks a due row
+  `opted_out` instead of sending it if its person turned that type's email off. A queued reminder therefore keeps
+  following its event (rescheduled, dropped) and its notification, and a switch turned off after queuing still
+  stops the email.
+- **Unsubscribe from the email itself:** each such email carries "Stop these emails" in its footer and a
+  `List-Unsubscribe` header with one-click POST (RFC 8058), as Gmail and Yahoo require of bulk senders. The link
+  holds a random per-person token (`notification_email_tokens`), not a signature, so no new secret: the page asks
+  for one tap (a GET never changes anything, so link scanners can't unsubscribe anyone), then links to the settings.
+  Anyone holding the email can turn its emails off, never on, and never see anything else.

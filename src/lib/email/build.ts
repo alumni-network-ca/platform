@@ -12,6 +12,7 @@ import { secrets } from "@/config/env/secrets";
 import { PermanentDataError, PermanentEmailError } from "@/lib/email/errors";
 import { renderEmail } from "@/lib/email/render";
 import { placeLabel, whenLabel } from "@/lib/events/events";
+import { emailNotificationType, unsubscribePaths } from "@/lib/notifications/types";
 import { translations } from "@/lib/i18n";
 import { schoolBranding } from "@/lib/school";
 import { schoolPrimary } from "@/lib/theme";
@@ -53,6 +54,13 @@ export function resendTransport(): Transport {
         subject: email.subject,
         text: email.text,
         html: email.html,
+        // One-click unsubscribe for notification emails (RFC 8058), which Gmail and Yahoo ask of bulk senders.
+        headers: email.unsubscribeUrl
+          ? {
+              "List-Unsubscribe": `<${email.unsubscribeUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            }
+          : undefined,
       }),
       // A timeout rejects like a network error: the row is retried later.
       signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
@@ -85,7 +93,8 @@ export async function buildEmail(
   origin: Origin,
 ): Promise<OutgoingEmail | null> {
   if (!row.institution_id) throw new PermanentDataError("outbox row has no school");
-  const [template, school, person] = await Promise.all([
+  const stopType = row.to_user_id ? emailNotificationType(row.template_key) : null;
+  const [template, school, person, token] = await Promise.all([
     client
       .from("email_templates")
       .select("subject, body")
@@ -100,10 +109,22 @@ export async function buildEmail(
       .eq("id", row.institution_id)
       .single(),
     loadSubject(client, row),
+    // A notification email can be stopped from itself (ADR 0025 amendment); account emails always go out.
+    stopType
+      ? client.rpc("notification_email_token", {
+          p_inst: row.institution_id,
+          p_user: row.to_user_id!,
+        })
+      : null,
   ]);
   if (template.error) throw new Error(`template lookup failed: ${template.error.code}`);
   if (school.error) throw new Error(`school lookup failed: ${school.error.code}`);
   if (!template.data) return null;
+  if (token?.error) throw new Error(`unsubscribe token failed: ${token.error.code}`);
+  const unsubscribeUrl =
+    stopType && token?.data
+      ? schoolUrl(origin, school.data.slug, unsubscribePaths(token.data, stopType).page)
+      : null;
 
   const brand = schoolBranding(school.data);
   const values: Placeholders = {
@@ -132,12 +153,18 @@ export async function buildEmail(
     logoUrl: brand.logo ? schoolUrl(origin, school.data.slug, brand.logo) : null,
     primaryColor: schoolPrimary(school.data.branding),
     locale: row.locale,
+    unsubscribeUrl,
   });
   return {
     id: row.id,
     to: row.to_email,
     fromName: school.data.email_display_name?.trim() || brand.networkName,
     replyTo: school.data.reply_to_email,
+    // Mail apps' one-click unsubscribe posts to the API route (RFC 8058); the footer link opens the page.
+    unsubscribeUrl:
+      stopType && token?.data
+        ? schoolUrl(origin, school.data.slug, unsubscribePaths(token.data, stopType).action)
+        : null,
     ...rendered,
   };
 }

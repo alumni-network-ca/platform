@@ -95,3 +95,31 @@ export function deviceLabel(userAgent: string, maxTouchPoints = 0): string {
 export function isSitePath(link: string) {
   return /^\/(?![/\\])/.test(link);
 }
+
+/**
+ * The notification type an email belongs to, so it can carry "Stop emails like this"; null for account and access
+ * emails, which always go out. Mirrors public.notification_type_of_email (ADR 0025 amendment).
+ */
+export function emailNotificationType(templateKey: string): NotificationType | null {
+  switch (templateKey) {
+    case "event_published":
+    case "event_changed":
+    case "event_cancelled":
+    case "event_reminder":
+    case "post_published":
+      return templateKey;
+    case "event_approved":
+    case "event_rejected":
+      return "event_reviewed";
+    default:
+      return null;
+  }
+}
+
+/** The page an email's "Stop emails like this" opens, and where it (and one-click mail apps) post. */
+export function unsubscribePaths(token: string, type: NotificationType) {
+  return {
+    page: `/email/unsubscribe/${token}/${type}`,
+    action: `/api/email/unsubscribe/${token}/${type}`,
+  };
+}
