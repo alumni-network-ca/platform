@@ -63,6 +63,7 @@ const menu = (model: NavModel) =>
 const item = (model: NavModel, key: string) =>
   model.account!.sections.flatMap((s) => s.items).find((i) => i.key === key);
 const links = (model: NavModel) => model.links.map((l) => [l.key, l.href] as const);
+const tabs = (model: NavModel) => model.tabs.map((t) => [t.key, t.href, t.icon] as const);
 
 const platformAdmin = {
   grantHere: false,
@@ -378,6 +379,62 @@ describe("navModel", () => {
       expect(links(model)).toEqual([["home", "/onboarding"]]);
       expect(item(model, "editProfile")?.href).toBe("/onboarding");
       expect(item(model, "whoCanSeeMe")?.chip).toEqual({ text: "Hidden", kind: "info" });
+      // The phone tab bar offers only the pages the guards open while onboarding.
+      expect(tabs(model)).toEqual([
+        ["home", "/onboarding", "home"],
+        ["me", "/me", "me"],
+      ]);
+    });
+
+    describe("phone tab bar (nav-bar.md §2a)", () => {
+      it("every link in order, then Me, each with its icon", () => {
+        const model = at({ ...alumnus, hasPosts: true, schoolPage: true });
+        expect(tabs(model)).toEqual([
+          ["home", "/home", "home"],
+          ["directory", "/directory", "directory"],
+          ["posts", "/posts", "posts"],
+          ["school", "/school", "school"],
+          ["me", "/me", "me"],
+        ]);
+        // The tabs are the links: same labels and current-page paths.
+        expect(
+          model.tabs
+            .slice(0, -1)
+            .map(({ key, label, href, activeOn }) => ({ key, label, href, activeOn })),
+        ).toEqual(
+          model.links.map(({ key, label, href, activeOn }) => ({ key, label, href, activeOn })),
+        );
+        expect(model.tabs.at(-1)).toMatchObject({ label: "Me", short: "Me", activeOn: ["/me"] });
+      });
+
+      it("a short label for News & events; the full one stays the name, starting with the short one", () => {
+        for (const locale of ["en", "fr"] as const) {
+          const model = at({ ...alumnus, hasPosts: true, t: translations[locale].nav, locale });
+          const posts = model.tabs.find((tab) => tab.key === "posts")!;
+          expect(posts.short).toBe(locale === "en" ? "News" : "Nouvelles");
+          expect(posts.label.startsWith(posts.short)).toBe(true);
+          for (const tab of model.tabs) expect(tab.label.startsWith(tab.short)).toBe(true);
+        }
+      });
+
+      it("follows the links: no News or School tab when there is no link", () => {
+        expect(tabs(at(alumnus)).map(([key]) => key)).toEqual(["home", "directory", "me"]);
+      });
+
+      it("only alumni get one", () => {
+        expect(at({ user: null, state: null }).tabs).toEqual([]);
+        expect(at({ state: { membership: null, profile: null, request: "pending" } }).tabs).toEqual(
+          [],
+        );
+        expect(
+          at({
+            state: { membership: member("school_admin"), profile: profile(), request: null },
+            permissions: ADMIN,
+            profile: { gradYear: 2010, visibility: "members" },
+          }).tabs,
+        ).toEqual([]);
+        expect(at({ school: null, platform: platformAdmin }).tabs).toEqual([]);
+      });
     });
   });
 

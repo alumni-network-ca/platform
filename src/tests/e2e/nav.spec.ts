@@ -21,7 +21,106 @@ const menuItems = (page: Page) =>
 const pill = (page: Page) =>
   page.getByRole("banner").getByText(/^(Reviewer|School admin|Platform admin)$/);
 const mainNav = (page: Page) => page.getByRole("navigation", { name: "Main" });
-const navLinks = (page: Page) => mainNav(page).getByRole("link").allTextContents();
+/** The main links by accessible name (a phone tab shows a short label; its name is the full one). */
+const navLinks = (page: Page) =>
+  mainNav(page)
+    .getByRole("link")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("aria-label") ?? a.textContent));
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) <= 720;
+
+test.describe("phone tab bar (nav-bar.md §2a)", () => {
+  test.beforeEach(({ page }) => {
+    test.skip(!isPhone(page), "the floating tab bar is for phones");
+  });
+  const tabBar = (page: Page) => page.locator("[data-tab-bar]");
+
+  test("an alumnus: a one-row top bar and the floating tabs, usable by keyboard and axe-clean", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signInAs(context, baseURL!, accounts.alumni);
+    await page.goto("/directory");
+    const header = page.getByRole("banner");
+    // The top bar keeps the brand and the account button; its links moved to the tab bar.
+    await expect(header.getByRole("link", { name: "Directory" })).toHaveCount(0);
+    await expect(accountButton(page)).toBeVisible();
+    const headerBox = (await header.boundingBox())!;
+    expect(headerBox.height).toBeLessThanOrEqual(72);
+
+    await expect(tabBar(page)).toBeVisible();
+    await expect(tabBar(page)).toHaveAttribute("aria-label", "Main");
+    const current = mainNav(page).getByRole("link", { name: "Directory" });
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await expect(current).toContainText("Directory");
+    // The News & events tab shows its short label once current; its name stays the full one.
+    await expect(mainNav(page).getByRole("link", { name: "News & events" })).toBeVisible();
+
+    // Every tab is a full touch target, and the pill keeps 16px from each edge of the screen.
+    const width = page.viewportSize()!.width;
+    for (const tab of await mainNav(page).getByRole("link").all()) {
+      const box = (await tab.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
+    const pill = (await tabBar(page).boundingBox())!;
+    expect(pill.x).toBeGreaterThanOrEqual(16);
+    expect(pill.x + pill.width).toBeLessThanOrEqual(width - 16);
+    expect(pill.y + pill.height).toBeLessThanOrEqual(page.viewportSize()!.height - 10);
+    expect(await blockingViolations(page)).toEqual([]);
+
+    // Keyboard: Tab walks the tabs in order, Enter opens one, and it becomes the current tab.
+    const tabs = mainNav(page).getByRole("link");
+    const count = await tabs.count();
+    await tabs.first().focus();
+    for (let i = 1; i < count; i++) {
+      await page.keyboard.press("Tab");
+      await expect(tabs.nth(i)).toBeFocused();
+    }
+    const me = mainNav(page).getByRole("link", { name: "Me", exact: true });
+    await expect(me).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/me$/);
+    await expect(me).toHaveAttribute("aria-current", "page");
+    await expect(current).not.toHaveAttribute("aria-current");
+  });
+
+  test("it stays put on scroll, leaves room for the last content, and hides while typing", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signInAs(context, baseURL!, accounts.alumni);
+    await page.goto("/directory");
+    const padding = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.body).paddingBottom),
+    );
+    expect(padding).toBeGreaterThanOrEqual(88);
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    await expect(tabBar(page)).toBeInViewport({ ratio: 1 });
+
+    const search = page.getByRole("searchbox", { name: "Search alumni" });
+    await search.focus();
+    await expect(tabBar(page)).toBeHidden();
+    await search.blur();
+    await expect(tabBar(page)).toBeVisible();
+  });
+
+  test("staff keep the top bar's links and get no tab bar", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, accounts.admin);
+    await page.goto("/admin");
+    await expect(tabBar(page)).toHaveCount(0);
+    await expect(page.getByRole("banner").getByRole("link", { name: /^Admin/ })).toBeVisible();
+  });
+
+  test("an applicant gets no tab bar", async ({ page, context, baseURL }) => {
+    await signInAs(context, baseURL!, accounts.pending);
+    await page.goto("/account/pending");
+    await expect(tabBar(page)).toHaveCount(0);
+  });
+});
 
 test.describe("nav bar", () => {
   test("on a phone the bar tucks away on scroll down and returns on scroll up", async ({
@@ -79,7 +178,12 @@ test.describe("nav bar", () => {
     await signInAs(context, baseURL!, accounts.alumni);
     await page.goto("/directory");
     // Every active alumnus may plan a reunion there, so News & events is always linked (EVT-08).
-    expect(await navLinks(page)).toEqual(["Home", "Directory", "News & events"]);
+    // On a phone they are the floating tab bar's tabs, with Me at the end (nav-bar.md §2a).
+    expect(await navLinks(page)).toEqual(
+      isPhone(page)
+        ? ["Home", "Directory", "News & events", "Me"]
+        : ["Home", "Directory", "News & events"],
+    );
     await expect(mainNav(page).getByRole("link", { name: "Directory" })).toHaveAttribute(
       "aria-current",
       "page",

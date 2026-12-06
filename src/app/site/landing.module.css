@@ -516,6 +516,8 @@
   justify-content: space-between;
   gap: 12px 24px;
   padding-block: 25px;
+  /* Clear of the home indicator in the installed app. */
+  padding-bottom: calc(25px + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 850px) {

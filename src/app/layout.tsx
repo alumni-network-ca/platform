@@ -1,6 +1,7 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { AppViewport } from "@/components/AppViewport";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { Nav } from "@/components/Nav";
 import { SchoolProvider } from "@/components/SchoolProvider";
@@ -13,12 +14,24 @@ import { schoolTheme } from "@/lib/theme";
 // while the font loads.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
+// The page runs edge to edge, under the status bar and the home indicator; bars pad themselves with the safe-area
+// insets (docs/design/nav-bar.md §2a). Zoom stays allowed (WCAG 1.4.4).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const school = await getSchool();
-  if (!school) return { title: "Alumni Network" };
+  // Added to an iPhone's Home Screen, the site opens as its own app, the top bar's colour behind the status bar.
+  const appleWebApp = (title: string) =>
+    ({ capable: true, title, statusBarStyle: "black-translucent" }) as const;
+  if (!school) return { title: "Alumni Network", appleWebApp: appleWebApp("Alumni Network") };
   const { shortName, networkName, favicon } = schoolBranding(school);
   return {
     title: networkName,
+    appleWebApp: appleWebApp(`${shortName} Alumni`),
     description: `Private professional network for verified ${shortName} alumni.`,
     ...(favicon && { icons: { icon: favicon } }),
   };
@@ -42,6 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {/* The one nav bar (docs/design/nav-bar.md). In the layout, it stays put while a page loads; actions
                 that change what it shows revalidate the root layout. */}
             <Nav />
+            <AppViewport />
             {children}
           </LanguageProvider>
         </SchoolProvider>

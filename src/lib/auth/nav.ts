@@ -27,6 +27,13 @@ export type NavLink = {
   badge?: { count: number; label: string };
 };
 
+/** A tab of the phone tab bar (docs/design/nav-bar.md §2a). */
+export type NavTab = NavLink & {
+  icon: "home" | "directory" | "posts" | "school" | "me";
+  /** The label the current tab shows; `label` stays its accessible name and starts with it. */
+  short: string;
+};
+
 export type NavItem = {
   key: string;
   label: string;
@@ -59,6 +66,8 @@ export type NavModel = {
   label: string;
   brand: { name: string; tagline: string; href: string; logo: string | null; monogram: string };
   links: NavLink[];
+  /** The phone tab bar: the alumni links plus Me; empty for every other role (nav-bar.md §2a). */
+  tabs: NavTab[];
   pill: { role: "reviewer" | "school_admin" | "platform_admin"; label: string } | null;
   /** The signed-in person's menu; null for a signed-out visitor. */
   account: NavAccount | null;
@@ -460,6 +469,7 @@ export function navModel(input: NavInput): NavModel {
     label: t.main,
     brand,
     links: links.filter((link) => opens(link.href)),
+    tabs: role === "alumnus" ? tabsFor(links, t).filter((tab) => opens(tab.href)) : [],
     pill: pillRole && { role: pillRole, label: pills[pillRole] },
     account: user && {
       name,
@@ -485,4 +495,24 @@ export function navModel(input: NavInput): NavModel {
     },
     signOutTo: school ? "/" : "/login",
   };
+}
+
+const TAB_ICONS: Record<string, NavTab["icon"]> = {
+  home: "home",
+  directory: "directory",
+  posts: "posts",
+  school: "school",
+};
+
+/** The alumni links as tabs, in the same order, then Me. */
+function tabsFor(links: NavLink[], t: NavStrings): NavTab[] {
+  const short: Record<string, string> = { posts: t.postsTab };
+  return [
+    ...links.map((link) => ({
+      ...link,
+      icon: TAB_ICONS[link.key]!,
+      short: short[link.key] ?? link.label,
+    })),
+    { key: "me", label: t.me, short: t.me, href: "/me", activeOn: ["/me"], icon: "me" as const },
+  ];
 }
