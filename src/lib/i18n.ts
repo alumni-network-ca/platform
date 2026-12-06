@@ -74,6 +74,12 @@ export const translations = {
     },
     // Installing the app (docs/design/install-app.md). {share}, {more}, {menu} and {samsungMenu} become the browser's
     // own button icons; the button and menu names match what each browser shows.
+    // The page the service worker shows when the app opens with no connection (ADR 0024).
+    offline: {
+      title: "You’re offline",
+      body: "{app} needs a connection to show the network. It opens again by itself as soon as you’re back online.",
+      retry: "Try again",
+    },
     install: {
       cardTitle: "Get the {app} app",
       cardBody: "Open the network from your Home Screen, full screen, like any other app.",
@@ -1517,6 +1523,12 @@ export const translations = {
       inviteTitle: "Donnez vie à votre réseau des anciens.",
       inviteBody:
         "Découvrez comment la plateforme pourrait fonctionner pour votre école ou demandez-nous un devis.",
+    },
+    // The page the service worker shows when the app opens with no connection (ADR 0024).
+    offline: {
+      title: "Vous êtes hors ligne",
+      body: "{app} a besoin d’une connexion pour afficher le réseau. L’app se rouvre d’elle-même dès que vous êtes de nouveau en ligne.",
+      retry: "Réessayer",
     },
     install: {
       cardTitle: "Installez l’app {app}",

@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { AppViewport } from "@/components/AppViewport";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { Nav } from "@/components/Nav";
 import { SchoolProvider } from "@/components/SchoolProvider";
@@ -69,6 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 that change what it shows revalidate the root layout. */}
             <Nav />
             <AppViewport />
+            <ServiceWorker />
             {children}
           </LanguageProvider>
         </SchoolProvider>
