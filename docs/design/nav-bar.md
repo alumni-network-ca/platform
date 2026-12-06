@@ -32,7 +32,7 @@ Derive it on the server from `getAccount()` (`src/lib/auth/account.ts`) and the 
 ## 2. Bar layout
 
 Left → right: **brand** · **primary links** · **right cluster** (role pill + avatar button).
-Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) it tucks away when the page scrolls down and returns as soon as it scrolls up; it stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`).
+Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) it tucks away when the page scrolls down and returns as soon as it scrolls up; it stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`). For alumni on phones the primary links move to the bottom tab bar (§2a) and the top bar is a single row.
 
 | Theme | Bar background | Brand | Sub-label |
 |---|---|---|---|
@@ -69,6 +69,55 @@ Avatar button: a real `<button>` with `aria-haspopup="menu"`, `aria-expanded`, `
 Pill-shaped (padding 3px 8px 3px 3px), 34px initials circle + chevron (down when closed, up when open).
 Closed: `1px solid rgba(255,255,255,.3)` border; open: white border + `rgba(255,255,255,.14)` bg.
 Initials-circle colours: alumni `#eab6ce`, school staff `#c9d6f2`, platform `#d9cdf3`.
+
+## 2a. Phone layout: bottom tab bar (alumni)
+
+Added 2026-12-05 for the installable app (EPIC-PWA). The canvas has no phone frame for this yet; this section is
+the source until it is drawn.
+
+**Who:** nav role `alumnus` only, at ≤720px. Guests, applicants, invitees, staff (including staff with
+`alsoAlumnus`) and the platform console keep the bar of §2 unchanged on phones.
+
+**Top bar (alumnus, ≤720px):** one row, brand left, right cluster right; the primary-links `<nav>` is not shown
+there.
+- Brand: logo tile 36px; name 15px/700 on one line with ellipsis; the sub-label is hidden.
+- Right cluster: (later, EPIC-NOTIF) notifications bell, then the avatar button. Same menu as §3–§4.
+- Still tucks away on scroll down (§2). Height ≈ 56px plus the top safe area.
+
+**Bottom tab bar:** the same `<nav aria-label="Main">` landmark, drawn at the bottom of the screen instead of
+the top. Only one of the two is ever displayed, so screen readers meet a single main nav.
+
+| Tab | Icon (lucide) | Href | Current on | Shown |
+|---|---|---|---|---|
+| Home | `House` | `homeFor()` (onboarding until done) | that path | always |
+| Directory | `Users` | `/directory` | `/directory`, `/profile` | always |
+| News & events | `Newspaper` | `/posts` | `/posts` (events live under it) | same rule as the top link (§2) |
+| School | `School` | `/school` | `/school` | only when the School page is filled in (SCH-03) |
+| Me | `CircleUser` | `/me` | `/me` | always |
+
+- **Me** is new to the alumni links. It shows only in the bottom bar; on wider screens /me stays in the
+  account menu ("My profile"), so the desktop bar of §2 does not change.
+- Layout: `position: fixed; bottom: 0`, full width, white background, `1px solid #e2e5ee` top border,
+  shadow `0 -6px 20px rgba(5,18,49,.08)`, `z-index` just under the top bar's menu. Height 60px **plus**
+  `env(safe-area-inset-bottom)` as bottom padding; side padding `env(safe-area-inset-left/right)`.
+- Tabs share the width equally (3 to 5). Each tab is a link, at least 44×44px: icon 22px over a label
+  11px/600, single line, ellipsis. Inactive `#4a5575`; current: `aria-current="page"`, colour `--brand`,
+  label 700, and a 3px `--brand` pill above the icon. Focus ring as elsewhere (2px, offset 2px, `--brand`).
+- It does **not** hide on scroll (the top bar does). It hides while a text field, textarea or select has
+  focus, so the on-screen keyboard doesn't push it over the form.
+- Pages reserve its height: the alumni layout's main area gets bottom padding of 60px + the bottom safe
+  area at ≤720px, so the last content and any footer stay reachable.
+- Link-pending feedback (`LinkPending`) as on the top links.
+
+**Safe areas (every bar, installed or not):** the page sets `viewport-fit=cover`, so:
+- Top bar: `padding-top: max(12px, env(safe-area-inset-top))`, sides `max(16px, env(safe-area-inset-left/right))`
+  on phones (`32px` minimum on desktop). The hide-on-scroll transform moves it by its full height, inset
+  included.
+- Full-width footers (landing and site pages) add `env(safe-area-inset-bottom)` to their bottom padding.
+
+**Model:** `navModel()` stays the single source. It adds `tabs: NavLink[]` (each with an `icon` key), equal to
+the alumni `links` plus Me, and empty for every other role. `NavBar` draws both from the same model; no page
+draws its own bar.
 
 ## 3. Dropdown
 
@@ -143,3 +192,7 @@ and let server route guards stay the real check.
 - Menu is fully keyboard-usable; axe passes in the Playwright suite (`npm run test:e2e`).
 - All strings exist in EN and FR.
 - Works at phone width: bar wraps, menu stays inside the viewport (max-width `calc(100vw - 32px)`).
+- Phone, alumnus: top bar is one row (brand + account button); the bottom tab bar shows the tabs of §2a in that
+  order, one current tab, every tab ≥ 44px, reachable by Tab key, and axe passes on the Playwright `mobile` project.
+- Phone, every other role: unchanged, no bottom bar.
+- Unit test: `tabs` per role (alumnus with / without News & events and School; empty for the others).
