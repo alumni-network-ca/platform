@@ -11,12 +11,19 @@ import { addressOf, signInAs } from "./fixtures/session";
 const admin = (baseURL: string, path = "/") => addressOf(baseURL, "admin", path);
 const accountButton = (page: Page) =>
   page.getByRole("banner").getByRole("button", { name: /^Account menu for/ });
-/** Each menu item's label, without its chip. */
+/**
+ * Each menu item's label, without its chip. "Install the app" depends on the device and browser, not the role:
+ * install.spec.ts covers it.
+ */
 const menuItems = (page: Page) =>
   page
     .getByRole("menu")
     .getByRole("menuitem")
-    .evaluateAll((items) => items.map((item) => item.firstElementChild?.textContent));
+    .evaluateAll((items) =>
+      items
+        .map((item) => item.firstElementChild?.textContent)
+        .filter((label) => label !== "Install the app"),
+    );
 // The role pill beside the account button: its text is the role.
 const pill = (page: Page) =>
   page.getByRole("banner").getByText(/^(Reviewer|School admin|Platform admin)$/);

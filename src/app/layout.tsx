@@ -7,6 +7,7 @@ import { Nav } from "@/components/Nav";
 import { SchoolProvider } from "@/components/SchoolProvider";
 import { schoolBranding } from "@/lib/school";
 import { getSchool } from "@/lib/tenant/server";
+import { appColour, appNames, iconPath, MANIFEST_PATH } from "@/lib/pwa/manifest";
 import { schoolTheme } from "@/lib/theme";
 
 // The design's typeface, served from our own domain (no request to Google from the browser). It sets
@@ -16,24 +17,36 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 // The page runs edge to edge, under the status bar and the home indicator; bars pad themselves with the safe-area
 // insets (docs/design/nav-bar.md §2a). Zoom stays allowed (WCAG 1.4.4).
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
+// themeColor tints the browser's and the installed app's title bar with the school's nav bar colour.
+export async function generateViewport(): Promise<Viewport> {
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor: appColour(await getSchool()),
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const school = await getSchool();
   // Added to an iPhone's Home Screen, the site opens as its own app, the top bar's colour behind the status bar.
-  const appleWebApp = (title: string) =>
-    ({ capable: true, title, statusBarStyle: "black-translucent" }) as const;
-  if (!school) return { title: "Alumni Network", appleWebApp: appleWebApp("Alumni Network") };
+  // Each school installs as its own app (docs/design/install-app.md): its manifest and Home Screen icon.
+  const app = {
+    manifest: MANIFEST_PATH,
+    appleWebApp: {
+      capable: true,
+      title: appNames(school).name,
+      statusBarStyle: "black-translucent",
+    },
+  } as const;
+  const apple = { url: iconPath("apple"), sizes: "180x180", type: "image/png" };
+  if (!school) return { title: "Alumni Network", ...app, icons: { apple } };
   const { shortName, networkName, favicon } = schoolBranding(school);
   return {
     title: networkName,
-    appleWebApp: appleWebApp(`${shortName} Alumni`),
+    ...app,
     description: `Private professional network for verified ${shortName} alumni.`,
-    ...(favicon && { icons: { icon: favicon } }),
+    icons: { ...(favicon && { icon: favicon }), apple },
   };
 }
 

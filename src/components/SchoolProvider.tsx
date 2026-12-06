@@ -22,3 +22,8 @@ export function useSchool(): PublicSchool {
   if (!school) throw new Error("useSchool() is only available on a school's address.");
   return school;
 }
+
+/** The school of the current address, or null on the root site and the console. */
+export function useMaybeSchool(): PublicSchool | null {
+  return useContext(SchoolContext);
+}
