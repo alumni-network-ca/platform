@@ -7,3 +7,11 @@ useDefault = true
 [[allowlists]]
 description = "Supabase publishable keys"
 regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
+
+# The Web Push test (src/tests/unit/lib/push/crypto.test.ts) checks our encryption against the worked example
+# published in RFC 8291 Appendix A. Its auth secret is printed in the RFC; only that value, only in that file.
+[[allowlists]]
+description = "RFC 8291 Appendix A test vector"
+condition = "AND"
+paths = ['''^src/tests/unit/lib/push/crypto\.test\.ts$''']
+regexes = ['''BTBZMqHH6r4Tts7J_aSIgg''']
