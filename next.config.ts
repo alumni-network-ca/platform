@@ -14,7 +14,14 @@ for (const folder of ["app", "pages"]) {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  experimental: { authInterrupts: true },
+  experimental: {
+    authInterrupts: true,
+    // Switching back to a tab seen in the last minute shows it at once from the router's in-memory cache
+    // (docs/design/nav-bar.md §2a). Memory only: a reload or sign-out (a full page load) empties it, and nothing
+    // is written to disk, so the service worker rule (ADR 0024: never store private pages) still holds. Server
+    // actions that change data revalidate, which empties it too.
+    staleTimes: { dynamic: 60 },
+  },
   async headers() {
     return [
       {

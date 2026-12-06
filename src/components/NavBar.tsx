@@ -58,8 +58,11 @@ export function NavBar({
   const { setLocale } = useLanguage();
   const current = currentLink(model.links, pathname);
   const { brand, pill } = model;
-  // Alumni on phones get the floating tab bar, and a one-row top bar (nav-bar.md §2a).
-  const tabbed = model.tabs.length > 0;
+  // Alumni and school staff get a one-row top bar on phones, and the floating tab bar when there are at least two
+  // places to switch between (nav-bar.md §2a). A lone tab (staff who can't use the directory) isn't worth a bar:
+  // the logo already leads to it.
+  const oneRow = model.tabs.length > 0;
+  const tabbed = model.tabs.length > 1;
   // "Install the app" only where this device can install it (docs/design/install-app.md).
   const install = useInstall();
   const member =
@@ -88,8 +91,10 @@ export function NavBar({
     await signOutHere(model.signOutTo);
   }
 
-  // On phones the bar tucks away on scroll down and returns on scroll up. The landing bar isn't sticky there.
-  const hidden = useHideOnScroll(barRef, !landingTagline, pathname);
+  // On phones a multi-row bar tucks away on scroll down and returns on scroll up. The alumni one-row bar stays put,
+  // like an app's title bar: tucked away in the installed iPhone app it left a status-bar-tall strip that read as
+  // a bar stuck halfway (nav-bar.md §2). The landing bar isn't sticky there.
+  const hidden = useHideOnScroll(barRef, !landingTagline && !oneRow, pathname);
 
   return (
     <>
@@ -100,7 +105,7 @@ export function NavBar({
           // Safe areas: the installed app runs under the status bar and beside the notch (viewport-fit=cover). Tucked
           // away, the bar leaves its status-bar strip in place, so the page never scrolls under the clock.
           "sticky top-0 z-[100] flex min-h-[66px] flex-wrap items-center justify-between gap-4 pt-[max(12px,env(safe-area-inset-top))] pr-[max(32px,env(safe-area-inset-right))] pb-3 pl-[max(32px,env(safe-area-inset-left))] text-white shadow-[0_8px_24px_rgba(5,18,49,0.12)] transition-transform duration-200 ease-out max-[720px]:pr-[max(16px,env(safe-area-inset-right))] max-[720px]:pl-[max(16px,env(safe-area-inset-left))] max-[720px]:data-[hidden=true]:translate-y-[calc(-100%+env(safe-area-inset-top))] max-[720px]:data-[hidden=true]:shadow-none",
-          tabbed &&
+          oneRow &&
             "max-[720px]:min-h-0 max-[720px]:flex-nowrap max-[720px]:gap-3 max-[720px]:pb-2",
           model.theme === "platform" ? "bg-platform" : "bg-brand",
           landingTagline && landing.platformHeader,
@@ -110,7 +115,7 @@ export function NavBar({
         <Link
           className={cn(
             "flex items-center gap-[11px] rounded-md text-white",
-            tabbed && "max-[720px]:min-w-0 max-[720px]:gap-2.5",
+            oneRow && "max-[720px]:min-w-0 max-[720px]:gap-2.5",
             onBar,
           )}
           href={landingTagline ? "/" : brand.href}
@@ -123,7 +128,7 @@ export function NavBar({
               height={42}
               className={cn(
                 "size-[42px] shrink-0 rounded-lg bg-white object-contain p-1",
-                tabbed && "max-[720px]:size-9",
+                oneRow && "max-[720px]:size-9",
               )}
               priority
             />
@@ -142,11 +147,11 @@ export function NavBar({
               </span>
             )
           )}
-          <span className={cn("flex flex-col gap-[3px]", tabbed && "max-[720px]:min-w-0")}>
+          <span className={cn("flex flex-col gap-[3px]", oneRow && "max-[720px]:min-w-0")}>
             <span
               className={cn(
                 "text-base leading-tight font-bold",
-                tabbed && "max-[720px]:truncate max-[720px]:text-[15px]",
+                oneRow && "max-[720px]:truncate max-[720px]:text-[15px]",
               )}
             >
               {brand.name}
@@ -154,7 +159,7 @@ export function NavBar({
             <span
               className={cn(
                 "text-[11px] leading-none tracking-[0.1em] text-on-brand-muted uppercase",
-                tabbed && "max-[720px]:hidden",
+                oneRow && "max-[720px]:hidden",
               )}
             >
               {landingTagline ?? brand.tagline}
@@ -166,7 +171,7 @@ export function NavBar({
           <nav
             className={cn(
               "flex flex-wrap gap-1 text-base max-[720px]:order-3 max-[720px]:w-full",
-              tabbed && "max-[720px]:hidden",
+              oneRow && "max-[720px]:hidden",
             )}
             aria-label={model.label}
           >
@@ -212,13 +217,16 @@ export function NavBar({
             <>
               {pill && (
                 <span
+                  title={pill.label}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold tracking-[0.02em] whitespace-nowrap",
                     PILL[pill.role],
+                    // On a phone's one-row bar, just the shield: the role's name stays for screen readers.
+                    oneRow && "max-[720px]:size-8 max-[720px]:justify-center max-[720px]:p-0",
                   )}
                 >
-                  <Shield aria-hidden size={13} strokeWidth={2.4} />
-                  {pill.label}
+                  <Shield aria-hidden size={13} strokeWidth={2.4} className="shrink-0" />
+                  <span className={cn(oneRow && "max-[720px]:sr-only")}>{pill.label}</span>
                 </span>
               )}
               {model.bell && (

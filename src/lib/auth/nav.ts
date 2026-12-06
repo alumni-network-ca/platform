@@ -29,7 +29,7 @@ export type NavLink = {
 
 /** A tab of the phone tab bar (docs/design/nav-bar.md §2a). */
 export type NavTab = NavLink & {
-  icon: "home" | "directory" | "posts" | "school" | "me";
+  icon: "home" | "directory" | "posts" | "school" | "admin" | "me";
   /** The label the current tab shows; `label` stays its accessible name and starts with it. */
   short: string;
 };
@@ -478,7 +478,12 @@ export function navModel(input: NavInput): NavModel {
     label: t.main,
     brand,
     links: links.filter((link) => opens(link.href)),
-    tabs: role === "alumnus" ? tabsFor(links, t).filter((tab) => opens(tab.href)) : [],
+    // Alumni and school staff get the floating tab bar on phones (nav-bar.md §2a); staff see Me only when they
+    // are also alumni, which opens() decides.
+    tabs:
+      role === "alumnus" || role === "reviewer" || role === "school_admin"
+        ? tabsFor(links, t).filter((tab) => opens(tab.href))
+        : [],
     pill: pillRole && { role: pillRole, label: pills[pillRole] },
     account: user && {
       name,
@@ -522,9 +527,10 @@ const TAB_ICONS: Record<string, NavTab["icon"]> = {
   directory: "directory",
   posts: "posts",
   school: "school",
+  admin: "admin",
 };
 
-/** The alumni links as tabs, in the same order, then Me. */
+/** The links as tabs, in the same order, then Me. */
 function tabsFor(links: NavLink[], t: NavStrings): NavTab[] {
   const short: Record<string, string> = { posts: t.postsTab };
   return [

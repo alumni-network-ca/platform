@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { iosGap } from "@/components/AppViewport";
+import { iosGap, viewportContent } from "@/components/AppViewport";
 
 // An iPhone 15: 393 × 852 points, status bar ≈ 59.
 const iphone = { width: 393, height: 852 };
@@ -25,5 +25,23 @@ describe("iosGap", () => {
 
   it("ignores gaps far bigger than a status bar (a keyboard, a split view)", () => {
     expect(iosGap({ ...base, innerHeight: 500 })).toBe(0);
+  });
+});
+
+describe("viewportContent", () => {
+  const server = "width=device-width, initial-scale=1, viewport-fit=cover";
+
+  it("keeps zoom in a browser tab (WCAG 1.4.4)", () => {
+    expect(viewportContent(server, false)).toBe(server);
+  });
+
+  it("turns zoom off in the installed app", () => {
+    expect(viewportContent(server, true)).toBe(`${server}, maximum-scale=1, user-scalable=no`);
+  });
+
+  it("never stacks the zoom settings, and gives zoom back on leaving the app", () => {
+    const app = viewportContent(server, true);
+    expect(viewportContent(app, true)).toBe(app);
+    expect(viewportContent(app, false)).toBe(server);
   });
 });
