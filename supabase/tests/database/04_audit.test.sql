@@ -340,6 +340,9 @@ select set_eq(
     'school_staff', 'audit_people', 'admin_dashboard', 'admin_roster', 'admin_profile_email', 'access_request_matches',
     'staff_invitation_preview', 'my_staff_invitation', 'my_staff_invitation_preview',
     'event_counts', 'event_attendees', 'my_class_summary',
+    -- notifications (ADR 0025): the person's own list, switches and devices
+    'unread_notification_count', 'mark_notifications_read', 'set_notification_push', 'my_notification_settings',
+    'save_push_subscription', 'remove_push_subscription',
     -- a fundraising click is recorded in post_link_clicks (once per person, post and day), not the audit log
     'record_post_click',
     -- RLS helpers used inside policies (and by search_directory, which runs as the caller)

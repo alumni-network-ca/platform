@@ -76,6 +76,7 @@ async function readSchool(): Promise<Reads> {
     grant,
     schoolPage,
     livePosts,
+    unread,
   ] = await Promise.all([
     state.profile &&
       read(
@@ -139,6 +140,8 @@ async function readSchool(): Promise<Reads> {
           .lte("publish_at", now.toISOString())
           .or(`ends_on.is.null,ends_on.gte.${schoolToday(now)}`),
       ),
+    // The bell (ADR 0025): members only; the count reads the person's own rows.
+    isActiveMember(state) && read(supabase.rpc("unread_notification_count", { p_inst: school.id })),
   ]);
 
   const named = profile || request;
@@ -167,6 +170,7 @@ async function readSchool(): Promise<Reads> {
       (canOpen(state, "/posts") &&
         state.membership?.status === "active" &&
         state.membership.role !== "reviewer"),
+    unread: isActiveMember(state) ? (unread as number) || 0 : undefined,
   };
 }
 

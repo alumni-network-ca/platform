@@ -1,0 +1,41 @@
+// One push to one device (ADR 0025): encrypt the payload for the browser (RFC 8291), sign for the push service
+// (RFC 8292), POST. Web Crypto and fetch only, so it runs on Workers.
+import { PUSH_TIMEOUT_MS, PUSH_TTL_SECONDS } from "@/config/push";
+import { utf8 } from "./bytes";
+import { encryptPayload, type SubscriptionKeys } from "./encrypt";
+import { vapidAuthorization, type VapidKeys } from "./vapid";
+
+/** What the service worker receives (public/sw.js). No other person's name, ever: see ADR 0025. */
+export type PushPayload = { title: string; body: string; link: string; tag: string; type: string };
+
+export type PushTarget = SubscriptionKeys & { endpoint: string };
+
+export type PushOutcome = { ok: boolean; status: number | null; error?: string };
+
+export async function sendPush(
+  target: PushTarget,
+  payload: PushPayload,
+  options: { keys: VapidKeys; topic: string; urgent?: boolean; fetch?: typeof fetch; now?: Date },
+): Promise<PushOutcome> {
+  const body = await encryptPayload(utf8(JSON.stringify(payload)), target);
+  const doFetch = options.fetch ?? fetch;
+  try {
+    const response = await doFetch(target.endpoint, {
+      method: "POST",
+      headers: {
+        authorization: await vapidAuthorization(target.endpoint, options.keys, options.now),
+        "content-encoding": "aes128gcm",
+        "content-type": "application/octet-stream",
+        ttl: String(PUSH_TTL_SECONDS),
+        // Same topic: a retry replaces the push still waiting on the phone instead of adding one.
+        topic: options.topic,
+        urgency: options.urgent ? "high" : "normal",
+      },
+      body,
+      signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
+    });
+    return { ok: response.ok, status: response.status };
+  } catch (cause) {
+    return { ok: false, status: null, error: cause instanceof Error ? cause.name : "fetch failed" };
+  }
+}

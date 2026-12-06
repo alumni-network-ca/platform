@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
+import { signOutHere } from "@/lib/notifications/device";
 
 /**
  * Ends this address's session only (DEC-13), then loads `to` so the server sees the signed-out state. A text link
@@ -31,8 +31,8 @@ export function SignOutButton({
       loading={busy}
       onClick={async () => {
         setBusy(true);
-        await createClient().auth.signOut({ scope: "local" });
-        window.location.assign(to);
+        // This device stops getting this person's notifications first (ADR 0025).
+        await signOutHere(to);
       }}
     >
       {label}

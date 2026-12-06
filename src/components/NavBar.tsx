@@ -6,7 +6,6 @@ import { useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import landing from "@/app/site/landing.module.css";
 import type { NavLink, NavModel } from "@/lib/auth/nav";
-import { createClient } from "@/lib/supabase/client";
 import { AccountMenu } from "./AccountMenu";
 import { useLanguage } from "./LanguageProvider";
 import { Shield } from "lucide-react";
@@ -15,6 +14,9 @@ import { onBar } from "./navStyles";
 import { LinkPending } from "./LinkPending";
 import { openInstallGuide, useInstall } from "@/lib/pwa/install-client";
 import { InstallPrompt } from "./InstallPrompt";
+import { AlertsPrompt } from "./AlertsPrompt";
+import { Bell } from "./Bell";
+import { signOutHere } from "@/lib/notifications/device";
 import { TabBar } from "./TabBar";
 import { useHideOnScroll } from "./useHideOnScroll";
 
@@ -81,9 +83,9 @@ export function NavBar({
   }
 
   async function signOut() {
-    // Ends this address's session only: other schools and devices stay signed in (DEC-13).
-    await createClient().auth.signOut({ scope: "local" });
-    window.location.assign(model.signOutTo);
+    // Ends this address's session only: other schools and devices stay signed in (DEC-13). This device stops
+    // getting this person's notifications first (ADR 0025).
+    await signOutHere(model.signOutTo);
   }
 
   // On phones the bar tucks away on scroll down and returns on scroll up. The landing bar isn't sticky there.
@@ -219,6 +221,9 @@ export function NavBar({
                   {pill.label}
                 </span>
               )}
+              {model.bell && (
+                <Bell bell={model.bell} current={pathname.startsWith("/notifications")} />
+              )}
               <AccountMenu
                 account={account!}
                 platform={model.theme === "platform"}
@@ -269,6 +274,7 @@ export function NavBar({
         </div>
       </header>
       {member && <InstallPrompt />}
+      {member && <AlertsPrompt />}
       {tabbed && (
         <TabBar tabs={model.tabs} current={currentLink(model.tabs, pathname)} label={model.label} />
       )}

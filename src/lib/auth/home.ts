@@ -59,6 +59,8 @@ export function canOpen(state: AccountState, path: string): boolean {
   // School posts (POST-03): alumni who use the network, and staff, who read posts like alumni.
   if (under("/posts")) return isStaff(state) || canUseDirectory(state);
   if (under("/admin")) return isStaff(state);
+  // Notifications (ADR 0025): every active member of this school, staff included.
+  if (under("/notifications")) return isActiveMember(state);
   if (under("/onboarding") || under("/me")) return hasActiveProfile(state);
   // Sign-in settings are open to anyone signed in, whatever their state at this school.
   if (pathname === "/account/email" || pathname === "/account/password") return true;

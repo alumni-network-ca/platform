@@ -1,9 +1,9 @@
-// The app's service worker (ADR 0024). It does two things only:
+// The app's service worker (ADR 0024). It does three things only:
 // 1. Opening the app with no connection shows the school's offline page instead of the browser's error.
 // 2. Build files (/_next/static, content-hashed and the same for everyone) are kept to open faster.
 // Pages and API responses are NEVER stored: phones get shared, and the directory, profiles and /me hold other
 // people's personal information (Law 25). Every page comes from the network or not at all.
-// Push notifications are added here by EPIC-NOTIF.
+// 3. Push notifications (ADR 0025): show them, and open their page when tapped.
 
 const VERSION = "v1";
 const OFFLINE_CACHE = `offline-${VERSION}`;
@@ -70,3 +70,41 @@ async function staticFile(request) {
   if (response.ok) await cache.put(request, response.clone());
   return response;
 }
+
+// A path on this site only: a push can never send the person elsewhere.
+function safeLink(link) {
+  return typeof link === "string" && link.startsWith("/") && !link.startsWith("//") ? link : "/";
+}
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  if (!data.title) return;
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body || "",
+      icon: "/api/app/icon/192",
+      tag: data.tag,
+      data: { link: safeLink(data.link) },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(
+    safeLink(event.notification.data && event.notification.data.link),
+    self.location.origin,
+  ).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) return open.focus().then((client) => (client || open).navigate(url));
+      return self.clients.openWindow(url);
+    }),
+  );
+});

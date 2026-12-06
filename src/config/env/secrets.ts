@@ -12,6 +12,10 @@ export const secrets = {
   get resendApiKey() {
     return required("RESEND_API_KEY", process.env.RESEND_API_KEY);
   },
+  /** Web Push private key (ADR 0025): the P-256 key's `d`, base64url. Unset: push is off, the in-app list stays. */
+  get vapidPrivateKey(): string | undefined {
+    return process.env.VAPID_PRIVATE_KEY || undefined;
+  },
   /** Bearer token the cron routes require (EML-01). */
   get cronSecret() {
     return required("CRON_SECRET", process.env.CRON_SECRET);

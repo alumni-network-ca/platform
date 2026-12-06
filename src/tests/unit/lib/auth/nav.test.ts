@@ -625,3 +625,30 @@ describe("navModel", () => {
     expect(model.language).toEqual({ switchTo: "en", code: "EN", name: "English" });
   });
 });
+
+describe("the notifications bell (ADR 0025)", () => {
+  const alumnus = {
+    membership: member("alumni"),
+    profile: profile(),
+    request: "approved" as const,
+  };
+  it("members get it, with the unread count in its name", () => {
+    expect(at({ state: alumnus, unread: 3 }).bell).toEqual({
+      href: "/notifications",
+      unread: 3,
+      label: "Notifications, 3 unread",
+    });
+    expect(at({ state: alumnus, unread: 0 }).bell?.label).toBe("Notifications");
+    expect(
+      at({ state: { membership: member("reviewer"), profile: null, request: null }, unread: 0 })
+        .bell,
+    ).not.toBeNull();
+  });
+  it("nobody else does", () => {
+    expect(at({ user: null, state: null }).bell).toBeNull();
+    expect(at({ state: { ...none, request: "pending" } }).bell).toBeNull();
+    expect(at({ school: null, state: null, platform: platformAdmin }).bell).toBeNull();
+    // A member whose count wasn't read (not an active member here) gets no bell either.
+    expect(at({ state: alumnus }).bell).toBeNull();
+  });
+});

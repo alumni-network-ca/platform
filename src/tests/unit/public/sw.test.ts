@@ -12,6 +12,8 @@ const source = readFileSync(path.join(process.cwd(), "public/sw.js"), "utf8");
 type Listener = (event: FakeEvent) => void;
 type FakeEvent = {
   request?: Request;
+  data?: { json: () => unknown } | null;
+  notification?: { close: () => void; data?: { link?: string } };
   respondWith: (response: Promise<Response> | Response) => void;
   waitUntil: (work: Promise<unknown>) => void;
   responded?: Promise<Response>;
@@ -55,19 +57,30 @@ function fakeCaches() {
 function boot(network: (request: Request) => Promise<Response>) {
   const listeners = new Map<string, Listener>();
   const caches = fakeCaches();
+  const openWindows: {
+    url: string;
+    focus: ReturnType<typeof vi.fn>;
+    navigate: ReturnType<typeof vi.fn>;
+  }[] = [];
   const self = {
     location: new URL(ORIGIN),
     addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
     skipWaiting: vi.fn(async () => {}),
-    clients: { claim: vi.fn(async () => {}) },
+    clients: {
+      claim: vi.fn(async () => {}),
+      matchAll: vi.fn(async () => openWindows),
+      openWindow: vi.fn(async () => null),
+    },
+    registration: { showNotification: vi.fn(async () => {}) },
   };
   const fetch = vi.fn((input: Request | string) =>
     network(typeof input === "string" ? new Request(new URL(input, ORIGIN)) : input),
   );
   new Function("self", "caches", "fetch", source)(self, caches.api, fetch);
 
-  const dispatch = (type: string, request?: Request) => {
+  const dispatch = (type: string, request?: Request, extra: Partial<FakeEvent> = {}) => {
     const event: FakeEvent = {
+      ...extra,
       request,
       respondWith: (response) => {
         event.responded = Promise.resolve(response);
@@ -79,7 +92,7 @@ function boot(network: (request: Request) => Promise<Response>) {
     listeners.get(type)!(event);
     return event;
   };
-  return { dispatch, caches, fetch };
+  return { dispatch, caches, fetch, self, openWindows };
 }
 
 const page = (pathname: string) => {
@@ -163,5 +176,72 @@ describe("service worker", () => {
     await fresh.dispatch("install").work;
     await fresh.dispatch("activate").work;
     expect([...fresh.caches.stores.keys()]).not.toContain("static-v0");
+  });
+});
+
+describe("service worker notifications", () => {
+  const push = (payload: unknown) => ({ data: { json: () => payload } });
+
+  it("shows a push with the school's icon, its title and text", async () => {
+    const sw = await installed();
+    await sw.dispatch(
+      "push",
+      undefined,
+      push({
+        title: "New event: Gala",
+        body: "Open it to see the details and answer.",
+        link: "/posts/events/e-1",
+        tag: "n-1",
+      }),
+    ).work;
+    expect(sw.self.registration.showNotification).toHaveBeenCalledWith("New event: Gala", {
+      body: "Open it to see the details and answer.",
+      icon: "/api/app/icon/192",
+      tag: "n-1",
+      data: { link: "/posts/events/e-1" },
+    });
+  });
+
+  it("never keeps a link to another site", async () => {
+    const sw = await installed();
+    for (const link of ["https://evil.test/x", "//evil.test/x", "javascript:alert(1)"]) {
+      await sw.dispatch("push", undefined, push({ title: "Hi", link })).work;
+      expect(sw.self.registration.showNotification).toHaveBeenLastCalledWith(
+        "Hi",
+        expect.objectContaining({ data: { link: "/" } }),
+      );
+    }
+  });
+
+  it("ignores an empty or unreadable push", async () => {
+    const sw = await installed();
+    sw.dispatch("push", undefined, { data: null });
+    sw.dispatch("push", undefined, {
+      data: {
+        json: () => {
+          throw new SyntaxError("bad");
+        },
+      },
+    });
+    expect(sw.self.registration.showNotification).not.toHaveBeenCalled();
+  });
+
+  it("a tap opens the page, in the app if it is already open", async () => {
+    const sw = await installed();
+    const close = vi.fn();
+    await sw.dispatch("notificationclick", undefined, {
+      notification: { close, data: { link: "/posts/events/e-1" } },
+    }).work;
+    expect(close).toHaveBeenCalled();
+    expect(sw.self.clients.openWindow).toHaveBeenCalledWith(`${ORIGIN}/posts/events/e-1`);
+
+    const navigate = vi.fn(async () => null);
+    const open = { url: `${ORIGIN}/home`, navigate, focus: vi.fn() };
+    open.focus.mockResolvedValue(open);
+    sw.openWindows.push(open);
+    await sw.dispatch("notificationclick", undefined, {
+      notification: { close, data: { link: "/admin/approvals" } },
+    }).work;
+    expect(navigate).toHaveBeenCalledWith(`${ORIGIN}/admin/approvals`);
   });
 });
