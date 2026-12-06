@@ -150,7 +150,7 @@ export function AccountMenu({
 
       {open && (
         // Anchored to the bar (the sticky header is its containing block), under the avatar.
-        <div className="absolute top-[calc(100%+4px)] right-6 max-h-[calc(100vh-90px)] w-80 max-w-[calc(100vw-32px)] overflow-y-auto rounded-xl border border-border bg-card text-foreground shadow-lg max-[720px]:right-4">
+        <div className="absolute top-[calc(100%+4px)] right-6 max-h-[calc(100dvh-90px)] w-80 max-w-[calc(100vw-32px)] overflow-y-auto rounded-xl border border-border bg-card text-foreground shadow-lg max-[720px]:right-4">
           <div
             className={cn(
               "flex items-center gap-3 px-[18px] pt-[18px] pb-4",

@@ -68,6 +68,8 @@ test.describe("directory", () => {
     await page.goto("/directory");
     if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
     const mentoring = page.getByRole("checkbox", { name: "Mentoring" });
+    // A person scrolls the chip clear of the phone's floating tab bar before tapping it.
+    await mentoring.evaluate((box) => box.scrollIntoView({ block: "center", behavior: "instant" }));
     await mentoring.check({ force: true });
     await expect(page).toHaveURL(/offer=mentoring/);
     await expect(mentoring).toBeChecked();

@@ -25,7 +25,7 @@ export function StatusPage({
     <Root
       className={cn(
         "mx-auto flex w-full max-w-xl flex-col items-center gap-3 px-6 py-16 text-center",
-        !inShell && "min-h-[calc(100vh-66px)] justify-center",
+        !inShell && "min-h-[calc(100dvh-66px)] justify-center",
       )}
     >
       <span

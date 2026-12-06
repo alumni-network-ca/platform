@@ -33,12 +33,14 @@ test.describe("loading states", () => {
     await signInAs(context, baseURL!, accounts.alumni);
     await page.goto("/home");
     const nav = page.getByRole("banner");
-    await expect(nav.getByRole("link", { name: "Directory", exact: true })).toBeVisible();
+    // The main links: in the top bar, or in the floating tab bar on a phone.
+    const links = page.getByRole("navigation", { name: "Main" });
+    await expect(links.getByRole("link", { name: "Directory", exact: true })).toBeVisible();
     // Let the prefetch of the directory's loading state land before holding the navigation.
     await page.waitForLoadState("networkidle");
     const release = await holdNavigations(page);
 
-    await nav.getByRole("link", { name: "Directory", exact: true }).click();
+    await links.getByRole("link", { name: "Directory", exact: true }).click();
     await expect(loading(page)).toBeAttached();
     await expect(page.locator("main[aria-busy=true]")).toBeVisible();
     await expect(nav).toBeVisible();

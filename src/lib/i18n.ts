@@ -82,6 +82,9 @@ export const translations = {
       home: "Home",
       directory: "Directory",
       school: "School",
+      // The phone tab bar (nav-bar.md §2a): Me opens /me; the News & events tab shows this shorter label.
+      me: "Me",
+      postsTab: "News",
       schoolPage: "School page",
       admin: "Admin",
       schools: "Schools",
@@ -1481,6 +1484,8 @@ export const translations = {
       home: "Accueil",
       directory: "Répertoire",
       school: "École",
+      me: "Moi",
+      postsTab: "Nouvelles",
       schoolPage: "Page de l'école",
       admin: "Administration",
       schools: "Écoles",

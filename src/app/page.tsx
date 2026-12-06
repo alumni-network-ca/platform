@@ -151,7 +151,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
-      <footer className="flex items-center justify-between gap-5 bg-brand-deep px-12 py-7.5 text-white max-[850px]:items-start max-[850px]:px-5 max-[850px]:py-7 max-[600px]:flex-col max-[600px]:items-stretch">
+      <footer className="flex items-center justify-between gap-5 bg-brand-deep px-12 pt-7.5 pb-[calc(30px+env(safe-area-inset-bottom))] text-white max-[850px]:items-start max-[850px]:px-5 max-[850px]:pt-7 max-[850px]:pb-[calc(28px+env(safe-area-inset-bottom))] max-[600px]:flex-col max-[600px]:items-stretch">
         <div className="flex items-center gap-5.5 max-[600px]:flex-col max-[600px]:items-stretch max-[600px]:gap-2.5">
           <strong>{networkName}</strong>
           <span className="text-xs text-on-deep-muted">

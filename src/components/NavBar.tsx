@@ -13,6 +13,7 @@ import { Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { onBar } from "./navStyles";
 import { LinkPending } from "./LinkPending";
+import { TabBar } from "./TabBar";
 import { useHideOnScroll } from "./useHideOnScroll";
 
 /** The link for the current page: the one whose activeOn path matches most closely. */
@@ -53,6 +54,8 @@ export function NavBar({
   const { setLocale } = useLanguage();
   const current = currentLink(model.links, pathname);
   const { brand, pill } = model;
+  // Alumni on phones get the floating tab bar, and a one-row top bar (nav-bar.md §2a).
+  const tabbed = model.tabs.length > 0;
   const landingTagline =
     pathname === "/" || pathname === "/site" ? platformLandingLabel : undefined;
 
@@ -72,145 +75,181 @@ export function NavBar({
   const hidden = useHideOnScroll(barRef, !landingTagline, pathname);
 
   return (
-    <header
-      ref={barRef}
-      data-hidden={hidden}
-      className={cn(
-        "sticky top-0 z-[100] flex min-h-[66px] flex-wrap items-center justify-between gap-4 px-8 py-3 text-white shadow-[0_8px_24px_rgba(5,18,49,0.12)] transition-transform duration-200 ease-out max-[720px]:px-4 max-[720px]:data-[hidden=true]:-translate-y-full max-[720px]:data-[hidden=true]:shadow-none",
-        model.theme === "platform" ? "bg-platform" : "bg-brand",
-        landingTagline && landing.platformHeader,
-      )}
-    >
-      {/* The visible text is the accessible name (axe label-content-name-mismatch); the logo is decorative. */}
-      <Link
-        className={cn("flex items-center gap-[11px] rounded-md text-white", onBar)}
-        href={landingTagline ? "/" : brand.href}
-      >
-        {brand.logo ? (
-          <Image
-            src={brand.logo}
-            alt=""
-            width={42}
-            height={42}
-            className="size-[42px] shrink-0 rounded-lg bg-white object-contain p-1"
-            priority
-          />
-        ) : (
-          !landingTagline && (
-            <span
-              className={cn(
-                "grid size-[42px] shrink-0 place-items-center rounded-lg p-1 text-[13px] font-extrabold tracking-[0.04em]",
-                model.theme === "platform"
-                  ? "bg-platform-mark text-white"
-                  : "bg-white text-foreground",
-              )}
-              aria-hidden="true"
-            >
-              {brand.monogram}
-            </span>
-          )
+    <>
+      <header
+        ref={barRef}
+        data-hidden={hidden}
+        className={cn(
+          // Safe areas: the installed app runs under the status bar and beside the notch (viewport-fit=cover). Tucked
+          // away, the bar leaves its status-bar strip in place, so the page never scrolls under the clock.
+          "sticky top-0 z-[100] flex min-h-[66px] flex-wrap items-center justify-between gap-4 pt-[max(12px,env(safe-area-inset-top))] pr-[max(32px,env(safe-area-inset-right))] pb-3 pl-[max(32px,env(safe-area-inset-left))] text-white shadow-[0_8px_24px_rgba(5,18,49,0.12)] transition-transform duration-200 ease-out max-[720px]:pr-[max(16px,env(safe-area-inset-right))] max-[720px]:pl-[max(16px,env(safe-area-inset-left))] max-[720px]:data-[hidden=true]:translate-y-[calc(-100%+env(safe-area-inset-top))] max-[720px]:data-[hidden=true]:shadow-none",
+          tabbed &&
+            "max-[720px]:min-h-0 max-[720px]:flex-nowrap max-[720px]:gap-3 max-[720px]:pb-2",
+          model.theme === "platform" ? "bg-platform" : "bg-brand",
+          landingTagline && landing.platformHeader,
         )}
-        <span className="flex flex-col gap-[3px]">
-          <span className="text-base leading-tight font-bold">{brand.name}</span>
-          <span className="text-[11px] leading-none tracking-[0.1em] text-on-brand-muted uppercase">
-            {landingTagline ?? brand.tagline}
-          </span>
-        </span>
-      </Link>
-
-      {model.links.length > 0 && (
-        <nav
-          className="flex flex-wrap gap-1 text-base max-[720px]:order-3 max-[720px]:w-full"
-          aria-label={model.label}
+      >
+        {/* The visible text is the accessible name (axe label-content-name-mismatch); the logo is decorative. */}
+        <Link
+          className={cn(
+            "flex items-center gap-[11px] rounded-md text-white",
+            tabbed && "max-[720px]:min-w-0 max-[720px]:gap-2.5",
+            onBar,
+          )}
+          href={landingTagline ? "/" : brand.href}
         >
-          {model.links.map((link) => {
-            const content = (
-              <>
-                {link.label}
-                {link.badge && (
-                  <>
-                    <span
-                      className="min-w-5 rounded-full bg-on-brand-accent px-1.5 py-px text-center text-[11px] font-extrabold text-foreground tabular-nums"
-                      aria-hidden="true"
-                    >
-                      {link.badge.count}
-                    </span>
-                    <span className="sr-only"> ({link.badge.label})</span>
-                  </>
-                )}
-              </>
-            );
-            const ariaCurrent = link.key === current ? "page" : undefined;
-            return link.href.startsWith("/") ? (
-              <Link key={link.key} className={navLink} href={link.href} aria-current={ariaCurrent}>
-                {content}
-                <LinkPending />
-              </Link>
-            ) : (
-              <a key={link.key} className={navLink} href={link.href} aria-current={ariaCurrent}>
-                {content}
-              </a>
-            );
-          })}
-        </nav>
-      )}
-
-      <div className="flex items-center gap-2.5 max-[800px]:ml-auto">
-        {model.account ? (
-          <>
-            {pill && (
+          {brand.logo ? (
+            <Image
+              src={brand.logo}
+              alt=""
+              width={42}
+              height={42}
+              className={cn(
+                "size-[42px] shrink-0 rounded-lg bg-white object-contain p-1",
+                tabbed && "max-[720px]:size-9",
+              )}
+              priority
+            />
+          ) : (
+            !landingTagline && (
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold tracking-[0.02em] whitespace-nowrap",
-                  PILL[pill.role],
+                  "grid size-[42px] shrink-0 place-items-center rounded-lg p-1 text-[13px] font-extrabold tracking-[0.04em]",
+                  model.theme === "platform"
+                    ? "bg-platform-mark text-white"
+                    : "bg-white text-foreground",
                 )}
+                aria-hidden="true"
               >
-                <Shield aria-hidden size={13} strokeWidth={2.4} />
-                {pill.label}
+                {brand.monogram}
               </span>
-            )}
-            <AccountMenu
-              account={model.account}
-              platform={model.theme === "platform"}
-              onAction={(action) => (action === "signOut" ? signOut() : switchLanguage())}
-            />
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
+            )
+          )}
+          <span className={cn("flex flex-col gap-[3px]", tabbed && "max-[720px]:min-w-0")}>
+            <span
               className={cn(
-                "cursor-pointer rounded-full border-0 bg-transparent px-3 py-2 text-base text-on-brand-soft hover:text-white",
-                onBar,
+                "text-base leading-tight font-bold",
+                tabbed && "max-[720px]:truncate max-[720px]:text-[15px]",
               )}
-              lang={model.language.switchTo}
-              onClick={switchLanguage}
             >
-              {model.language.code}
-              <span className="sr-only"> · {model.language.name}</span>
-            </button>
-            {!landingTagline && model.signIn && (
-              <Link
+              {brand.name}
+            </span>
+            <span
+              className={cn(
+                "text-[11px] leading-none tracking-[0.1em] text-on-brand-muted uppercase",
+                tabbed && "max-[720px]:hidden",
+              )}
+            >
+              {landingTagline ?? brand.tagline}
+            </span>
+          </span>
+        </Link>
+
+        {model.links.length > 0 && (
+          <nav
+            className={cn(
+              "flex flex-wrap gap-1 text-base max-[720px]:order-3 max-[720px]:w-full",
+              tabbed && "max-[720px]:hidden",
+            )}
+            aria-label={model.label}
+          >
+            {model.links.map((link) => {
+              const content = (
+                <>
+                  {link.label}
+                  {link.badge && (
+                    <>
+                      <span
+                        className="min-w-5 rounded-full bg-on-brand-accent px-1.5 py-px text-center text-[11px] font-extrabold text-foreground tabular-nums"
+                        aria-hidden="true"
+                      >
+                        {link.badge.count}
+                      </span>
+                      <span className="sr-only"> ({link.badge.label})</span>
+                    </>
+                  )}
+                </>
+              );
+              const ariaCurrent = link.key === current ? "page" : undefined;
+              return link.href.startsWith("/") ? (
+                <Link
+                  key={link.key}
+                  className={navLink}
+                  href={link.href}
+                  aria-current={ariaCurrent}
+                >
+                  {content}
+                  <LinkPending />
+                </Link>
+              ) : (
+                <a key={link.key} className={navLink} href={link.href} aria-current={ariaCurrent}>
+                  {content}
+                </a>
+              );
+            })}
+          </nav>
+        )}
+
+        <div className="flex shrink-0 items-center gap-2.5 max-[800px]:ml-auto">
+          {model.account ? (
+            <>
+              {pill && (
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold tracking-[0.02em] whitespace-nowrap",
+                    PILL[pill.role],
+                  )}
+                >
+                  <Shield aria-hidden size={13} strokeWidth={2.4} />
+                  {pill.label}
+                </span>
+              )}
+              <AccountMenu
+                account={model.account}
+                platform={model.theme === "platform"}
+                onAction={(action) => (action === "signOut" ? signOut() : switchLanguage())}
+              />
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
                 className={cn(
-                  "rounded-md border border-on-brand-line px-4 py-[9px] text-base font-bold text-white hover:bg-white/8",
+                  "cursor-pointer rounded-full border-0 bg-transparent px-3 py-2 text-base text-on-brand-soft hover:text-white",
                   onBar,
                 )}
-                href={model.signIn.href}
+                lang={model.language.switchTo}
+                onClick={switchLanguage}
               >
-                {model.signIn.label}
-              </Link>
-            )}
-            {model.join && (
-              <Link
-                className="rounded-md bg-primary px-[17px] py-2.5 text-base font-bold whitespace-nowrap text-white outline-none hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
-                href={model.join.href}
-              >
-                {model.join.label}
-              </Link>
-            )}
-          </>
-        )}
-      </div>
-    </header>
+                {model.language.code}
+                <span className="sr-only"> · {model.language.name}</span>
+              </button>
+              {!landingTagline && model.signIn && (
+                <Link
+                  className={cn(
+                    "rounded-md border border-on-brand-line px-4 py-[9px] text-base font-bold text-white hover:bg-white/8",
+                    onBar,
+                  )}
+                  href={model.signIn.href}
+                >
+                  {model.signIn.label}
+                </Link>
+              )}
+              {model.join && (
+                <Link
+                  className="rounded-md bg-primary px-[17px] py-2.5 text-base font-bold whitespace-nowrap text-white outline-none hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
+                  href={model.join.href}
+                >
+                  {model.join.label}
+                </Link>
+              )}
+            </>
+          )}
+        </div>
+      </header>
+      {tabbed && (
+        <TabBar tabs={model.tabs} current={currentLink(model.tabs, pathname)} label={model.label} />
+      )}
+    </>
   );
 }
