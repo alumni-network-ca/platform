@@ -1189,6 +1189,99 @@ export type Database = {
         };
         Relationships: [];
       };
+      notification_preferences: {
+        Row: {
+          institution_id: string;
+          push: boolean;
+          type: Database["public"]["Enums"]["notification_type"];
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          institution_id: string;
+          push: boolean;
+          type: Database["public"]["Enums"]["notification_type"];
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          institution_id?: string;
+          push?: boolean;
+          type?: Database["public"]["Enums"]["notification_type"];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          body: string;
+          count: number;
+          created_at: string;
+          email_outbox_id: string | null;
+          id: string;
+          institution_id: string;
+          link: string;
+          read_at: string | null;
+          subject_id: string | null;
+          title: string;
+          type: Database["public"]["Enums"]["notification_type"];
+          updated_at: string;
+          user_id: string;
+          visible_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string;
+          count?: number;
+          created_at?: string;
+          email_outbox_id?: string | null;
+          id?: string;
+          institution_id: string;
+          link: string;
+          read_at?: string | null;
+          subject_id?: string | null;
+          title: string;
+          type: Database["public"]["Enums"]["notification_type"];
+          updated_at?: string;
+          user_id: string;
+          visible_at?: string;
+        };
+        Update: {
+          body?: string;
+          count?: number;
+          created_at?: string;
+          email_outbox_id?: string | null;
+          id?: string;
+          institution_id?: string;
+          link?: string;
+          read_at?: string | null;
+          subject_id?: string | null;
+          title?: string;
+          type?: Database["public"]["Enums"]["notification_type"];
+          updated_at?: string;
+          user_id?: string;
+          visible_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       offer_types: {
         Row: {
           audience: string;
@@ -1448,6 +1541,115 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "alumni_profiles";
             referencedColumns: ["id", "institution_id"];
+          },
+        ];
+      };
+      push_outbox: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          id: string;
+          last_error: string | null;
+          last_status: number | null;
+          next_attempt_at: string;
+          notification_id: string;
+          sent_at: string | null;
+          status: Database["public"]["Enums"]["push_status"];
+          subscription_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          id?: string;
+          last_error?: string | null;
+          last_status?: number | null;
+          next_attempt_at?: string;
+          notification_id: string;
+          sent_at?: string | null;
+          status?: Database["public"]["Enums"]["push_status"];
+          subscription_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          id?: string;
+          last_error?: string | null;
+          last_status?: number | null;
+          next_attempt_at?: string;
+          notification_id?: string;
+          sent_at?: string | null;
+          status?: Database["public"]["Enums"]["push_status"];
+          subscription_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_outbox_notification_id_fkey";
+            columns: ["notification_id"];
+            isOneToOne: false;
+            referencedRelation: "notifications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "push_outbox_subscription_id_fkey";
+            columns: ["subscription_id"];
+            isOneToOne: false;
+            referencedRelation: "push_subscriptions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          failures: number;
+          id: string;
+          institution_id: string;
+          label: string;
+          last_success_at: string | null;
+          p256dh: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          failures?: number;
+          id?: string;
+          institution_id: string;
+          label?: string;
+          last_success_at?: string | null;
+          p256dh: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          failures?: number;
+          id?: string;
+          institution_id?: string;
+          label?: string;
+          last_success_at?: string | null;
+          p256dh?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -1850,6 +2052,23 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      claim_push_outbox: {
+        Args: { p_limit?: number; p_subject?: string };
+        Returns: {
+          attempts: number;
+          auth: string;
+          body: string;
+          endpoint: string;
+          id: string;
+          institution_id: string;
+          link: string;
+          notification_id: string;
+          p256dh: string;
+          subscription_id: string;
+          title: string;
+          type: Database["public"]["Enums"]["notification_type"];
+        }[];
+      };
       clean_branding: { Args: { p_branding: Json }; Returns: Json };
       confirm_still_accurate: { Args: { p_token: string }; Returns: boolean };
       confirm_still_accurate_in_app: { Args: { p_inst: string }; Returns: undefined };
@@ -1945,6 +2164,16 @@ export type Database = {
       };
       export_my_data: { Args: { p_inst: string }; Returns: Json };
       feature_institutions: { Args: { p_key: string }; Returns: string[] };
+      finish_push: {
+        Args: {
+          p_error?: string;
+          p_id: string;
+          p_ok: boolean;
+          p_retry_at?: string;
+          p_status?: number;
+        };
+        Returns: undefined;
+      };
       grant_staff_invitation: { Args: { p_invitation: string }; Returns: string };
       has_active_grant: { Args: { p_inst: string }; Returns: boolean };
       has_permission: { Args: { p_inst: string; p_perm: string }; Returns: boolean };
@@ -1953,6 +2182,7 @@ export type Database = {
         Args: { p_key: string; p_max: number; p_window: string };
         Returns: boolean;
       };
+      holders_of: { Args: { p_inst: string; p_perm: string }; Returns: string[] };
       in_event_audience: { Args: { p_event: string }; Returns: boolean };
       initiate_contact: {
         Args: { p_channel: Database["public"]["Enums"]["channel_type"]; p_profile: string };
@@ -1995,6 +2225,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      mark_notifications_read: { Args: { p_ids?: string[]; p_inst: string }; Returns: number };
       mint_token: { Args: { p_id: string; p_kind: string }; Returns: string };
       my_class_summary: {
         Args: { p_inst: string };
@@ -2002,6 +2233,13 @@ export type Database = {
           classmates: number;
           grad_year: number;
           has_reunion: boolean;
+        }[];
+      };
+      my_notification_settings: {
+        Args: { p_inst: string };
+        Returns: {
+          push: boolean;
+          type: Database["public"]["Enums"]["notification_type"];
         }[];
       };
       my_organized_event_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
@@ -2021,6 +2259,53 @@ export type Database = {
         }[];
       };
       normalize_student_id: { Args: { p_value: string }; Returns: string };
+      notification_locale: {
+        Args: { p_inst: string; p_user: string };
+        Returns: Database["public"]["Enums"]["locale"];
+      };
+      notification_push_default: {
+        Args: { p_type: Database["public"]["Enums"]["notification_type"] };
+        Returns: boolean;
+      };
+      notification_text: {
+        Args: {
+          p_count?: number;
+          p_extra?: string;
+          p_locale: Database["public"]["Enums"]["locale"];
+          p_name: string;
+          p_type: Database["public"]["Enums"]["notification_type"];
+        };
+        Returns: {
+          body: string;
+          title: string;
+        }[];
+      };
+      notify: {
+        Args: {
+          p_email?: string;
+          p_extra?: string;
+          p_inst: string;
+          p_link: string;
+          p_name: string;
+          p_subject: string;
+          p_type: Database["public"]["Enums"]["notification_type"];
+          p_user: string;
+          p_visible_at?: string;
+        };
+        Returns: string;
+      };
+      notify_grouped: {
+        Args: {
+          p_count?: number;
+          p_inst: string;
+          p_link: string;
+          p_name: string;
+          p_subject: string;
+          p_type: Database["public"]["Enums"]["notification_type"];
+          p_user: string;
+        };
+        Returns: string;
+      };
       owns_profile: { Args: { p_profile: string }; Returns: boolean };
       permitted_institutions: { Args: { p_perm: string }; Returns: string[] };
       person_name: { Args: { p_inst: string; p_user: string }; Returns: string };
@@ -2097,6 +2382,7 @@ export type Database = {
         Args: { p_notify?: boolean; p_post: string; p_publish_at?: string };
         Returns: number;
       };
+      purge_notifications: { Args: Record<PropertyKey, never>; Returns: number };
       queue_attendee_emails: {
         Args: {
           p_event: Omit<
@@ -2148,6 +2434,7 @@ export type Database = {
         };
         Returns: number;
       };
+      queue_push: { Args: { p_notification: string }; Returns: number };
       record_confirmation: {
         Args: { p_profile: string; p_source: Database["public"]["Enums"]["confirmation_source"] };
         Returns: undefined;
@@ -2161,6 +2448,7 @@ export type Database = {
         Returns: undefined;
       };
       record_post_click: { Args: { p_post: string }; Returns: string };
+      remove_push_subscription: { Args: { p_endpoint?: string; p_id?: string }; Returns: number };
       remove_staff: { Args: { p_inst: string; p_user: string }; Returns: undefined };
       reply_to_info_request: { Args: { p_reply: string; p_request: string }; Returns: undefined };
       request_access: {
@@ -2257,6 +2545,16 @@ export type Database = {
         };
         Returns: string;
       };
+      save_push_subscription: {
+        Args: {
+          p_auth: string;
+          p_endpoint: string;
+          p_inst: string;
+          p_label?: string;
+          p_p256dh: string;
+        };
+        Returns: string;
+      };
       school_config: { Args: { p_inst: string }; Returns: Json };
       school_has_feature: { Args: { p_inst: string; p_key: string }; Returns: boolean };
       school_staff: {
@@ -2306,6 +2604,14 @@ export type Database = {
         Args: { p_inst: string; p_visibility: Database["public"]["Enums"]["profile_visibility"] };
         Returns: undefined;
       };
+      set_notification_push: {
+        Args: {
+          p_inst: string;
+          p_push: boolean;
+          p_type: Database["public"]["Enums"]["notification_type"];
+        };
+        Returns: undefined;
+      };
       set_profile_status: {
         Args: {
           p_profile: string;
@@ -2334,6 +2640,7 @@ export type Database = {
         Returns: Database["public"]["Enums"]["event_status"];
       };
       unpublish_post: { Args: { p_post: string }; Returns: undefined };
+      unread_notification_count: { Args: { p_inst: string }; Returns: number };
       update_school_settings: { Args: { p_inst: string; p_patch: Json }; Returns: undefined };
       validate_template_text: { Args: { p_body: string; p_subject: string }; Returns: undefined };
       visible_event_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
@@ -2385,10 +2692,21 @@ export type Database = {
       locale: "en" | "fr";
       member_role: "school_admin" | "reviewer" | "alumni" | "student";
       member_status: "active" | "suspended" | "revoked";
+      notification_type:
+        | "event_published"
+        | "event_changed"
+        | "event_cancelled"
+        | "event_reminder"
+        | "event_reviewed"
+        | "event_rsvp"
+        | "post_published"
+        | "event_pending"
+        | "access_received";
       post_kind: "news" | "fundraising";
       post_status: "draft" | "published" | "archived";
       profile_status: "active" | "suspended" | "archived" | "deceased" | "deleted";
       profile_visibility: "hidden" | "members";
+      push_status: "queued" | "sending" | "sent" | "failed";
       request_source: "signup" | "import";
       request_status: "pending" | "needs_info" | "approved" | "rejected" | "withdrawn";
       rsvp_answer: "going" | "maybe" | "declined";
@@ -2546,10 +2864,22 @@ export const Constants = {
       locale: ["en", "fr"],
       member_role: ["school_admin", "reviewer", "alumni", "student"],
       member_status: ["active", "suspended", "revoked"],
+      notification_type: [
+        "event_published",
+        "event_changed",
+        "event_cancelled",
+        "event_reminder",
+        "event_reviewed",
+        "event_rsvp",
+        "post_published",
+        "event_pending",
+        "access_received",
+      ],
       post_kind: ["news", "fundraising"],
       post_status: ["draft", "published", "archived"],
       profile_status: ["active", "suspended", "archived", "deceased", "deleted"],
       profile_visibility: ["hidden", "members"],
+      push_status: ["queued", "sending", "sent", "failed"],
       request_source: ["signup", "import"],
       request_status: ["pending", "needs_info", "approved", "rejected", "withdrawn"],
       rsvp_answer: ["going", "maybe", "declined"],

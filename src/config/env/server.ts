@@ -23,6 +23,10 @@ export const serverEnv = {
   get previewDefaultSchool() {
     return process.env.PREVIEW_DEFAULT_SCHOOL ?? "herzliah";
   },
+  /** Who push services contact about our pushes (RFC 8292): a mailto: of the platform's support address. */
+  get vapidSubject() {
+    return process.env.VAPID_SUBJECT?.trim() || `mailto:${this.platformContactEmail}`;
+  },
   /** Emails are sent from noreply@<emailFromDomain>, verified in Resend (DEC-12, EML-02). */
   get emailFromDomain() {
     return required("EMAIL_FROM_DOMAIN", process.env.EMAIL_FROM_DOMAIN);

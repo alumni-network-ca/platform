@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+import { translations } from "@/lib/i18n";
+import {
+  deviceLabel,
+  isSitePath,
+  NOTIFICATION_TYPES,
+  typesFor,
+  whenLabel,
+} from "@/lib/notifications/types";
+import { alertsDue } from "@/components/AlertsPrompt";
+
+const NOW = new Date("2026-12-06T15:00:00Z");
+const t = translations.en.notifications;
+
+describe("typesFor", () => {
+  it("alumni get events and posts, never staff types", () => {
+    expect(typesFor({ alumnus: true, permissions: [] })).toEqual([
+      "event_published",
+      "event_changed",
+      "event_cancelled",
+      "event_reminder",
+      "event_reviewed",
+      "event_rsvp",
+      "post_published",
+    ]);
+  });
+  it("a reviewer gets sign-ups only; a school admin also events to review and answers", () => {
+    expect(typesFor({ alumnus: false, permissions: ["requests.read", "requests.decide"] })).toEqual(
+      ["access_received"],
+    );
+    expect(typesFor({ alumnus: false, permissions: ["events.manage", "requests.decide"] })).toEqual(
+      ["event_rsvp", "event_pending", "access_received"],
+    );
+  });
+  it("every type has a label in both languages", () => {
+    for (const type of NOTIFICATION_TYPES) {
+      expect(translations.en.notifications.types[type]).toBeTruthy();
+      expect(translations.fr.notifications.types[type]).toBeTruthy();
+    }
+  });
+});
+
+describe("whenLabel", () => {
+  it.each([
+    [NOW, "Just now"],
+    [new Date("2026-12-06T14:55:00Z"), "5 min ago"],
+    [new Date("2026-12-06T12:00:00Z"), "3 h ago"],
+    [new Date("2026-12-05T12:00:00Z"), "Yesterday"],
+  ])("%s reads %s", (at, label) => expect(whenLabel(at, NOW, "en", t)).toBe(label));
+  it("then the date, with the year only when it isn't this one", () => {
+    expect(whenLabel(new Date("2026-11-20T12:00:00Z"), NOW, "en", t)).toMatch(/November 20/);
+    expect(
+      whenLabel(new Date("2025-11-20T12:00:00Z"), NOW, "fr", translations.fr.notifications),
+    ).toMatch(/20 novembre 2025/);
+  });
+});
+
+describe("deviceLabel", () => {
+  it.each([
+    [
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+      0,
+      "iPhone · Safari",
+    ],
+    [
+      "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+      5,
+      "Android · Chrome",
+    ],
+    [
+      "Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36",
+      5,
+      "Android · Samsung Internet",
+    ],
+    [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+      5,
+      "iPad · Safari",
+    ],
+    [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+      0,
+      "Windows · Edge",
+    ],
+    [
+      "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+      0,
+      "Linux · Firefox",
+    ],
+  ])("%s", (ua, touch, label) => expect(deviceLabel(ua, touch)).toBe(label));
+});
+
+describe("alertsDue", () => {
+  const day = 24 * 60 * 60 * 1000;
+  it("until two dismissals, 30 days apart", () => {
+    expect(alertsDue({ dismissedAt: null, dismissals: 0 }, NOW.getTime())).toBe(true);
+    expect(alertsDue({ dismissedAt: NOW.getTime() - 10 * day, dismissals: 1 }, NOW.getTime())).toBe(
+      false,
+    );
+    expect(alertsDue({ dismissedAt: NOW.getTime() - 31 * day, dismissals: 1 }, NOW.getTime())).toBe(
+      true,
+    );
+    expect(alertsDue({ dismissedAt: NOW.getTime() - 99 * day, dismissals: 2 }, NOW.getTime())).toBe(
+      false,
+    );
+  });
+});
+
+describe("isSitePath", () => {
+  it("follows paths on this site only", () => {
+    expect(isSitePath("/events/1")).toBe(true);
+    expect(isSitePath("/")).toBe(true);
+    for (const away of [
+      "//evil.test",
+      "/\\evil.test",
+      "https://evil.test",
+      "javascript:alert(1)",
+      "events",
+    ])
+      expect(isSitePath(away)).toBe(false);
+  });
+});

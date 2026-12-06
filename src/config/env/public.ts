@@ -4,6 +4,10 @@ import { required } from "./read";
 
 export const publicEnv = {
   /** A production build (next build), local or deployed: the service worker runs only there (ADR 0024). */
+  /** Web Push public key (ADR 0025), base64url. Unset: the app offers no phone notifications. */
+  get vapidPublicKey(): string | undefined {
+    return process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || undefined;
+  },
   get isProductionBuild() {
     return process.env.NODE_ENV === "production";
   },

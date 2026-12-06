@@ -79,6 +79,8 @@ export type NavModel = {
   language: { switchTo: Locale; code: string; name: string };
   /** Where signing out lands. */
   signOutTo: string;
+  /** The notifications bell (ADR 0025): members of this school only. */
+  bell: { href: string; unread: number; label: string } | null;
 };
 
 export type NavStrings = (typeof translations)[Locale]["nav"];
@@ -119,6 +121,8 @@ export type NavInput = {
   invitation?: { role: Enums<"member_role"> } | null;
   /** The school has at least one live post (POST-03): only then is there a School posts page to link to. */
   hasPosts?: boolean;
+  /** Unread notifications here (ADR 0025); undefined for anyone who is not an active member. */
+  unread?: number;
 };
 
 /** The person's nav role at this address (docs/design/nav-bar.md §1). */
@@ -499,6 +503,17 @@ export function navModel(input: NavInput): NavModel {
       name: t.otherLanguage,
     },
     signOutTo: school ? "/" : "/login",
+    bell:
+      (role === "alumnus" || role === "reviewer" || role === "school_admin") &&
+      input.unread !== undefined
+        ? {
+            href: "/notifications",
+            unread: input.unread,
+            label: input.unread
+              ? format(t.notificationsUnread, { count: input.unread })
+              : t.notifications,
+          }
+        : null,
   };
 }
 
