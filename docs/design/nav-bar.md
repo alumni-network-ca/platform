@@ -145,7 +145,8 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   colour runs up behind the status bar), `apple-mobile-web-app-title` = the short name. Manifest `display:
   standalone` (iOS has no `fullscreen`).
 - Top bar: `padding-top: max(12px, env(safe-area-inset-top))`, sides `max(16px, env(safe-area-inset-left/right))`
-  on phones (`32px` minimum on desktop). The hide-on-scroll transform moves it by its full height, inset included.
+  on phones (`32px` minimum on desktop). Tucked away on scroll, it moves up by its height minus the top inset, so a strip of the bar's colour stays behind
+  the status bar and the page never scrolls under the clock.
 - Full-width footers (landing and site pages) add `env(safe-area-inset-bottom)` to their bottom padding.
 - Heights: no `100vh` on phones (iPhone Safari's 100vh ignores its toolbars). Use `dvh`
   (`min-h-[calc(100dvh-66px)]`, account menu `max-h-[calc(100dvh-90px)]`).
