@@ -63,9 +63,10 @@ items:
     summary: Optional photos in Supabase Storage with tenant-scoped RLS, type and size validation, and admin removal.
 
   - key: FUT-11
+    state: closed
     title: "Relay messaging (message via the network)"
     size: L
-    summary: A contact form that sends through the platform with Reply-To set to the sender, so no address is exposed. Includes rate limits, reporting and blocking.
+    summary: A contact form that sends through the platform with Reply-To set to the sender, so no address is exposed. Includes rate limits, reporting and blocking. Superseded 2026-12-07 by in-app messages (EPIC-MSG, ADR 0026).
 
   - key: FUT-12
     title: "School self-service signup and billing"

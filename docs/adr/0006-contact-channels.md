@@ -13,7 +13,9 @@
 - **Logging.** Each reveal writes a `contact_events` row: school, initiating user, recipient profile, channel, time. Repeat clicks on the same recipient and channel within 24 h return the value without a new event. Admins can see unusual volumes in these events.
 - **The metric.** "Contacts initiated" counts these events. It is **not** evidence that a message was sent, delivered, read or answered, and the admin UI labels it that way.
 - **What we never do.** We do not read or store email content. There is no bulk export of contact values for members.
+  *Amended 2026-12-07 (DEC-18): in-app messages are stored, under the rules of [ADR 0026](0026-messages.md); emails
+  sent after a contact reveal still never pass through the platform.*
 
 ## Alternatives
 
-A relay form ("message via the network") hides addresses entirely, but adds email volume and abuse handling. It is deferred to a future module (FUT-11). A daily reveal limit was considered and dropped (DEC-03); it can be added in `initiate_contact` if abuse appears.
+A relay form ("message via the network") hides addresses entirely, but adds email volume and abuse handling. It was deferred to FUT-11, now superseded by in-app messages (ADR 0026). A daily reveal limit was considered and dropped (DEC-03); it can be added in `initiate_contact` if abuse appears.

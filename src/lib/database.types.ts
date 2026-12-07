@@ -598,6 +598,116 @@ export type Database = {
           },
         ];
       };
+      conversation_members: {
+        Row: {
+          conversation_id: string;
+          institution_id: string;
+          is_admin: boolean;
+          joined_at: string;
+          last_read_at: string | null;
+          left_at: string | null;
+          muted_until: string | null;
+          request_state: Database["public"]["Enums"]["message_request_state"];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id: string;
+          institution_id: string;
+          is_admin?: boolean;
+          joined_at?: string;
+          last_read_at?: string | null;
+          left_at?: string | null;
+          muted_until?: string | null;
+          request_state?: Database["public"]["Enums"]["message_request_state"];
+          user_id: string;
+        };
+        Update: {
+          conversation_id?: string;
+          institution_id?: string;
+          is_admin?: boolean;
+          joined_at?: string;
+          last_read_at?: string | null;
+          left_at?: string | null;
+          muted_until?: string | null;
+          request_state?: Database["public"]["Enums"]["message_request_state"];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversation_members_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversation_members_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      conversations: {
+        Row: {
+          announcements_only: boolean;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          direct_key: string | null;
+          id: string;
+          institution_id: string;
+          kind: Database["public"]["Enums"]["conversation_kind"];
+          last_message_at: string;
+          name: string | null;
+          school_last_read_at: string | null;
+          staff_run: boolean;
+          subject_user_id: string | null;
+          is_group_admin: boolean | null;
+        };
+        ComputedFields: "is_group_admin";
+        Insert: {
+          announcements_only?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          direct_key?: string | null;
+          id?: string;
+          institution_id: string;
+          kind: Database["public"]["Enums"]["conversation_kind"];
+          last_message_at?: string;
+          name?: string | null;
+          school_last_read_at?: string | null;
+          staff_run?: boolean;
+          subject_user_id?: string | null;
+        };
+        Update: {
+          announcements_only?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          direct_key?: string | null;
+          id?: string;
+          institution_id?: string;
+          kind?: Database["public"]["Enums"]["conversation_kind"];
+          last_message_at?: string;
+          name?: string | null;
+          school_last_read_at?: string | null;
+          staff_run?: boolean;
+          subject_user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversations_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       email_events: {
         Row: {
           created_at: string;
@@ -1111,6 +1221,7 @@ export type Database = {
       };
       institutions: {
         Row: {
+          alumni_messages_enabled: boolean;
           branding: NonNullable<Json>;
           confirmation_interval_months: number;
           created_at: string;
@@ -1119,6 +1230,7 @@ export type Database = {
           email_display_name: string | null;
           features: NonNullable<Json>;
           id: string;
+          messages_enabled: boolean;
           name: string;
           reply_to_email: string | null;
           slug: string;
@@ -1127,6 +1239,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          alumni_messages_enabled?: boolean;
           branding?: NonNullable<Json>;
           confirmation_interval_months?: number;
           created_at?: string;
@@ -1135,6 +1248,7 @@ export type Database = {
           email_display_name?: string | null;
           features?: NonNullable<Json>;
           id?: string;
+          messages_enabled?: boolean;
           name: string;
           reply_to_email?: string | null;
           slug: string;
@@ -1142,6 +1256,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          alumni_messages_enabled?: boolean;
           branding?: NonNullable<Json>;
           confirmation_interval_months?: number;
           created_at?: string;
@@ -1150,6 +1265,7 @@ export type Database = {
           email_display_name?: string | null;
           features?: NonNullable<Json>;
           id?: string;
+          messages_enabled?: boolean;
           name?: string;
           reply_to_email?: string | null;
           slug?: string;
@@ -1188,6 +1304,152 @@ export type Database = {
           status?: string;
         };
         Relationships: [];
+      };
+      message_reports: {
+        Row: {
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          id: string;
+          institution_id: string;
+          message_id: string;
+          reason: string;
+          reporter_id: string | null;
+          status: Database["public"]["Enums"]["message_report_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          institution_id: string;
+          message_id: string;
+          reason?: string;
+          reporter_id?: string | null;
+          status?: Database["public"]["Enums"]["message_report_status"];
+        };
+        Update: {
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          institution_id?: string;
+          message_id?: string;
+          reason?: string;
+          reporter_id?: string | null;
+          status?: Database["public"]["Enums"]["message_report_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "message_reports_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "message_reports_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "messages";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      message_settings: {
+        Row: {
+          chosen_at: string | null;
+          contact: Database["public"]["Enums"]["message_contact"];
+          institution_id: string;
+          show_seen: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chosen_at?: string | null;
+          contact?: Database["public"]["Enums"]["message_contact"];
+          institution_id: string;
+          show_seen?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          chosen_at?: string | null;
+          contact?: Database["public"]["Enums"]["message_contact"];
+          institution_id?: string;
+          show_seen?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "message_settings_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          body: string | null;
+          conversation_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          edited_at: string | null;
+          id: string;
+          institution_id: string;
+          sender_id: string | null;
+          sent_as_school: boolean;
+          system_event: string | null;
+          system_user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          conversation_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          id?: string;
+          institution_id: string;
+          sender_id?: string | null;
+          sent_as_school?: boolean;
+          system_event?: string | null;
+          system_user_id?: string | null;
+        };
+        Update: {
+          body?: string | null;
+          conversation_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          id?: string;
+          institution_id?: string;
+          sender_id?: string | null;
+          sent_as_school?: boolean;
+          system_event?: string | null;
+          system_user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "messages_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       notification_email_tokens: {
         Row: {
@@ -1898,6 +2160,36 @@ export type Database = {
           },
         ];
       };
+      user_blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+          institution_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+          institution_id: string;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+          institution_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_preferences: {
         Row: {
           locale: Database["public"]["Enums"]["locale"];
@@ -1951,6 +2243,17 @@ export type Database = {
           school_student_id: string;
           score: number;
         }[];
+      };
+      add_group_members: { Args: { p_conv: string; p_users: string[] }; Returns: number };
+      add_group_members_internal: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >;
+          p_users: string[];
+        };
+        Returns: number;
       };
       admin_dashboard: { Args: { p_inst: string; p_since?: string }; Returns: Json };
       admin_export_alumni: {
@@ -2007,6 +2310,7 @@ export type Database = {
         }[];
       };
       admin_update_profile: { Args: { p_patch: Json; p_profile: string }; Returns: undefined };
+      answer_message_request: { Args: { p_accept: boolean; p_conv: string }; Returns: undefined };
       approve_access_requests: {
         Args: { p_requests: string[] };
         Returns: {
@@ -2035,8 +2339,40 @@ export type Database = {
         Returns: undefined;
       };
       archive_post: { Args: { p_post: string }; Returns: undefined };
+      assert_conversation: {
+        Args: { p_conv: string };
+        Returns: {
+          announcements_only: boolean;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          direct_key: string | null;
+          id: string;
+          institution_id: string;
+          kind: Database["public"]["Enums"]["conversation_kind"];
+          last_message_at: string;
+          name: string | null;
+          school_last_read_at: string | null;
+          staff_run: boolean;
+          subject_user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "conversations";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       assert_last_school_admin_kept: {
         Args: { p_inst: string; p_user: string };
+        Returns: undefined;
+      };
+      assert_messaging: {
+        Args: {
+          p_inst: string;
+          p_kind: Database["public"]["Enums"]["conversation_kind"];
+          p_staff_run?: boolean;
+        };
         Returns: undefined;
       };
       assert_permission: { Args: { p_inst: string; p_perm: string }; Returns: undefined };
@@ -2048,6 +2384,16 @@ export type Database = {
           user_id: string;
         }[];
       };
+      block_user: {
+        Args: { p_block?: boolean; p_inst: string; p_user: string };
+        Returns: undefined;
+      };
+      blocked_between: { Args: { p_a: string; p_b: string; p_inst: string }; Returns: boolean };
+      broadcast_message_change: {
+        Args: { p_conv: string; p_event: string; p_message: string };
+        Returns: undefined;
+      };
+      can_listen: { Args: { p_topic: string }; Returns: boolean };
       cancel_event: { Args: { p_event: string; p_message?: string }; Returns: number };
       cancel_post_emails: { Args: { p_post: string }; Returns: undefined };
       career_field_allowed: { Args: { p_field: string; p_inst: string }; Returns: boolean };
@@ -2105,6 +2451,20 @@ export type Database = {
       clean_branding: { Args: { p_branding: Json }; Returns: Json };
       confirm_still_accurate: { Args: { p_token: string }; Returns: boolean };
       confirm_still_accurate_in_app: { Args: { p_inst: string }; Returns: undefined };
+      conversation_access: { Args: { p_conv: string }; Returns: string };
+      create_group: {
+        Args: {
+          p_announcements_only?: boolean;
+          p_description?: string;
+          p_inst: string;
+          p_members?: string[];
+          p_name: string;
+        };
+        Returns: {
+          added: number;
+          id: string;
+        }[];
+      };
       create_staff_invitation: {
         Args: {
           p_email: string;
@@ -2117,12 +2477,15 @@ export type Database = {
         Args: { p_decision: string; p_link_profile?: string; p_reason?: string; p_request: string };
         Returns: string;
       };
+      decide_message_report: { Args: { p_action: string; p_report: string }; Returns: undefined };
       delete_event: { Args: { p_event: string }; Returns: undefined };
+      delete_message: { Args: { p_message: string }; Returns: undefined };
       delete_my_profile: { Args: { p_inst: string }; Returns: undefined };
       delete_post: { Args: { p_post: string }; Returns: undefined };
       directory_facets: { Args: { p_inst: string }; Returns: Json };
       directory_profile_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
       drop_event_reminder: { Args: { p_event: string; p_user?: string }; Returns: undefined };
+      edit_message: { Args: { p_body: string; p_message: string }; Returns: undefined };
       enqueue_email: {
         Args: {
           p_inst: string;
@@ -2207,7 +2570,56 @@ export type Database = {
         };
         Returns: undefined;
       };
+      get_conversation: {
+        Args: { p_conv: string };
+        Returns: {
+          announcements_only: boolean;
+          as_staff: boolean;
+          blocked: boolean;
+          can_send: boolean;
+          description: string;
+          id: string;
+          institution_id: string;
+          is_admin: boolean;
+          kind: Database["public"]["Enums"]["conversation_kind"];
+          member_count: number;
+          muted_until: string;
+          other_profile_id: string;
+          other_user_id: string;
+          request_state: Database["public"]["Enums"]["message_request_state"];
+          seen_at: string;
+          staff_run: boolean;
+          title: string;
+        }[];
+      };
+      get_messages: {
+        Args: { p_before?: string; p_conv: string; p_limit?: number };
+        Returns: {
+          body: string;
+          created_at: string;
+          deleted: boolean;
+          edited_at: string;
+          id: string;
+          mine: boolean;
+          sender_id: string;
+          sender_name: string;
+          sent_as_school: boolean;
+          system_event: string;
+          system_user_name: string;
+        }[];
+      };
       grant_staff_invitation: { Args: { p_invitation: string }; Returns: string };
+      group_members: {
+        Args: { p_conv: string };
+        Returns: {
+          is_admin: boolean;
+          is_me: boolean;
+          joined_at: string;
+          name: string;
+          profile_id: string;
+          user_id: string;
+        }[];
+      };
       has_active_grant: { Args: { p_inst: string }; Returns: boolean };
       has_permission: { Args: { p_inst: string; p_perm: string }; Returns: boolean };
       hash_token: { Args: { p_token: string }; Returns: string };
@@ -2232,11 +2644,41 @@ export type Database = {
       is_active_alumnus: { Args: { p_inst: string; p_user: string }; Returns: boolean };
       is_event_organizer: { Args: { p_event: string }; Returns: boolean };
       is_event_url: { Args: { p: string }; Returns: boolean };
+      is_group_admin: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >;
+        };
+        Returns: boolean;
+      };
       is_https_url: { Args: { p_url: string }; Returns: boolean };
       is_member: { Args: { p_inst: string }; Returns: boolean };
       is_social_links: { Args: { p_links: Json }; Returns: boolean };
       is_system_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       issue_staff_invitation_link: { Args: { p_invitation: string }; Returns: string };
+      keep_a_group_admin: { Args: { p_conv: string }; Returns: undefined };
+      leave_group: { Args: { p_conv: string }; Returns: undefined };
+      list_conversations: {
+        Args: { p_box?: string; p_inst: string };
+        Returns: {
+          id: string;
+          kind: Database["public"]["Enums"]["conversation_kind"];
+          last_body: string;
+          last_message_at: string;
+          last_mine: boolean;
+          last_system: string;
+          member_count: number;
+          muted: boolean;
+          other_profile_id: string;
+          other_user_id: string;
+          request_state: Database["public"]["Enums"]["message_request_state"];
+          staff_run: boolean;
+          title: string;
+          unread: number;
+        }[];
+      };
       list_school_staff: {
         Args: { p_inst: string };
         Returns: {
@@ -2258,14 +2700,90 @@ export type Database = {
         };
         Returns: undefined;
       };
+      mark_conversation_read: { Args: { p_conv: string }; Returns: undefined };
       mark_notifications_read: { Args: { p_ids?: string[]; p_inst: string }; Returns: number };
+      message_contact_of: {
+        Args: { p_inst: string; p_user: string };
+        Returns: Database["public"]["Enums"]["message_contact"];
+      };
+      message_notification_text: {
+        Args: {
+          p_count: number;
+          p_locale: Database["public"]["Enums"]["locale"];
+          p_name: string;
+          p_type: Database["public"]["Enums"]["notification_type"];
+          p_where: string;
+        };
+        Returns: {
+          body: string;
+          title: string;
+        }[];
+      };
+      message_reports_queue: {
+        Args: { p_inst: string; p_status?: Database["public"]["Enums"]["message_report_status"] };
+        Returns: {
+          context: Json;
+          conversation_id: string;
+          conversation_kind: Database["public"]["Enums"]["conversation_kind"];
+          conversation_name: string;
+          created_at: string;
+          id: string;
+          message_id: string;
+          reason: string;
+          reporter_name: string;
+          sender_id: string;
+          sender_name: string;
+          status: Database["public"]["Enums"]["message_report_status"];
+        }[];
+      };
+      messageable_group_source: {
+        Args: { p_event?: string; p_grad_year?: number; p_inst: string };
+        Returns: {
+          total: number;
+          user_ids: string[];
+        }[];
+      };
+      messageable_people: {
+        Args: { p_inst: string; p_limit?: number; p_query?: string };
+        Returns: {
+          grad_year: number;
+          name: string;
+          profile_id: string;
+          user_id: string;
+        }[];
+      };
+      messaging_on: {
+        Args: {
+          p_inst: string;
+          p_kind: Database["public"]["Enums"]["conversation_kind"];
+          p_staff_run?: boolean;
+        };
+        Returns: boolean;
+      };
       mint_token: { Args: { p_id: string; p_kind: string }; Returns: string };
+      mute_conversation: { Args: { p_conv: string; p_until: string }; Returns: undefined };
+      my_blocks: {
+        Args: { p_inst: string };
+        Returns: {
+          blocked_at: string;
+          name: string;
+          user_id: string;
+        }[];
+      };
       my_class_summary: {
         Args: { p_inst: string };
         Returns: {
           classmates: number;
           grad_year: number;
           has_reunion: boolean;
+        }[];
+      };
+      my_message_settings: {
+        Args: { p_inst: string };
+        Returns: {
+          chosen: boolean;
+          contact: Database["public"]["Enums"]["message_contact"];
+          show_seen: boolean;
         }[];
       };
       my_notification_settings: {
@@ -2356,6 +2874,18 @@ export type Database = {
         };
         Returns: string;
       };
+      notify_message: {
+        Args: {
+          p_inst: string;
+          p_link: string;
+          p_name: string;
+          p_subject: string;
+          p_type: Database["public"]["Enums"]["notification_type"];
+          p_user: string;
+          p_where: string;
+        };
+        Returns: string;
+      };
       owns_profile: { Args: { p_profile: string }; Returns: boolean };
       permitted_institutions: { Args: { p_perm: string }; Returns: string[] };
       person_name: { Args: { p_inst: string; p_user: string }; Returns: string };
@@ -2392,6 +2922,13 @@ export type Database = {
         Returns: string;
       };
       platform_revoke_grant: { Args: { p_grant: string }; Returns: undefined };
+      platform_school_messages: {
+        Args: { p_inst: string };
+        Returns: {
+          alumni_messages_enabled: boolean;
+          messages_enabled: boolean;
+        }[];
+      };
       platform_school_staff: {
         Args: { p_inst: string };
         Returns: {
@@ -2432,6 +2969,7 @@ export type Database = {
         Args: { p_notify?: boolean; p_post: string; p_publish_at?: string };
         Returns: number;
       };
+      purge_messages: { Args: Record<PropertyKey, never>; Returns: number };
       purge_notifications: { Args: Record<PropertyKey, never>; Returns: number };
       queue_attendee_emails: {
         Args: {
@@ -2498,9 +3036,11 @@ export type Database = {
         Returns: undefined;
       };
       record_post_click: { Args: { p_post: string }; Returns: string };
+      remove_group_member: { Args: { p_conv: string; p_user: string }; Returns: undefined };
       remove_push_subscription: { Args: { p_endpoint?: string; p_id?: string }; Returns: number };
       remove_staff: { Args: { p_inst: string; p_user: string }; Returns: undefined };
       reply_to_info_request: { Args: { p_reply: string; p_request: string }; Returns: undefined };
+      report_message: { Args: { p_message: string; p_reason?: string }; Returns: string };
       request_access: {
         Args: {
           p_first_name: string;
@@ -2646,6 +3186,19 @@ export type Database = {
           total_count: number;
         }[];
       };
+      send_message: { Args: { p_body: string; p_conv: string }; Returns: string };
+      set_group_admin: {
+        Args: { p_admin: boolean; p_conv: string; p_user: string };
+        Returns: undefined;
+      };
+      set_message_settings: {
+        Args: {
+          p_contact?: Database["public"]["Enums"]["message_contact"];
+          p_inst: string;
+          p_show_seen?: boolean;
+        };
+        Returns: undefined;
+      };
       set_my_locale: {
         Args: { p_locale: Database["public"]["Enums"]["locale"] };
         Returns: undefined;
@@ -2678,6 +3231,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      set_school_messages: {
+        Args: { p_alumni: boolean; p_inst: string; p_messages: boolean };
+        Returns: undefined;
+      };
       set_school_page: { Args: { p_inst: string; p_page: Json }; Returns: undefined };
       staff_invitation_preview: {
         Args: { p_token: string };
@@ -2693,6 +3250,8 @@ export type Database = {
         }[];
       };
       staff_inviter_name: { Args: { p_inst: string; p_invited_by: string }; Returns: string };
+      start_direct: { Args: { p_inst: string; p_profile: string }; Returns: string };
+      start_school_conversation: { Args: { p_alumnus?: string; p_inst: string }; Returns: string };
       stop_notification_email: {
         Args: { p_token: string; p_type: Database["public"]["Enums"]["notification_type"] };
         Returns: boolean;
@@ -2702,7 +3261,17 @@ export type Database = {
         Returns: Database["public"]["Enums"]["event_status"];
       };
       unpublish_post: { Args: { p_post: string }; Returns: undefined };
+      unread_conversation_count: { Args: { p_inst: string }; Returns: number };
       unread_notification_count: { Args: { p_inst: string }; Returns: number };
+      update_group: {
+        Args: {
+          p_announcements_only?: boolean;
+          p_conv: string;
+          p_description?: string;
+          p_name: string;
+        };
+        Returns: undefined;
+      };
       update_school_settings: { Args: { p_inst: string; p_patch: Json }; Returns: undefined };
       validate_template_text: { Args: { p_body: string; p_subject: string }; Returns: undefined };
       visible_event_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
@@ -2725,6 +3294,7 @@ export type Database = {
       channel_type: "email" | "phone" | "linkedin" | "facebook" | "instagram" | "website";
       confirmation_source: "onboarding" | "alumnus_save" | "alumnus_still_accurate";
       consent_document: "terms" | "privacy_policy" | "directory_publication";
+      conversation_kind: "school" | "direct" | "group";
       email_status:
         | "queued"
         | "sending"
@@ -2763,6 +3333,9 @@ export type Database = {
       locale: "en" | "fr";
       member_role: "school_admin" | "reviewer" | "alumni" | "student";
       member_status: "active" | "suspended" | "revoked";
+      message_contact: "nobody" | "school" | "alumni";
+      message_report_status: "open" | "removed" | "dismissed";
+      message_request_state: "none" | "pending" | "accepted" | "declined";
       notification_type:
         | "event_published"
         | "event_changed"
@@ -2772,7 +3345,10 @@ export type Database = {
         | "event_rsvp"
         | "post_published"
         | "event_pending"
-        | "access_received";
+        | "access_received"
+        | "message_received"
+        | "message_request"
+        | "message_report";
       post_kind: "news" | "fundraising";
       post_status: "draft" | "published" | "archived";
       profile_status: "active" | "suspended" | "archived" | "deceased" | "deleted";
@@ -2896,6 +3472,7 @@ export const Constants = {
       channel_type: ["email", "phone", "linkedin", "facebook", "instagram", "website"],
       confirmation_source: ["onboarding", "alumnus_save", "alumnus_still_accurate"],
       consent_document: ["terms", "privacy_policy", "directory_publication"],
+      conversation_kind: ["school", "direct", "group"],
       email_status: [
         "queued",
         "sending",
@@ -2936,6 +3513,9 @@ export const Constants = {
       locale: ["en", "fr"],
       member_role: ["school_admin", "reviewer", "alumni", "student"],
       member_status: ["active", "suspended", "revoked"],
+      message_contact: ["nobody", "school", "alumni"],
+      message_report_status: ["open", "removed", "dismissed"],
+      message_request_state: ["none", "pending", "accepted", "declined"],
       notification_type: [
         "event_published",
         "event_changed",
@@ -2946,6 +3526,9 @@ export const Constants = {
         "post_published",
         "event_pending",
         "access_received",
+        "message_received",
+        "message_request",
+        "message_report",
       ],
       post_kind: ["news", "fundraising"],
       post_status: ["draft", "published", "archived"],
