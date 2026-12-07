@@ -684,12 +684,16 @@ function Composer({ onSend, t }: { onSend: (body: string) => void; t: MessagesSt
   const field = useRef<HTMLTextAreaElement>(null);
   const left = MAX_MESSAGE - body.length;
 
-  // Grows from one line to six, then scrolls.
+  // Grows from one line to six, then scrolls. scrollHeight leaves out the borders, so they are added back: without
+  // them the box is always a hair short and shows a scroll bar. No scroll bar either way (spec §3: a chat field).
   useLayoutEffect(() => {
     const el = field.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 6 * 24 + 20)}px`;
+    const full = el.scrollHeight + el.offsetHeight - el.clientHeight;
+    const max = 6 * 24 + 22;
+    el.style.height = `${Math.min(full, max)}px`;
+    el.style.overflowY = full > max ? "auto" : "hidden";
   }, [body]);
 
   const submit = () => {
@@ -731,7 +735,7 @@ function Composer({ onSend, t }: { onSend: (body: string) => void; t: MessagesSt
           aria-label={t.composer}
           onChange={(event) => setBody(event.target.value)}
           onKeyDown={onKeyDown}
-          className="min-h-11 resize-none rounded-3xl py-2.5"
+          className="min-h-11 resize-none overflow-hidden rounded-3xl py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         />
         {body.length >= COUNTER_FROM && (
           <span aria-live="polite" className="px-3 pt-1 text-xs text-muted-foreground tabular-nums">
