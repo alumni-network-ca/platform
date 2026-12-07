@@ -217,6 +217,8 @@
   }
   html {
     scroll-behavior: smooth;
+    /* The page colour all the way down, even where an iPhone app's window stops short of the screen. */
+    background: var(--color-background);
   }
   body {
     background: var(--color-background);
@@ -266,17 +268,18 @@
     --card-gap: calc(max(10px, env(safe-area-inset-bottom) - 14px) + 68px);
   }
 }
-/* Installed iPhone app: placed from the top of the real screen (components/AppViewport.tsx sets --app-screen-h),
+/* Installed iPhone app: placed from the top of the real screen (lib/pwa/ios-app-script.ts sets --app-screen-h before
+   the first paint, components/AppViewport.tsx keeps it right),
    because iOS reports the window's height short or late there, which left bars too high or half off the screen. */
-html.ios-app .tab-bar {
+html[data-ios-app] .tab-bar {
   bottom: auto;
   top: calc(var(--app-screen-h) - 56px - var(--tab-bar-gap));
 }
 /* A short page (an empty list) fills the screen like a long one, so iOS lays both out the same way. */
-html.ios-app body {
+html[data-ios-app] body {
   min-height: var(--app-screen-h);
 }
-html.ios-app .install-card {
+html[data-ios-app] .install-card {
   bottom: auto;
   top: var(--app-screen-h);
   translate: 0 calc(-100% - var(--card-gap));

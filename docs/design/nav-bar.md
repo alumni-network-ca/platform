@@ -164,11 +164,13 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   navigation, without a `resize`), so anything pinned with `bottom` (this tab bar, the install and alerts cards)
   sat too high on one page and half off the screen on another. Fixed 2026-12-06 without measuring the window: a
   tiny client script, only when iOS **and** running standalone, sets `--app-screen-h` to the screen's height for
-  the orientation (always right) and adds `ios-app` to `<html>`, rerun on `resize`, `pageshow` and 300ms after
-  `orientationchange`. Under `.ios-app` the page starts at the screen's top (viewport-fit=cover), so the tab bar
+  the orientation (always right) and adds `data-ios-app` to `<html>`. A tiny script in `<head>` does it before the first paint
+  (`lib/pwa/ios-app-script.ts`), so the bar is never drawn in the wrong place first; `AppViewport` keeps it right, rerun on `resize`, `pageshow` and 300ms after
+  `orientationchange`. Under `[data-ios-app]` the page starts at the screen's top (viewport-fit=cover), so the tab bar
   takes `top: calc(var(--app-screen-h) - 56px - gap)` and the cards `top: var(--app-screen-h)` with
   `translate: 0 calc(-100% - gap)`. The body is at least `--app-screen-h` tall, so a short page (an empty
-  notifications list) is laid out like a long one; that case put the bar out of place before. Stacking: tab bar 90 < floating cards 95 < top bar 100 < dialogs 200.
+  notifications list) is laid out like a long one; that case put the bar out of place before. Stacking: tab bar 90 < floating cards 95 < top bar 100 < first-load splash 150 < dialogs
+  200 < `?viewport` readout 300.
 - A `?viewport` debug readout (display mode, screen, window, safe-area insets, `--app-screen-h`) helps check the fit
   on a real phone. It is off unless asked for and never shows personal data.
 - Standalone only: `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%` and no zoom, so

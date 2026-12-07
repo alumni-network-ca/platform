@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /**
  * The real screen height of an installed iPhone app, in CSS pixels, for its orientation; null everywhere else.
- * Bottom-pinned bars there are placed from the top of the screen with it (globals.css, `.ios-app`): with a
+ * Bottom-pinned bars there are placed from the top of the screen with it (globals.css, `[data-ios-app]`): with a
  * see-through status bar the page starts at the very top of the screen, but iOS reports the window's height short,
  * late or not at all after a launch or a navigation, so anything pinned with `bottom` sat too high or half off
  * the screen. The screen's own size is always right.
@@ -43,7 +43,8 @@ const isStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /**
- * Fits the installed app to the real screen (docs/design/nav-bar.md §2a): sets --app-screen-h and `ios-app` on <html>,
+ * Fits the installed app to the real screen (docs/design/nav-bar.md §2a): keeps --app-screen-h and `data-ios-app` on <html> right
+ * (lib/pwa/ios-app-script.ts sets them first, before the first paint),
  * which place the tab bar and the floating cards from the top of the screen. `?viewport` on any address shows what the phone reports, to check the fit on a
  * real device; it shows sizes only, never anything about the person.
  */
@@ -81,7 +82,7 @@ export function AppViewport() {
       // Only an installed iPhone needs it: everywhere else <html> keeps just the school's theme (ADR 0019).
       if (screenHeight) root.style.setProperty("--app-screen-h", `${screenHeight}px`);
       else root.style.removeProperty("--app-screen-h");
-      root.classList.toggle("ios-app", screenHeight !== null);
+      root.toggleAttribute("data-ios-app", screenHeight !== null);
       if (debug) {
         const inset = getComputedStyle(probe);
         const mode = ["fullscreen", "standalone", "minimal-ui", "browser"].find(
