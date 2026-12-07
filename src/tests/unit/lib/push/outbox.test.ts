@@ -87,6 +87,11 @@ describe("deliverPush", () => {
     [{ ok: false, status: 503 }, "retried", "2026-12-06T12:01:00.000Z"],
     [{ ok: false, status: 429 }, "retried", "2026-12-06T12:01:00.000Z"],
     [{ ok: false, status: null, error: "TimeoutError" }, "retried", "2026-12-06T12:01:00.000Z"],
+    [
+      { ok: false, status: null, error: "unusable device keys", permanent: true },
+      "failed",
+      undefined,
+    ],
   ])("reads %j as %s", async (outcome, verdict, retryAt) => {
     const client = fakeClient([row()]);
     const result = await deliverPush(
@@ -117,5 +122,42 @@ describe("deliverPush", () => {
     );
     const logged = info.mock.calls.flat().join(" ");
     expect(logged).not.toMatch(/Gala|posts\/events|push\.test/);
+  });
+
+  it("keeps going when one device's send throws, and records it as a failed attempt", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const client = fakeClient([row({ id: "o-bad" }), row({ id: "o-good" })]);
+    const send = vi.fn(async (target: { endpoint: string }) => {
+      if (send.mock.calls.length === 1) throw new TypeError("bad key " + target.endpoint);
+      return { ok: true, status: 201 };
+    });
+    const result = await deliverPush({}, { client, keys: KEYS, send, now: () => NOW });
+    expect(result).toEqual({ sent: 1, retried: 1, failed: 0, gone: 0 });
+    expect(client.rpc).toHaveBeenCalledWith(
+      "finish_push",
+      expect.objectContaining({ p_id: "o-bad", p_ok: false, p_error: "TypeError" }),
+    );
+    expect(client.rpc).toHaveBeenCalledWith(
+      "finish_push",
+      expect.objectContaining({ p_id: "o-good", p_ok: true }),
+    );
+  });
+
+  it("keeps going when one row cannot be recorded", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rpc = vi.fn(async (name: string, args: { p_id?: string }) => {
+      if (name === "claim_push_outbox")
+        return { data: [row({ id: "o-1" }), row({ id: "o-2" })], error: null };
+      return args.p_id === "o-1"
+        ? { data: null, error: { code: "57014" } }
+        : { data: null, error: null };
+    });
+    const client = { rpc } as unknown as PushDeps["client"];
+    const result = await deliverPush(
+      {},
+      { client, keys: KEYS, send: async () => ({ ok: true, status: 201 }), now: () => NOW },
+    );
+    expect(result.sent).toBe(1);
+    expect(error).toHaveBeenCalledTimes(1);
   });
 });

@@ -48,6 +48,9 @@ catch up. Constraints:
   duplicates on the phone. TTL 24 h; reminders use `Urgency: high`, the rest `normal`. On staging the sweepers
   run every 5 minutes from GitHub Actions (`.github/workflows/cron.yml`, 2026-12-07): Vercel Cron allows one run a
   day on the Hobby plan and only calls production.
+- **One device never stops the batch** (2026-12-09): each push is sent and recorded on its own, and keys that cannot
+  be encrypted to count as a permanent failure for that device. Saving a device checks that `p256dh` is a
+  65-byte uncompressed P-256 point and `auth` 16 bytes.
 - **Keys** through `src/config/env` (ADR 0017): `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public), `VAPID_PRIVATE_KEY`
   (secrets, `server-only`), `VAPID_SUBJECT` (`mailto:` the platform's support address). One key pair per
   environment; `npm run vapid:keys` generates one with Web Crypto. Staging's pair is on Vercel's Preview
