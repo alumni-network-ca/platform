@@ -94,6 +94,8 @@ there.
 - Stays put on scroll, like an app's title bar. (It used to tuck away as in §2; in the installed iPhone app that
   left a status-bar-tall strip of the bar's colour, which read as a bar stuck halfway.) Height ≈ 56px plus the
   top safe area.
+- Pulling the page down past the top (the iPhone's rubber-band) shows the bar's colour above it, as if the bar
+  stretched, never a white gap.
 
 ### Floating tab bar
 
