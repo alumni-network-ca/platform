@@ -66,8 +66,33 @@ export async function deliverPush(
   });
   if (error) throw new Error(`[push] could not claim outbox rows: ${error.code}`);
 
+  // One device's trouble never stops the others' pushes: each row is sent and recorded on its own.
   for (const row of rows ?? []) {
-    const outcome = await send(
+    try {
+      await deliverRow(client, send, keys, row, now, result);
+    } catch (cause) {
+      // Not recorded: the row stays claimed and the sweeper takes it again in 10 minutes.
+      console.error(`[push] ${row.id} attempt ${row.attempts}: not recorded`, errorName(cause));
+    }
+  }
+  return result;
+}
+
+type PushRow = Database["public"]["Functions"]["claim_push_outbox"]["Returns"][number];
+
+const errorName = (cause: unknown) => (cause instanceof Error ? cause.name : "error");
+
+async function deliverRow(
+  client: SupabaseClient<Database>,
+  send: PushDeps["send"],
+  keys: VapidKeys,
+  row: PushRow,
+  now: () => Date,
+  result: PushResult,
+) {
+  let outcome: PushOutcome;
+  try {
+    outcome = await send(
       { endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth },
       {
         title: row.title,
@@ -82,13 +107,14 @@ export async function deliverPush(
         urgent: URGENT_PUSH_TYPES.includes(row.type),
       },
     );
-    const verdict = await finish(client, row.id, row.attempts, outcome, now());
-    result[verdict] += 1;
-    console.info(
-      `[push] ${row.id} attempt ${row.attempts}: ${verdict} (${outcome.status ?? outcome.error})`,
-    );
+  } catch (cause) {
+    outcome = { ok: false, status: null, error: errorName(cause) };
   }
-  return result;
+  const verdict = await finish(client, row.id, row.attempts, outcome, now());
+  result[verdict] += 1;
+  console.info(
+    `[push] ${row.id} attempt ${row.attempts}: ${verdict} (${outcome.status ?? outcome.error})`,
+  );
 }
 
 async function finish(
@@ -103,6 +129,7 @@ async function finish(
   if (outcome.ok) verdict = "sent";
   else if (outcome.status === 404 || outcome.status === 410) verdict = "gone";
   else if (
+    outcome.permanent ||
     (outcome.status !== null && PUSH_PERMANENT_STATUSES.includes(outcome.status)) ||
     attempts >= PUSH_MAX_ATTEMPTS
   )

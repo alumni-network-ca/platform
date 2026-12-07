@@ -2,9 +2,10 @@
 import { createDecipheriv, createECDH, createPublicKey, hkdfSync, verify } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fromBase64Url, toBase64Url } from "@/lib/push/bytes";
 import { encryptPayload } from "@/lib/push/encrypt";
+import { sendPush } from "@/lib/push/send";
 import { generateVapidKeys, vapidAuthorization } from "@/lib/push/vapid";
 
 // Web Push with Web Crypto (ADR 0025): RFC 8291's own example, an independent decryption with Node's crypto, and a
@@ -85,6 +86,29 @@ describe("encryptPayload (RFC 8291)", () => {
     await expect(
       encryptPayload(new Uint8Array(5000), { p256dh: RFC.uaPublic, auth: RFC.authSecret }),
     ).rejects.toThrow(/too large/);
+  });
+});
+
+describe("sendPush", () => {
+  it("reports keys that are not a P-256 point as a permanent failure, without throwing or sending", async () => {
+    const fetch = vi.fn();
+    const outcome = await sendPush(
+      // Right size and prefix (0x04, 65 bytes), but not on the curve.
+      { endpoint: "https://push.test/1", p256dh: "B".repeat(87), auth: "a".repeat(22) },
+      { title: "t", body: "b", link: "/", tag: "n", type: "event_published" },
+      {
+        keys: { ...(await generateVapidKeys()), subject: "mailto:support@alumninetwork.ca" },
+        topic: "n",
+        fetch,
+      },
+    );
+    expect(outcome).toEqual({
+      ok: false,
+      status: null,
+      error: "unusable device keys",
+      permanent: true,
+    });
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

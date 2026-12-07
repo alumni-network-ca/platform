@@ -51,9 +51,26 @@ select throws_ok(
 );
 select is((select count(*)::int from public.push_subscriptions), 0, 'nor sees another person''s devices');
 reset role;
+select pg_temp.login('11111111-1111-4111-8111-000000000002'); -- alumnus H
+select throws_ok(
+  $$ select public.save_push_subscription('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.test/bad',
+       'A' || repeat('B', 86), repeat('a', 22)) $$,
+  '22023', null, 'a device whose p256dh is not an uncompressed P-256 point is refused'
+);
+select throws_ok(
+  $$ select public.save_push_subscription('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.test/bad',
+       repeat('B', 87), repeat('a', 24)) $$,
+  '22023', null, 'so is one whose auth secret is not 16 bytes'
+);
+select throws_ok(
+  $$ select public.save_push_subscription('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.test/bad',
+       repeat('B', 86) || '!', repeat('a', 22)) $$,
+  '22023', null, 'or that is not base64url'
+);
+reset role;
 select pg_temp.login('11111111-1111-4111-8111-000000000001'); -- school admin H
 insert into ids values ('admin-phone', public.save_push_subscription('aaaaaaaa-0000-4000-8000-000000000001',
-  'https://push.test/admin-1', repeat('C', 87), repeat('c', 22), 'Pixel · Chrome'));
+  'https://push.test/admin-1', 'B' || repeat('C', 86), repeat('c', 22), 'Pixel · Chrome'));
 reset role;
 
 -- An alumnus's event: review, publication, answers -------------------------------------------------------------------
@@ -198,7 +215,7 @@ select ok(
 -- A shared phone -----------------------------------------------------------------------------------------------------
 select pg_temp.login('11111111-1111-4111-8111-000000000015');
 select public.save_push_subscription('aaaaaaaa-0000-4000-8000-000000000001',
-  'https://push.test/phone-1', repeat('D', 87), repeat('d', 22), 'iPhone · Safari');
+  'https://push.test/phone-1', 'B' || repeat('D', 86), repeat('d', 22), 'iPhone · Safari');
 reset role;
 select is(
   (select user_id from public.push_subscriptions where endpoint = 'https://push.test/phone-1'),

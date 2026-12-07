@@ -10,14 +10,26 @@ export type PushPayload = { title: string; body: string; link: string; tag: stri
 
 export type PushTarget = SubscriptionKeys & { endpoint: string };
 
-export type PushOutcome = { ok: boolean; status: number | null; error?: string };
+/** `permanent`: retrying cannot help (the device's keys are unusable). */
+export type PushOutcome = {
+  ok: boolean;
+  status: number | null;
+  error?: string;
+  permanent?: boolean;
+};
 
 export async function sendPush(
   target: PushTarget,
   payload: PushPayload,
   options: { keys: VapidKeys; topic: string; urgent?: boolean; fetch?: typeof fetch; now?: Date },
 ): Promise<PushOutcome> {
-  const body = await encryptPayload(utf8(JSON.stringify(payload)), target);
+  let body: Uint8Array<ArrayBuffer>;
+  try {
+    body = await encryptPayload(utf8(JSON.stringify(payload)), target);
+  } catch {
+    // Keys the browser never made (a crafted or corrupted subscription): this device fails, the batch goes on.
+    return { ok: false, status: null, error: "unusable device keys", permanent: true };
+  }
   const doFetch = options.fetch ?? fetch;
   try {
     const response = await doFetch(target.endpoint, {
