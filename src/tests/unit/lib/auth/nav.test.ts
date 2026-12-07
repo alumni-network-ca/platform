@@ -649,6 +649,8 @@ describe("the notifications bell (ADR 0025)", () => {
       label: "Notifications, 3 unread",
     });
     expect(at({ state: alumnus, unread: 0 }).bell?.label).toBe("Notifications");
+    // Past 9 the badge shows "9+", and the name says the same.
+    expect(at({ state: alumnus, unread: 15 }).bell?.label).toBe("Notifications, 9+ unread");
     expect(
       at({ state: { membership: member("reviewer"), profile: null, request: null }, unread: 0 })
         .bell,

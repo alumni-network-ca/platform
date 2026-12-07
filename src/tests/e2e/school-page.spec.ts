@@ -35,7 +35,8 @@ test.describe("school page", () => {
     await page.goto("/admin/school-page");
     await page.getByLabel("Donate link").fill("http://give.example.org");
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    // The form's own error; Next.js also keeps an empty role="alert" route announcer on the page.
+    await expect(page.getByRole("alert").filter({ hasText: "Check the form" })).toBeVisible();
     const rows = await adminClient(stack).from("school_pages").select("institution_id");
     expect(rows.data).toEqual([]);
   });

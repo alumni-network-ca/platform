@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BellRing, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { format } from "@/lib/i18n";
 import {
   deviceState,
@@ -183,8 +184,8 @@ export function NotificationSettings({
           aria-hidden="true"
           className="mt-3 flex justify-end gap-3 text-xs font-bold tracking-[0.04em] text-muted-foreground uppercase"
         >
-          <span className="w-12 text-center">{s.emailColumn}</span>
-          <span className="w-12 text-center">{s.pushColumn}</span>
+          <span className="w-[51px] text-center">{s.emailColumn}</span>
+          <span className="w-[51px] text-center">{s.pushColumn}</span>
         </div>
         <ul className="divide-y">
           {types.map(({ type }) => {
@@ -194,7 +195,7 @@ export function NotificationSettings({
                 <span className="min-w-0 flex-1 text-base">{s.types[type]}</span>
                 {email === undefined ? (
                   <span
-                    className="w-12 text-center text-muted-foreground"
+                    className="w-[51px] text-center text-muted-foreground"
                     title={s.noEmail}
                     aria-label={s.noEmail}
                     role="img"
@@ -262,38 +263,5 @@ export function NotificationSettings({
         )}
       </section>
     </>
-  );
-}
-
-/** An on/off switch (docs/design/notifications.md §3), named by `label`. */
-function Switch({
-  on,
-  label,
-  onChange,
-}: {
-  on: boolean;
-  label: string;
-  onChange: (on: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={cn(
-        "relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-        on ? "bg-primary" : "bg-muted-foreground/40",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform",
-          on && "translate-x-5",
-        )}
-      />
-    </button>
   );
 }

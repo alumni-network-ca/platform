@@ -106,16 +106,10 @@ test("settings: an alumnus's switches stick, and a device can be removed", async
     });
   // Defaults (ADR 0025): school news by email but not push; events both; staff types not shown, and an alumnus's
   // types all have an email.
-  await expect(toggle("School news and fundraisers: Push")).toHaveAttribute(
-    "aria-checked",
-    "false",
-  );
-  await expect(toggle("School news and fundraisers: Email")).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
-  await expect(toggle("New events for you: Push")).toHaveAttribute("aria-checked", "true");
-  await expect(toggle("New events for you: Email")).toHaveAttribute("aria-checked", "true");
+  await expect(toggle("School news and fundraisers: Push")).not.toBeChecked();
+  await expect(toggle("School news and fundraisers: Email")).toBeChecked();
+  await expect(toggle("New events for you: Push")).toBeChecked();
+  await expect(toggle("New events for you: Email")).toBeChecked();
   await expect(page.getByRole("switch", { name: /^Sign-ups waiting for review/ })).toHaveCount(0);
   expect(await blockingViolations(page)).toEqual([]);
 
@@ -124,11 +118,8 @@ test("settings: an alumnus's switches stick, and a device can be removed", async
   await pref("push").toBe(true);
   await pref("email").toBe(false);
   await page.reload();
-  await expect(toggle("School news and fundraisers: Push")).toHaveAttribute("aria-checked", "true");
-  await expect(toggle("School news and fundraisers: Email")).toHaveAttribute(
-    "aria-checked",
-    "false",
-  );
+  await expect(toggle("School news and fundraisers: Push")).toBeChecked();
+  await expect(toggle("School news and fundraisers: Email")).not.toBeChecked();
 
   await page.getByRole("button", { name: "Remove Android · Chrome" }).click();
   await expect(page.getByText("No device gets notifications yet.")).toBeVisible();

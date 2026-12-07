@@ -160,12 +160,18 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
 - Heights: no `100vh` on phones (iPhone Safari's 100vh ignores its toolbars). Use `dvh`
   (`min-h-[calc(100dvh-66px)]`, account menu `max-h-[calc(100dvh-90px)]`).
 - **iPhone Home Screen bug:** an installed iOS app with a translucent status bar often reports a viewport
-  shorter than the screen by about the status-bar height, so the page ends early and anything pinned to the
-  bottom (this tab bar) sits too high. A tiny client script, only when iOS **and** running standalone, sets
-  `--app-h` to `max(innerHeight, screen height for the orientation)` and adds `ios-app` to `<html>`, rerun on
-  `resize` and 300ms after `orientationchange`; under `.ios-app` the page and the tab bar's offset use
-  `--app-h` instead of the reported viewport.
-- A `?viewport` debug readout (display mode, screen, window, safe-area insets, `--app-h`) helps check the fit
+  shorter than the screen by about the status-bar height, and sometimes corrects it late (after launch or a
+  navigation, without a `resize`), so anything pinned with `bottom` (this tab bar, the install and alerts cards)
+  sat too high on one page and half off the screen on another. Fixed 2026-12-06 without measuring the window: a
+  tiny client script, only when iOS **and** running standalone, sets `--app-screen-h` to the screen's height for
+  the orientation (always right) and adds `data-ios-app` to `<html>`. A tiny script in `<head>` does it before the first paint
+  (`lib/pwa/ios-app-script.ts`), so the bar is never drawn in the wrong place first; `AppViewport` keeps it right, rerun on `resize`, `pageshow` and 300ms after
+  `orientationchange`. Under `[data-ios-app]` the page starts at the screen's top (viewport-fit=cover), so the tab bar
+  takes `top: calc(var(--app-screen-h) - 56px - gap)` and the cards `top: var(--app-screen-h)` with
+  `translate: 0 calc(-100% - gap)`. The body is at least `--app-screen-h` tall, so a short page (an empty
+  notifications list) is laid out like a long one; that case put the bar out of place before. Stacking: tab bar 90 < floating cards 95 < top bar 100 < first-load splash 150 < dialogs
+  200 < `?viewport` readout 300.
+- A `?viewport` debug readout (display mode, screen, window, safe-area insets, `--app-screen-h`) helps check the fit
   on a real phone. It is off unless asked for and never shows personal data.
 - Standalone only: `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%` and no zoom, so
   the installed app feels like an app (Gab, 2026-12-06): `touch-action: manipulation` (no double-tap zoom),
@@ -179,6 +185,13 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
 **Model:** `navModel()` stays the single source. It adds `tabs: NavLink[]` (each with an `icon` key), equal to
 the `links` plus Me (each where `canOpen` allows) for alumni and school staff, and empty for every other role. `NavBar` draws both from the same model; no page
 draws its own bar.
+
+## 2b. First load and page loads
+
+Not on the design canvas; added for the installed app (Dec 2026).
+
+- **First load:** while the bar reads who the person is, a splash fills the screen instead of a blank white page: the school's nav bar colour, its logo (or its first letter), its short name and a small sweeping bar. It is the bar's Suspense fallback in the root layout, so it shows only on a full page load, and never again once the app has started (a save that re-renders the bar must not cover the page). It is hidden from screen readers: the page's skeleton announces "Loading…". Motion stops for reduced-motion users.
+- **Moving between pages:** the bar stays; the page shows its skeleton (`loading.tsx`) at once and fills in when its data arrives. Pages that can answer "not found" (the school page, one post, one event) have none: a skeleton streams the page before it decides, and the 404 status would become a 200.
 
 ## 3. Dropdown
 

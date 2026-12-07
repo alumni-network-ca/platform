@@ -1,6 +1,8 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
+import { AppSplash } from "@/components/AppSplash";
 import { AppViewport } from "@/components/AppViewport";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { LanguageProvider } from "@/components/LanguageProvider";
@@ -8,6 +10,7 @@ import { Nav } from "@/components/Nav";
 import { SchoolProvider } from "@/components/SchoolProvider";
 import { schoolBranding } from "@/lib/school";
 import { getSchool } from "@/lib/tenant/server";
+import { IOS_APP_SCRIPT } from "@/lib/pwa/ios-app-script";
 import { appColour, appNames, iconPath, MANIFEST_PATH } from "@/lib/pwa/manifest";
 import { schoolTheme } from "@/lib/theme";
 
@@ -62,13 +65,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={inter.variable}
       data-scroll-behavior="smooth"
       style={schoolTheme(school?.branding)}
+      // The head script below adds data-ios-app and --app-screen-h on an installed iPhone before React starts.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Before the first paint: the installed iPhone app's bars placed from the screen (lib/pwa/ios-app-script.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: IOS_APP_SCRIPT }} />
+      </head>
       <body>
         <SchoolProvider school={school}>
           <LanguageProvider>
             {/* The one nav bar (docs/design/nav-bar.md). In the layout, it stays put while a page loads; actions
-                that change what it shows revalidate the root layout. */}
-            <Nav />
+                that change what it shows revalidate the root layout. While it reads who the person is on a full
+                page load, the school's splash screen shows instead of a blank page (components/AppSplash.tsx). */}
+            <Suspense fallback={<AppSplash school={school} />}>
+              <Nav />
+            </Suspense>
             <AppViewport />
             <ServiceWorker />
             {children}
