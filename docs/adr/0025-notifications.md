@@ -45,10 +45,13 @@ catch up. Constraints:
   Tested against the RFC 8291 test vectors, so it runs unchanged on Node today and on Workers later.
 - **Sending:** right away after the transaction (Next.js `after()`), and by a sweeper `/api/cron/push` with backoff,
   behind `CRON_SECRET`, like the email outbox. The outbox id is the push `Topic`, so a retry replaces rather than
-  duplicates on the phone. TTL 24 h; reminders use `Urgency: high`, the rest `normal`.
+  duplicates on the phone. TTL 24 h; reminders use `Urgency: high`, the rest `normal`. On staging the sweepers
+  run every 5 minutes from GitHub Actions (`.github/workflows/cron.yml`, 2026-12-07): Vercel Cron allows one run a
+  day on the Hobby plan and only calls production.
 - **Keys** through `src/config/env` (ADR 0017): `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public), `VAPID_PRIVATE_KEY`
   (secrets, `server-only`), `VAPID_SUBJECT` (`mailto:` the platform's support address). One key pair per
-  environment; `npm run vapid:keys` generates one with Web Crypto. A missing key turns push off with a logged
+  environment; `npm run vapid:keys` generates one with Web Crypto. Staging's pair is on Vercel's Preview
+  environment for branch `dev` (2026-12-07). A missing key turns push off with a logged
   warning; the in-app list still works.
 - **The service worker** (ADR 0024) gains `push` (show the notification) and `notificationclick` (focus an open
   window of the app or open the link). Still no page or API response is stored.

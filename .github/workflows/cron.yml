@@ -1,0 +1,35 @@
+name: Scheduled jobs
+
+# Calls staging's sweepers every 5 minutes (ADR 0007 email outbox, ADR 0025 push outbox and retention, ADR 0026
+# message retention). Both send right away on their own; the sweepers catch what that missed, send what came due
+# (event reminders) and retry with backoff. Vercel Cron would need the Pro plan for more than one run a day and
+# only calls production, which still runs the MVP. GitHub runs schedules late at busy times; that only delays
+# retries and reminders by a few minutes.
+# STAGING_CRON_SECRET is the same value as CRON_SECRET on Vercel's Preview environment.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: cron-staging
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sweep:
+    name: Email and push sweepers (staging)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SECRET: ${{ secrets.STAGING_CRON_SECRET }}
+      BASE: https://staging.alumninetwork.ca
+    steps:
+      - name: Email outbox
+        run: |
+          curl -fsS --max-time 60 -H "Authorization: Bearer $SECRET" "$BASE/api/cron/email"
+      - name: Push outbox and retention
+        if: always()
+        run: |
+          curl -fsS --max-time 60 -H "Authorization: Bearer $SECRET" "$BASE/api/cron/push"
