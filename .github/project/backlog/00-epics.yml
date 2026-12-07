@@ -190,6 +190,12 @@ items:
     labels: [type:epic, area:ui, P1]
     summary: Members get an in-app list of what concerns them (events, reviews, sign-ups) and, if they turn it on, phone and browser notifications through Web Push from the installed app. Built with Web Crypto so it runs on Cloudflare Workers; notifications never name another person (Law 25). ADR 0025.
 
+  - key: EPIC-MSG
+    title: "Epic: Messages (chats and group chats)"
+    milestone: M2
+    labels: [type:epic, area:ui, P1]
+    summary: Alumni message the school and each other, and the school runs group chats, inside the app. Stored per school under RLS, live through Supabase Realtime, never cached on the device, notifications name nobody (Law 25). ADR 0026, pending DEC-18.
+
   - key: EPIC-FUT
     title: "Epic: Future modules (need separate scope approval)"
     milestone: FUT

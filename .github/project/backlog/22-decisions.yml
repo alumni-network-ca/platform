@@ -240,3 +240,13 @@ items:
     summary: With codes only, every sign-in costs an email, and sending is rate-limited (about two auth emails an hour on a free Supabase project with the built-in sender). A password lets returning people and testers sign in without waiting for the inbox.
     ac:
       - ADR 0015 is Accepted and FND-19 describes the password option.
+
+  - key: DEC-18
+    status: Ready
+    title: "Decision: in-app messages between alumni and the school, and between alumni"
+    labels: [type:decision, area:db, P1, needs-noah]
+    adr: "0026"
+    milestone: M2
+    summary: The platform would store message content for the first time (ADR 0006 said it never would). Approve the scope, permissions, retention and per-school switches in ADR 0026, and its five open questions.
+    ac:
+      - Approved (or amended); ADR 0026 is Accepted and EPIC-MSG can start.

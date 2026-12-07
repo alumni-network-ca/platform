@@ -33,3 +33,4 @@ Each ADR records one decision: its context, the decision itself and its conseque
 | [0023](0023-events-and-reunions.md) | Events and reunions: audience, review and answers in the database | Accepted | DEC-17 |
 | [0024](0024-service-worker.md) | Service worker: an offline page, never stored pages (Law 25) | Accepted | |
 | [0025](0025-notifications.md) | Notifications: in-app feed and Web Push with Web Crypto | Accepted | EPIC-NOTIF |
+| [0026](0026-messages.md) | Messages: chats and group chats between alumni and the school | Proposed | DEC-18 |
