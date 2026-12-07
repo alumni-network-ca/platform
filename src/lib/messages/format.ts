@@ -85,27 +85,40 @@ export function errorKey(code: string | undefined, message = ""): keyof Messages
   return "failed";
 }
 
+/** A pause this long starts a new time heading on a laptop (spec §3), like Messages on a Mac. */
+export const TIME_BREAK_MS = 15 * 60_000;
+
 /**
- * The thread, oldest first, with what to draw before each message: a day separator, and whether it starts a run
- * of messages from the same sender (the name shows once per run in groups, spec §3).
+ * The thread, oldest first, with what to draw around each message (spec §3):
+ * - `newDay`: a day heading ("Today", "Mon 2 Dec");
+ * - `timeBreak`: a time heading on a laptop: a new day, or 15 minutes since the message before;
+ * - `startsRun` / `endsRun`: messages from one sender with no heading between them sit close together; the first
+ *   carries the sender's name in groups, the last the bubble's tail.
  */
 export function thread(messages: readonly MessageRow[]) {
   const sorted = [...messages].sort(
     (a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
   );
-  return sorted.map((message, index) => {
+  const rows = sorted.map((message, index) => {
     const before = sorted[index - 1];
-    const newDay =
-      !before || dayKey(new Date(before.created_at)) !== dayKey(new Date(message.created_at));
+    const at = new Date(message.created_at);
+    const newDay = !before || dayKey(new Date(before.created_at)) !== dayKey(at);
+    const timeBreak =
+      newDay || at.getTime() - new Date(before!.created_at).getTime() >= TIME_BREAK_MS;
     const sameSender =
       !!before &&
-      !newDay &&
+      !timeBreak &&
       !before.system_event &&
       !message.system_event &&
       before.sender_id === message.sender_id &&
       before.sent_as_school === message.sent_as_school;
-    return { message, newDay, startsRun: !sameSender };
+    return { message, newDay, timeBreak, startsRun: !sameSender, endsRun: true };
   });
+  rows.forEach((row, index) => {
+    const next = rows[index + 1];
+    row.endsRun = !next || next.startsRun;
+  });
+  return rows;
 }
 
 /** Merges a fresh page into what is on screen: newer rows replace older copies of the same message. */

@@ -27,7 +27,6 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       key={id}
       header={conversation}
       initial={messages.data ?? []}
-      school={school.name}
       logo={schoolBranding(school).logo}
       locale={locale}
       t={t.messages}

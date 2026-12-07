@@ -42,11 +42,18 @@ namespace).
 
 - **Header:** back (phones), avatar, name; for groups the member count ("24 members"), tapping opens §5. A `…` menu:
   Mute (8 hours, 1 week, Always), Block (direct), Leave (groups), Report (direct).
-- **Messages:** bubbles, mine on the right in `--brand` with white text, others' on the left on `--color-muted`; in
-  groups each run of messages starts with the sender's name. School replies show "Herzliah · Dana" under the bubble
-  (the school's name, then the staff member's first name). Day separators ("Today", "Yesterday", "Mon 2 Dec").
-  Long-press (phones) or hover menu (desktop) on a message: Copy, Edit (mine, 15 min), Delete (mine; group admins
-  and moderators on any in their group), Report (others'). Deleted messages show "Message deleted" in italics.
+- **Messages:** laid out like Apple's Messages (Gab, 2026-12-07). Bubbles with 18 px corners, mine on the right in
+  `--brand` with white text, others' on the left in light grey (`#e9e9eb`). Messages from one sender sit 2 px apart;
+  the last of each run has a tail. One-to-one conversations (direct and school) show no names; groups show the
+  sender's name, small and grey, above each run.
+- **Times:** day headings stay ("Today", "Yesterday", "Mon 2 Dec"). On a laptop the heading also carries the time
+  ("Today 14:02") and comes back after 15 minutes without messages; hovering a bubble shows its sender and exact
+  time. On a phone only the day shows; swiping the thread left slides my bubbles over and brings every message's time
+  in from the right edge, and letting go slides them back.
+- **Message menu:** laptop, a `…` button beside the bubble on hover or focus (or a right-click); phone, a long press on
+  the bubble, which shrinks slightly while its menu is open under it. Copy, Edit (mine, 15 min), Delete (mine; group
+  admins and moderators on any in their group), Report (others'). Deleted messages show "Message deleted" in italics.
+  "Edited" and "Seen" sit small under the bubble.
 - Links are linked, never previewed. Text is selectable inside bubbles through the menu's Copy (the page itself
   disables selection on touch screens, nav-bar.md §2a).
 - **Composer:** a growing textarea (1–6 lines), placeholder "Message", a send button (`SendHorizontal`), disabled when
