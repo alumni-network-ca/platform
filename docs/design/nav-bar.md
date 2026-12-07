@@ -173,10 +173,13 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   200 < `?viewport` readout 300.
 - A `?viewport` debug readout (display mode, screen, window, safe-area insets, `--app-screen-h`) helps check the fit
   on a real phone. It is off unless asked for and never shows personal data.
-- Standalone only: `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%` and no zoom, so
-  the installed app feels like an app (Gab, 2026-12-06): `touch-action: manipulation` (no double-tap zoom),
+- Standalone only: `-webkit-text-size-adjust: 100%` and no zoom, so the installed app feels like an app
+  (Gab, 2026-12-06): `touch-action: manipulation` (no double-tap zoom),
   `AppViewport` adds `maximum-scale=1, user-scalable=no` to the viewport tag and, on iOS (which ignores those for
-  pinching), cancels `gesturestart`. A browser tab keeps zoom (WCAG 1.4.4); text selection stays everywhere.
+  pinching), cancels `gesturestart`. A browser tab keeps zoom (WCAG 1.4.4).
+- Touch screens (`hover: none` and `pointer: coarse`), in the app and in a browser tab: no tap highlight, and no
+  text selection or long-press callout on the page (Gab, 2026-12-06). Text fields stay selectable so editing,
+  copy and paste work. Computers with a mouse keep text selection.
   Inputs are 16px on phones, so focusing one never zooms either.
 - Switching tabs: a page seen in the last 60s shows again at once from the router's in-memory cache
   (`experimental.staleTimes.dynamic`); its `loading.tsx` skeleton shows otherwise. Memory only: a reload or

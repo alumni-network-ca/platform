@@ -29,10 +29,13 @@ const pill = (page: Page) =>
   page.getByRole("banner").getByText(/^(Reviewer|School admin|Platform admin)$/);
 const mainNav = (page: Page) => page.getByRole("navigation", { name: "Main" });
 /** The main links by accessible name (a phone tab shows a short label; its name is the full one). */
-const navLinks = (page: Page) =>
-  mainNav(page)
+/** Waits for the nav first: it streams in after the first-load splash (Suspense), and evaluateAll doesn't wait. */
+const navLinks = async (page: Page) => {
+  await expect(mainNav(page).getByRole("link").first()).toBeVisible();
+  return mainNav(page)
     .getByRole("link")
     .evaluateAll((links) => links.map((a) => a.getAttribute("aria-label") ?? a.textContent));
+};
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) <= 720;
 
 test.describe("phone tab bar (nav-bar.md §2a)", () => {
@@ -128,7 +131,8 @@ test.describe("phone tab bar (nav-bar.md §2a)", () => {
         document.documentElement.setAttribute("data-ios-app", "");
         document.documentElement.style.setProperty("--app-screen-h", `${window.innerHeight}px`);
       });
-      // Measure once the bar has finished rising in.
+      // Measure once the bar is there (it streams in after the splash) and has finished rising in.
+      await expect(tabBar(page)).toBeVisible();
       await page.evaluate(() =>
         Promise.all(
           document

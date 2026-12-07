@@ -323,13 +323,27 @@ html[data-ios-app] .install-card {
     display: none;
   }
 }
-/* Installed app only: no grey flash on tap, iOS keeps our text sizes in landscape, and no double-tap zoom
+/* Installed app only: iOS keeps our text sizes in landscape, and no double-tap zoom
    (AppViewport turns pinch zoom off there too; a browser tab keeps both, WCAG 1.4.4). */
 @media (display-mode: standalone) {
   html {
-    -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     touch-action: manipulation;
+  }
+}
+/* Phones and tablets, in the app or a browser tab: no grey flash on tap and no text selection or callout on a
+   long press, so the app feels native. Fields stay selectable, so typing, copy and paste still work. */
+@media (hover: none) and (pointer: coarse) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  :is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
   }
 }
 
