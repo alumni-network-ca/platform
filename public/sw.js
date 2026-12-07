@@ -76,6 +76,13 @@ function safeLink(link) {
   return typeof link === "string" && link.startsWith("/") && !link.startsWith("//") ? link : "/";
 }
 
+// The unread count on the installed app's icon (iPhone home screen, desktop dock). Not every browser has it.
+function setBadge(count) {
+  const nav = self.navigator;
+  if (typeof count !== "number" || !nav || !nav.setAppBadge) return Promise.resolve();
+  return (count > 0 ? nav.setAppBadge(count) : nav.clearAppBadge()).catch(() => {});
+}
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -84,13 +91,22 @@ self.addEventListener("push", (event) => {
     data = {};
   }
   if (!data.title) return;
+  // One notification per conversation (or event, or request): a new push replaces the one already on screen.
+  // `tag` should do that, but iOS stacks them ("13 new messages", "14 new messages"…), so close it first.
+  const earlier = data.tag
+    ? self.registration.getNotifications({ tag: data.tag }).catch(() => [])
+    : Promise.resolve([]);
   event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body || "",
-      icon: "/api/app/icon/192",
-      tag: data.tag,
-      data: { link: safeLink(data.link) },
-    }),
+    Promise.all([earlier, setBadge(data.badge)])
+      .then(([shown]) => shown.forEach((n) => n.close()))
+      .then(() =>
+        self.registration.showNotification(data.title, {
+          body: data.body || "",
+          icon: "/api/app/icon/192",
+          tag: data.tag,
+          data: { link: safeLink(data.link) },
+        }),
+      ),
   );
 });
 

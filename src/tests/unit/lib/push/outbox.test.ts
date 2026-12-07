@@ -24,6 +24,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   body: "Open it to see the details and answer.",
   link: "/posts/events/e-1",
   institution_id: "i-1",
+  badge: 3,
   ...overrides,
 });
 
@@ -51,7 +52,7 @@ describe("deliverPush", () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
-  it("sends the notification's title, text and link, with its id as the topic", async () => {
+  it("sends the notification's title, text, link and unread count, with its id as the topic", async () => {
     const client = fakeClient([row({ type: "event_reminder" })]);
     const send = vi.fn(async () => ({ ok: true, status: 201 }));
     const result = await deliverPush(
@@ -68,6 +69,7 @@ describe("deliverPush", () => {
         link: "/posts/events/e-1",
         tag: "aaaaaaaa-0000-4000-8000-000000000001",
         type: "event_reminder",
+        badge: 3,
       },
       { keys: KEYS, topic: "aaaaaaaa000040008000000000000001", urgent: true },
     );

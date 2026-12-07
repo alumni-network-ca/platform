@@ -19,6 +19,7 @@ import { Bell } from "./Bell";
 import { signOutHere } from "@/lib/notifications/device";
 import { TabBar } from "./TabBar";
 import { useHideOnScroll } from "./useHideOnScroll";
+import { useAppBadge } from "./useAppBadge";
 
 /** The link for the current page: the one whose activeOn path matches most closely. */
 function currentLink(links: NavLink[], pathname: string) {
@@ -58,6 +59,9 @@ export function NavBar({
   const { setLocale } = useLanguage();
   const current = currentLink(model.links, pathname);
   const { brand, pill } = model;
+  useAppBadge(
+    model.bell || model.messages ? (model.bell?.unread ?? 0) + (model.messages?.unread ?? 0) : null,
+  );
   // Alumni and school staff get a one-row top bar on phones, and the floating tab bar when there are at least two
   // places to switch between (nav-bar.md §2a). A lone tab (staff who can't use the directory) isn't worth a bar:
   // the logo already leads to it.
