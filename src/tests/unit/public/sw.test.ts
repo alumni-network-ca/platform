@@ -62,6 +62,7 @@ function boot(network: (request: Request) => Promise<Response>) {
     focus: ReturnType<typeof vi.fn>;
     navigate: ReturnType<typeof vi.fn>;
   }[] = [];
+  const shown: { close: ReturnType<typeof vi.fn> }[] = [];
   const self = {
     location: new URL(ORIGIN),
     addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
@@ -71,7 +72,10 @@ function boot(network: (request: Request) => Promise<Response>) {
       matchAll: vi.fn(async () => openWindows),
       openWindow: vi.fn(async () => null),
     },
-    registration: { showNotification: vi.fn(async () => {}) },
+    registration: {
+      showNotification: vi.fn(async () => {}),
+      getNotifications: vi.fn(async () => shown),
+    },
   };
   const fetch = vi.fn((input: Request | string) =>
     network(typeof input === "string" ? new Request(new URL(input, ORIGIN)) : input),
@@ -92,7 +96,7 @@ function boot(network: (request: Request) => Promise<Response>) {
     listeners.get(type)!(event);
     return event;
   };
-  return { dispatch, caches, fetch, self, openWindows };
+  return { dispatch, caches, fetch, self, openWindows, shown };
 }
 
 const page = (pathname: string) => {
@@ -200,6 +204,20 @@ describe("service worker notifications", () => {
       tag: "n-1",
       data: { link: "/posts/events/e-1" },
     });
+  });
+
+  it("replaces the notification already on screen for the same thing (iOS ignores tag)", async () => {
+    const sw = await installed();
+    const earlier = { close: vi.fn() };
+    sw.shown.push(earlier);
+    await sw.dispatch(
+      "push",
+      undefined,
+      push({ title: "New message", body: "3 new messages", tag: "n-1" }),
+    ).work;
+    expect(sw.self.registration.getNotifications).toHaveBeenCalledWith({ tag: "n-1" });
+    expect(earlier.close).toHaveBeenCalled();
+    expect(sw.self.registration.showNotification).toHaveBeenCalledOnce();
   });
 
   it("never keeps a link to another site", async () => {
