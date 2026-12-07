@@ -5,15 +5,16 @@ import { schoolBranding, type PublicSchool } from "@/lib/school";
  * The first-load screen (docs/design/nav-bar.md §2b): the school's colour, its logo and name, shown while the nav
  * bar reads who the person is. It is the nav bar's Suspense fallback in the root layout, so it only ever shows on a
  * full page load: moving between pages keeps the bar, and the page's own skeleton (loading.tsx) shows instead.
- * Pure server markup and CSS, nothing to download first.
+ * Pure server markup and CSS, nothing to download first. Once the app has started it stays hidden (globals.css), even
+ * if a save or refresh shows the fallback again.
  */
-export function AppSplash({ school, label }: { school: PublicSchool | null; label: string }) {
+export function AppSplash({ school }: { school: PublicSchool | null }) {
   const logo = school ? schoolBranding(school).logo : null;
   const name = appNames(school).shortName;
   return (
     <div
-      role="status"
-      aria-label={label}
+      // Silent for screen readers: the page's own skeleton announces "Loading…"; two would say it twice.
+      aria-hidden="true"
       data-app-splash
       className="fixed inset-0 z-[150] flex flex-col items-center justify-center gap-5 bg-brand text-brand-foreground"
     >

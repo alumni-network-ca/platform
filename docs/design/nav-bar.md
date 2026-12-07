@@ -188,7 +188,7 @@ draws its own bar.
 
 Not on the design canvas; added for the installed app (Dec 2026).
 
-- **First load:** while the bar reads who the person is, a splash fills the screen instead of a blank white page: the school's nav bar colour, its logo (or its first letter), its short name and a small sweeping bar. It is the bar's Suspense fallback in the root layout, so it shows only on a full page load and is announced as "Loading…" (`role="status"`). Motion stops for reduced-motion users.
+- **First load:** while the bar reads who the person is, a splash fills the screen instead of a blank white page: the school's nav bar colour, its logo (or its first letter), its short name and a small sweeping bar. It is the bar's Suspense fallback in the root layout, so it shows only on a full page load, and never again once the app has started (a save that re-renders the bar must not cover the page). It is hidden from screen readers: the page's skeleton announces "Loading…". Motion stops for reduced-motion users.
 - **Moving between pages:** the bar stays; the page shows its skeleton (`loading.tsx`) at once and fills in when its data arrives. Pages that can answer "not found" (the school page, one post, one event) have none: a skeleton streams the page before it decides, and the 404 status would become a 200.
 
 ## 3. Dropdown

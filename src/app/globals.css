@@ -331,6 +331,11 @@ html.ios-app .install-card {
 }
 
 /* The first-load screen (components/AppSplash.tsx): the logo breathes and a short bar sweeps across. */
+/* Only before the app has started: a save or refresh can re-render the bar's Suspense fallback, and the splash
+   must not cover the page then (components/AppViewport.tsx sets data-booted). */
+html[data-booted] [data-app-splash] {
+  display: none;
+}
 .app-splash-pulse {
   animation: app-splash-pulse 1.6s ease-in-out infinite;
 }
