@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Form from "next/form";
 import Link from "next/link";
 import { AVATAR_TINTS } from "@/config/ui";
@@ -235,8 +236,8 @@ export default async function HomePage({
             {offers.length > 0 && (
               <Collapsible title={t.openTo} count={offers.length}>
                 <ul aria-label={t.openTo} className="flex flex-wrap gap-2">
-                  {offers.map((o) => (
-                    <li key={o.key}>
+                  {offers.map((o, i) => (
+                    <li key={o.key} style={{ "--i": i } as CSSProperties}>
                       <Link
                         className="inline-flex rounded-full border border-input bg-card px-3 py-[7px] text-sm font-bold text-foreground outline-none hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/45"
                         href={`/directory?offer=${encodeURIComponent(o.key)}`}

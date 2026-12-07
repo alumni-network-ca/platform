@@ -167,7 +167,8 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   the orientation (always right) and adds `ios-app` to `<html>`, rerun on `resize`, `pageshow` and 300ms after
   `orientationchange`. Under `.ios-app` the page starts at the screen's top (viewport-fit=cover), so the tab bar
   takes `top: calc(var(--app-screen-h) - 56px - gap)` and the cards `top: var(--app-screen-h)` with
-  `translate: 0 calc(-100% - gap)`. Stacking: tab bar 90 < floating cards 95 < top bar 100 < dialogs 200.
+  `translate: 0 calc(-100% - gap)`. The body is at least `--app-screen-h` tall, so a short page (an empty
+  notifications list) is laid out like a long one; that case put the bar out of place before. Stacking: tab bar 90 < floating cards 95 < top bar 100 < dialogs 200.
 - A `?viewport` debug readout (display mode, screen, window, safe-area insets, `--app-screen-h`) helps check the fit
   on a real phone. It is off unless asked for and never shows personal data.
 - Standalone only: `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%` and no zoom, so

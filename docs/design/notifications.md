@@ -35,7 +35,9 @@ spec is the source of truth until the canvas gets one. It reuses the canvas's na
   types), with two switches, **Email** and **Push**, under column heads. A type without an email shows "—" in the
   Email column. Push switches apply to all of the person's devices (and to devices added later), so they stay
   usable with none yet. In-app notifications are always on; the line under the title says
-  so. Each switch is a `role="switch"` named "{type}: email" / "{type}: push". On phones the row keeps the label
+  so. Each switch is a `role="switch"` named "{type}: email" / "{type}: push". It is the system's own switch on
+  an iPhone (`<input type="checkbox" switch>`, `components/ui/switch.tsx`) in the school's colour, and a same-size
+  look-alike elsewhere (Gab, 2026-12-06: the native one feels better). On phones the row keeps the label
   on the left and the two switches on the right, column heads above them.
 - **Unsubscribe page, `/email/unsubscribe/{token}/{type}`** (from an email's footer): no sign-in needed. "Stop
   emails about {type}?" + "Stop these emails"; once done: "You won't get these emails any more. You'll still see
