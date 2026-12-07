@@ -127,6 +127,9 @@ export const translations = {
         post_published: "School news and fundraisers",
         event_pending: "Events waiting for your review",
         access_received: "Sign-ups waiting for review",
+        message_received: "New messages",
+        message_request: "Message requests",
+        message_report: "Reported messages",
       },
     },
     // "Stop these emails" from a notification email (ADR 0025 amendment): no sign-in needed.
@@ -1647,6 +1650,9 @@ export const translations = {
         post_published: "Nouvelles et collectes de l’école",
         event_pending: "Événements en attente de votre approbation",
         access_received: "Inscriptions en attente d’examen",
+        message_received: "Nouveaux messages",
+        message_request: "Demandes de message",
+        message_report: "Messages signalés",
       },
     },
     unsubscribe: {

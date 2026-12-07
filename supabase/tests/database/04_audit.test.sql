@@ -344,6 +344,15 @@ select set_eq(
     'unread_notification_count', 'mark_notifications_read', 'set_notification_push', 'set_notification_email',
     'my_notification_settings',
     'save_push_subscription', 'remove_push_subscription',
+    -- messages (ADR 0026), tested in 21_messages.test.sql. Audited: the school's switches, staff groups, staff
+    -- removing a member, report decisions. Not audited: a person's own conversations, settings, blocks and reports.
+    'set_school_messages', 'create_group', 'remove_group_member', 'decide_message_report',
+    'my_message_settings', 'set_message_settings', 'platform_school_messages', 'start_school_conversation',
+    'start_direct', 'answer_message_request', 'messageable_people', 'messageable_group_source', 'add_group_members',
+    'update_group', 'set_group_admin', 'leave_group', 'group_members', 'list_conversations', 'get_conversation',
+    'get_messages', 'unread_conversation_count', 'send_message', 'edit_message', 'delete_message',
+    'mark_conversation_read', 'mute_conversation', 'block_user', 'my_blocks', 'report_message', 'message_reports_queue',
+    'can_listen',
     -- a fundraising click is recorded in post_link_clicks (once per person, post and day), not the audit log
     'record_post_click',
     -- RLS helpers used inside policies (and by search_directory, which runs as the caller)

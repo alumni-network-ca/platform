@@ -27,6 +27,8 @@ export default async function Notifications() {
     .from("notifications")
     .select("id, type, title, body, visible_at, read_at")
     .eq("institution_id", school.id)
+    // Messages have their own unread count on the Messages button, not the bell (ADR 0026).
+    .not("type", "in", "(message_received,message_request)")
     .order("visible_at", { ascending: false })
     .limit(LIMIT);
   if (error) throw new Error(`Could not load the notifications: ${error.message}`);

@@ -1,7 +1,6 @@
 # 0026: Messages — chats and group chats between alumni and the school
 
-- **Status:** Proposed; Gab answered the open questions on 2026-12-06 (§Answers). Needs Noah's approval (DEC-18): it
-  stores message content and changes ADR 0006 · **Date:**
+- **Status:** Accepted (Noah, DEC-18, 2026-12-07, with Gab's answers of 2026-12-06 in §Answers) · **Date:**
   2026-12-06 · **Related:** EPIC-MSG (MSG-01 … MSG-11), [0005](0005-authorization-model.md),
   [0006](0006-contact-channels.md), [0021](0021-school-features.md), [0024](0024-service-worker.md),
   [0025](0025-notifications.md), FUT-11
@@ -134,9 +133,8 @@ Constraints:
   - **Messages**: the school inbox and groups run by staff.
   - **Messages between alumni**: direct messages and groups started by alumni (only available while Messages is on).
 - Stored as `institutions.messages_enabled` and `institutions.alumni_messages_enabled`, changed through
-  `update_school_settings` (permission `school.settings`, `aal2`) for school admins and
-  `platform_set_school_messages` (`is_system_admin()`) for platform admins; both write a `school.messages_updated`
-  audit row that the school's admins see, and the switches are part of
+  one function, `set_school_messages`, open to holders of `settings.manage` and to platform admins; it writes a
+  `school.messages_updated` audit row that the school's admins see, and the switches are part of
   the cached school config (ADR 0018), so the nav and screens follow on the next request.
 - **The database enforces it:** every messaging RPC refuses when its switch is off, and RLS hides conversations of
   a kind the school has turned off. The Realtime channel policy checks it too.
@@ -170,3 +168,21 @@ Constraints:
    account erases that person's message text at the school; reports are kept 1 year after they are decided.
 5. **Default contact choice:** Nobody, and each alumnus chooses (Law 25 s. 9.1).
 6. **Platform admins can turn messaging on and off too**, alongside the school's admins (§Per school).
+
+## As built (MSG-01, 2026-12-07)
+
+Where the first build differs from the text above:
+
+- **Reads go through functions, not table policies.** No messaging table is granted to clients at all; every read
+  (`list_conversations`, `get_conversation`, `get_messages`, `group_members`, `message_reports_queue`) is a
+  `security definer` function that runs the same membership, switch, block and contact checks as the writes. RLS is
+  on with no policy, so a direct table read returns nothing. Same guarantee, one place to check.
+- **One switch function** (`set_school_messages`) for school admins and platform admins, instead of extending
+  `update_school_settings` plus a console-only function.
+- **Staff MFA** is enforced where it already is for every staff action (the app's session check), not by a new
+  `aal2` test inside these functions, like the other staff RPCs.
+- **Realtime:** the channel policy and the broadcasts are installed only where Realtime's own tables exist (hosted
+  projects). The local stack and CI keep Realtime off, so pages there refetch instead (on focus and every 15 s).
+- **Auditing:** the school's switches, groups created by staff, staff removing a member and report decisions are
+  audited. Messages themselves are not (the audit log would otherwise hold who wrote to whom, every time).
+
