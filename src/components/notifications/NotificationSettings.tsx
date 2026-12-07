@@ -234,10 +234,11 @@ export function NotificationSettings({
                 <li key={device.id} className="flex items-center gap-3 py-3">
                   <Smartphone size={20} aria-hidden className="shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">
+                    {/* The pill moves under the name as a whole when the row is narrow; it never splits. */}
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
                       {name}
                       {device.id === mine && (
-                        <span className="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-xs font-bold text-info">
+                        <span className="shrink-0 rounded-full bg-info-soft px-2 py-0.5 text-xs font-bold whitespace-nowrap text-info">
                           {s.thisDevice}
                         </span>
                       )}
