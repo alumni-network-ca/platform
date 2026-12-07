@@ -95,6 +95,8 @@ select is((select count(*)::int from public.notifications where user_id = pg_tem
   1, 'the reviewer, who answers the school inbox, is notified');
 select is((select title from public.notifications where user_id = pg_temp.u('04') and type = 'message_received'),
   'New message to the school', 'without the sender''s name or the text');
+select is((select body from public.notifications where user_id = pg_temp.u('04') and type = 'message_received'),
+  'From an alumnus', 'the text says who it is from, without a name');
 select pg_temp.login(pg_temp.u('04'));
 select is((select unread from public.list_conversations('aaaaaaaa-0000-4000-8000-000000000001', 'school')
            where id = pg_temp.id('school-02')), 1, 'the school inbox shows it unread');
@@ -113,7 +115,9 @@ select is((select sent_as_school from public.get_messages(pg_temp.id('school-02'
 select is(public.unread_conversation_count('aaaaaaaa-0000-4000-8000-000000000001'), 0, 'answering reads it');
 reset role;
 select is((select title from public.notifications where user_id = pg_temp.u('02') and type = 'message_received'),
-  'New message from Herzliah High School', 'the alumnus is notified that the school answered');
+  'New message', 'the title leaves the school out: iOS already shows the app''s name');
+select is((select body from public.notifications where user_id = pg_temp.u('02') and type = 'message_received'),
+  'From the alumni office', 'the alumnus is notified that the school answered');
 select pg_temp.login(pg_temp.u('02'));
 select ok((select sender_name not like '% %' from public.get_messages(pg_temp.id('school-02')) where id = pg_temp.id('m2')),
   'and sees only the staff member''s first name');
@@ -207,7 +211,9 @@ select lives_ok($$ select public.send_message(pg_temp.id('group'), 'Welcome ever
 reset role;
 select ok((select count(*) = 1 from public.audit_log where action = 'messages.group_created'), 'staff groups are audited');
 select is((select title from public.notifications where user_id = pg_temp.u('02') and subject_id = pg_temp.id('group')),
-  'New message in Class of 1988', 'a school group is named in its notification');
+  'New message', 'a group message has the plain title');
+select is((select body from public.notifications where user_id = pg_temp.u('02') and subject_id = pg_temp.id('group')),
+  'In Class of 1988', 'a school group is named in its notification');
 select pg_temp.login(pg_temp.u('15'));
 select throws_ok($$ select public.send_message(pg_temp.id('group'), 'Thanks') $$, '42501', null,
   'members don''t, in an announcements-only group');
@@ -231,7 +237,9 @@ select is((select member_count from public.get_conversation(pg_temp.id('alumni-g
 select public.send_message(pg_temp.id('alumni-group'), 'Game on Sunday?');
 reset role;
 select is((select title from public.notifications where user_id = pg_temp.u('15') and subject_id = pg_temp.id('alumni-group')),
-  'New message in a group', 'an alumni group isn''t named on the lock screen');
+  'New message', 'an alumni group has the plain title');
+select is((select body from public.notifications where user_id = pg_temp.u('15') and subject_id = pg_temp.id('alumni-group')),
+  'In a group', 'an alumni group isn''t named on the lock screen');
 select pg_temp.login(pg_temp.u('01'));
 select throws_ok($$ select * from public.get_messages(pg_temp.id('alumni-group')) $$, '42501', null,
   'staff can''t read an alumni group they are not in');
@@ -307,6 +315,16 @@ set local role service_role;
 select ok(public.purge_messages() >= 1, 'a conversation idle for 2 years is deleted');
 reset role;
 select is((select count(*)::int from public.conversations where id = pg_temp.id('alumni-group')), 0, 'with its messages');
+
+-- The wording on a lock screen: who it is from stays when several are grouped, in both languages.
+select is((select body from public.message_notification_text('message_received', 'en', 'from_school', 'Herzliah', 12)),
+  '12 new messages from the alumni office', 'grouped messages still say who they are from');
+select is((select title from public.message_notification_text('message_received', 'fr', 'from_school', 'Herzliah', 1)),
+  'Nouveau message', 'in French too');
+select is((select body from public.message_notification_text('message_received', 'fr', 'from_school', 'Herzliah', 1)),
+  'Du bureau des anciens', 'from the alumni office, in French');
+select is((select body from public.message_notification_text('message_received', 'en', 'staff_group', 'Class of 1988', 3)),
+  '3 new messages in Class of 1988', 'a grouped school-group message keeps the group''s name');
 
 select * from finish();
 rollback;
