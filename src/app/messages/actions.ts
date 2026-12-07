@@ -6,6 +6,7 @@ import { refreshSchoolConfig } from "@/lib/tenant/config";
 import { requireMessages } from "@/lib/messages/server";
 import { errorKey, type MessageContact, type MessageRow } from "@/lib/messages/format";
 import { requireStaff } from "@/lib/auth/staff";
+import { pushNow } from "@/lib/push/now";
 
 // Messages (ADR 0026). Each action runs as the signed-in person: the database functions check the school's
 // switches, their membership, the conversation, blocks and contact choices on every call.
@@ -63,7 +64,12 @@ export async function sendMessage(conversation: string, body: string) {
   if (!isUuid(conversation) || typeof body !== "string")
     return { ok: false, error: "failed" } as const;
   if (body.trim().length > 4000) return { ok: false, error: "tooLong" } as const;
-  return rpc((supabase) => supabase.rpc("send_message", { p_conv: conversation, p_body: body }));
+  const result = await rpc((supabase) =>
+    supabase.rpc("send_message", { p_conv: conversation, p_body: body }),
+  );
+  // send_message wrote the others' notifications: push them now, not at the next sweep.
+  if (result.ok) pushNow("a message");
+  return result;
 }
 
 export async function editMessage(message: string, body: string) {
@@ -78,12 +84,15 @@ export async function deleteMessage(message: string) {
 
 export async function reportMessage(message: string, reason: string) {
   if (!isUuid(message)) return { ok: false, error: "failed" } as const;
-  return rpc((supabase) =>
+  const result = await rpc((supabase) =>
     supabase.rpc("report_message", {
       p_message: message,
       p_reason: String(reason ?? "").slice(0, 500),
     }),
   );
+  // The moderators' "message reported" notifications.
+  if (result.ok) pushNow("a report");
+  return result;
 }
 
 export async function answerRequest(conversation: string, accept: boolean) {
