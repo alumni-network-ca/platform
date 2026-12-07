@@ -247,6 +247,6 @@ items:
     labels: [type:decision, area:db, P1, needs-noah]
     adr: "0026"
     milestone: M2
-    summary: The platform would store message content for the first time (ADR 0006 said it never would). Approve the scope, permissions, retention and per-school switches in ADR 0026, and its five open questions.
+    summary: The platform would store message content for the first time (ADR 0006 said it never would). Approve ADR 0026 with Gab's answers of 2026-12-06 - everything in one version, reviewers answer the school inbox but don't moderate, "Seen" in direct and school chats (can be turned off), 2-year retention and erasure on profile deletion, Nobody as the default contact choice, and both school and platform admins can switch messaging on or off.
     ac:
       - Approved (or amended); ADR 0026 is Accepted and EPIC-MSG can start.

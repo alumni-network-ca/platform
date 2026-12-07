@@ -58,6 +58,8 @@ namespace). Nothing here is built before DEC-18 is approved.
 - **Loading:** the newest 50 messages, older ones as you scroll up ("Loading earlier messages"). New messages arrive
   live; if you are scrolled up, a "New messages ↓" pill instead of jumping.
 - **Sending state:** the bubble shows at once, faded, then solid when saved; on failure "Not sent · Retry".
+- **Seen:** in direct and school conversations, "Seen" in small muted text under my latest message the other side
+  has read (for the school: any staff member with the inbox), when both of us have it on (§6a). Not in groups.
 
 ## 4. New group (staff, or alumni where allowed)
 
@@ -81,6 +83,8 @@ namespace). Nothing here is built before DEC-18 is approved.
     the school."
   - **Only the school**: "The school can message you and add you to its groups."
   - **The school and alumni**: "Alumni can send you a message request, and the school can message you."
+- **"Show when I've seen messages"** switch (on by default): in direct and school conversations, the other side sees
+  "Seen" under the last message you read. Off: you don't send it and don't see others'. Never in groups.
 - Below: **Blocked people** with "Unblock".
 - **First visit to Messages:** a card above the inbox, "Can people message you?", with the same three choices and
   "Save". It shows until the person saves a choice (even keeping Nobody), then never again.
@@ -93,6 +97,8 @@ namespace). Nothing here is built before DEC-18 is approved.
   - **Messages**: "Alumni can message the school, and staff can run group chats."
   - **Messages between alumni**: "Alumni who allow it can message each other and start groups." Disabled, with
     "Turn on Messages first", while Messages is off.
+- **Platform console** (school page, beside Features): the same two switches for platform admins, with the same
+  confirmation. A change there shows in the school's audit log.
 - Turning a switch off asks first: "Alumni will no longer see Messages. Conversations are kept and come back if you
   turn it on again." [Cancel] [Turn off].
 - While Messages is off: no Messages button in the nav, no "Message" or "Message the school" buttons, and
