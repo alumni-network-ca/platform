@@ -6,6 +6,8 @@ import { schoolUrl } from "@/lib/tenant/address";
 import { getOrigin } from "@/lib/tenant/server";
 import { StaffPanel, type Invitation, type StaffMember } from "./StaffPanel";
 import { FeaturesForm } from "./FeaturesForm";
+import { saveConsoleMessages } from "./actions";
+import { MessagesSwitches } from "@/components/messages/MessagesSwitches";
 import { FEATURES, hasFeature } from "@/lib/tenant/features";
 import { translations } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
@@ -31,7 +33,7 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
     .maybeSingle();
   if (!school) notFound();
 
-  const [summaries, staffList, invitations, created, admins] = await Promise.all([
+  const [summaries, staffList, invitations, created, admins, messages] = await Promise.all([
     supabase.rpc("platform_school_summaries"),
     supabase.rpc("platform_school_staff", { p_inst: school.id }),
     supabase
@@ -46,6 +48,7 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
       .eq("action", "school.created")
       .maybeSingle(),
     supabase.rpc("platform_admin_emails"),
+    supabase.rpc("platform_school_messages", { p_inst: school.id }),
   ]);
   const counts = summaries.data?.find((s) => s.id === school.id);
   const creator = admins.data?.find((a) => a.user_id === created.data?.actor_user_id)?.email;
@@ -77,7 +80,9 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
   const suspended = school.status === "suspended";
   const features = { features: school.features as SchoolFeatures };
   const enabled = FEATURES.filter((key) => hasFeature(features, key));
-  const tf = translations[await getServerLocale()].consoleFeatures;
+  const locale = await getServerLocale();
+  const tf = translations[locale].consoleFeatures;
+  const tm = translations[locale].messages;
 
   return (
     <>
@@ -140,6 +145,19 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
           <h2>{tf.title}</h2>
           <p className={ui.fieldHint}>{tf.intro}</p>
           <FeaturesForm slug={school.slug} enabled={enabled} t={tf} />
+        </section>
+        <section className={ui.panel}>
+          <h2>{tm.switches.title}</h2>
+          <p className={ui.fieldHint}>{tm.switches.intro}</p>
+          <MessagesSwitches
+            initial={{
+              messages: !!messages.data?.[0]?.messages_enabled,
+              alumni: !!messages.data?.[0]?.alumni_messages_enabled,
+            }}
+            save={saveConsoleMessages.bind(null, school.slug)}
+            t={tm.switches}
+            cancel={tm.cancel}
+          />
         </section>
         <section className={ui.panel}>
           <h2>Support and status</h2>

@@ -464,3 +464,19 @@ html[data-booted] [data-app-splash] {
     translate: 14px 0;
   }
 }
+
+/* The conversation's composer (docs/design/messages.md §3) stays at the bottom of the screen, above the phone tab
+   bar; while typing the tab bar hides, so it drops onto the keyboard. */
+.composer-dock {
+  bottom: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+@media (max-width: 720px) {
+  body:has([data-tab-bar]) .composer-dock {
+    bottom: calc(max(10px, env(safe-area-inset-bottom) - 14px) + 62px);
+    padding-bottom: 8px;
+  }
+  body:has([data-tab-bar]) .composer-dock:focus-within {
+    bottom: 0;
+  }
+}

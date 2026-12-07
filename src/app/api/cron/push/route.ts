@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { deliverPush } from "@/lib/push/outbox";
 
 // The push sweeper (NOTIF-03, ADR 0025): sends what the immediate send missed and what came due (reminders),
-// retries failures with backoff, and applies retention (notifications 90 days, pushes 30 days). Called by the
+// retries failures with backoff, and applies retention (notifications 90 days, pushes 30 days; messages: idle
+// conversations after 2 years and decided reports after 1, ADR 0026). Called by the
 // scheduler with `Authorization: Bearer <CRON_SECRET>`, like /api/cron/email.
 export const dynamic = "force-dynamic";
 
@@ -20,5 +21,7 @@ export async function GET(request: Request) {
   const result = await deliverPush({ limit: PUSH_SWEEP_BATCH });
   const { error } = await createAdminClient().rpc("purge_notifications");
   if (error) console.error(`[push] retention purge failed: ${error.code}`);
+  const messages = await createAdminClient().rpc("purge_messages");
+  if (messages.error) console.error(`[messages] retention purge failed: ${messages.error.code}`);
   return Response.json(result);
 }

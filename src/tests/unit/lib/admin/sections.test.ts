@@ -21,4 +21,13 @@ describe("school console navigation", () => {
     expect(sections[1]?.badge).toBe(7);
   });
   it("gives alumni no sections", () => expect(adminSections(() => false, 9)).toEqual([]));
+  it("lists reported messages for moderators only while the school has messages on", () => {
+    expect(adminSections(() => true, 0).some((s) => s.key === "messageReports")).toBe(false);
+    const sections = adminSections(() => true, 0, 2);
+    expect(sections.find((s) => s.key === "messageReports")?.badge).toBe(2);
+    const reviewer = new Set(["metrics.read", "messages.school"]);
+    expect(adminSections((key) => reviewer.has(key), 0, 2).map((s) => s.key)).toEqual([
+      "dashboard",
+    ]);
+  });
 });

@@ -16,6 +16,9 @@ export const NOTIFICATION_TYPES: readonly NotificationType[] = [
   "post_published",
   "event_pending",
   "access_received",
+  "message_received",
+  "message_request",
+  "message_report",
 ];
 
 /**
@@ -25,10 +28,18 @@ export const NOTIFICATION_TYPES: readonly NotificationType[] = [
 export function typesFor(who: {
   alumnus: boolean;
   permissions: readonly string[];
+  /** The school's message switches (ADR 0026); message types only show while messages are on. */
+  messages?: { enabled: boolean; alumni: boolean };
 }): NotificationType[] {
   const manages = who.permissions.includes("events.manage");
   return NOTIFICATION_TYPES.filter((type) => {
     switch (type) {
+      case "message_received":
+        return !!who.messages?.enabled;
+      case "message_request":
+        return !!who.messages?.alumni && who.alumnus;
+      case "message_report":
+        return !!who.messages?.enabled && who.permissions.includes("messages.moderate");
       case "event_pending":
         return manages;
       case "access_received":
