@@ -480,3 +480,62 @@ html[data-booted] [data-app-splash] {
     bottom: 0;
   }
 }
+
+/* Message bubbles, like Messages on an iPhone (docs/design/messages.md §3). The last bubble of a run has a tail:
+   a corner of the bubble's colour, trimmed by a curve of the page colour. */
+.bubble-tail::before,
+.bubble-tail::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 20px;
+}
+.bubble-tail::before {
+  width: 20px;
+  background: inherit;
+}
+.bubble-tail::after {
+  width: 26px;
+  background: var(--color-background);
+}
+.bubble-tail[data-side="mine"]::before {
+  right: -7px;
+  border-bottom-left-radius: 16px 14px;
+}
+.bubble-tail[data-side="mine"]::after {
+  right: -26px;
+  border-bottom-left-radius: 10px;
+}
+.bubble-tail[data-side="theirs"]::before {
+  left: -7px;
+  border-bottom-right-radius: 16px 14px;
+}
+.bubble-tail[data-side="theirs"]::after {
+  left: -26px;
+  border-bottom-right-radius: 10px;
+}
+
+/* Phones: swiping the thread left slides my bubbles over and brings each message's time in from the right edge;
+   letting go slides them back (spec §3). --reveal is set while the finger moves. */
+.thread {
+  --reveal: 0px;
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+.thread-shift,
+.thread-time {
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.thread[data-dragging] :is(.thread-shift, .thread-time) {
+  transition: none;
+}
+.thread-shift {
+  translate: var(--reveal) 0;
+}
+.thread-time {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 1;
+  translate: calc(100% + var(--reveal)) -50%;
+}

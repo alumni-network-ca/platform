@@ -80,18 +80,23 @@ describe("messages format", () => {
     expect(errorKey(undefined)).toBe("failed");
   });
 
-  it("orders the thread, with day separators and runs per sender", () => {
+  it("orders the thread, with day and time headings and runs per sender", () => {
     const rows = [
       row("3", "2026-12-07T15:01:00Z", { sender_id: "b", sender_name: "Avi" }),
       row("1", "2026-12-06T15:00:00Z"),
       row("2", "2026-12-07T15:00:00Z"),
       row("4", "2026-12-07T15:02:00Z", { sender_id: "b", sender_name: "Avi" }),
+      row("5", "2026-12-07T15:20:00Z", { sender_id: "b", sender_name: "Avi" }),
     ];
-    expect(thread(rows).map((r) => [r.message.id, r.newDay, r.startsRun])).toEqual([
-      ["1", true, true],
-      ["2", true, true],
-      ["3", false, true],
-      ["4", false, false],
+    expect(
+      thread(rows).map((r) => [r.message.id, r.newDay, r.timeBreak, r.startsRun, r.endsRun]),
+    ).toEqual([
+      ["1", true, true, true, true],
+      ["2", true, true, true, true],
+      ["3", false, false, true, false],
+      ["4", false, false, false, true],
+      // 18 minutes later: a time heading, so a new run although the sender is the same.
+      ["5", false, true, true, true],
     ]);
   });
 

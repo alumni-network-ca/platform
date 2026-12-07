@@ -57,6 +57,8 @@ import { ActionsMenu, type MenuAction } from "./ActionsMenu";
 // action is checked again by the database.
 
 const PAGE = 50;
+/** How far a swipe slides the bubbles to show the times. */
+const REVEAL_PX = 64;
 const EDIT_WINDOW_MS = 15 * 60_000;
 
 type Outgoing = { key: string; body: string; failed: boolean };
@@ -71,14 +73,12 @@ type Dialog =
 export function Conversation({
   header: initialHeader,
   initial,
-  school,
   logo,
   locale,
   t,
 }: {
   header: ConversationHeader;
   initial: MessageRow[];
-  school: string;
   logo: string | null;
   locale: Locale;
   t: MessagesStrings;
@@ -193,6 +193,42 @@ export function Conversation({
     setError(null);
     await refresh();
     setOutgoing((list) => list.filter((o) => o.key !== key));
+  };
+
+  // Phones: swiping the thread left brings in each message's time (spec §3). The offset goes straight to a CSS
+  // variable, so a swipe re-renders nothing.
+  const threadRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; horizontal: boolean | null } | null>(null);
+  const swipe = {
+    start: (event: React.TouchEvent) => {
+      const touch = event.touches[0];
+      if (touch && event.touches.length === 1)
+        drag.current = { x: touch.clientX, y: touch.clientY, horizontal: null };
+    },
+    move: (event: React.TouchEvent) => {
+      const touch = event.touches[0];
+      const start = drag.current;
+      const el = threadRef.current;
+      if (!touch || !start || !el) return;
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (start.horizontal === null && Math.max(Math.abs(dx), Math.abs(dy)) > 8) {
+        start.horizontal = Math.abs(dx) > Math.abs(dy);
+        if (start.horizontal) el.dataset.dragging = "";
+      }
+      if (!start.horizontal) return;
+      // Follows the finger up to the times' width, then resists.
+      const pull = Math.min(0, dx);
+      const reveal = pull > -REVEAL_PX ? pull : -REVEAL_PX + (pull + REVEAL_PX) / 4;
+      el.style.setProperty("--reveal", `${reveal}px`);
+    },
+    end: () => {
+      const el = threadRef.current;
+      drag.current = null;
+      if (!el) return;
+      delete el.dataset.dragging;
+      el.style.setProperty("--reveal", "0px");
+    },
   };
 
   const ordered = thread(messages);
@@ -366,34 +402,50 @@ export function Conversation({
         </div>
       )}
 
-      <div role="log" aria-live="off" aria-label={t.log}>
-        <ol className="flex flex-col gap-1 py-4">
-          {ordered.map(({ message: m, newDay, startsRun }) => (
+      <div
+        ref={threadRef}
+        role="log"
+        aria-live="off"
+        aria-label={t.log}
+        className="thread"
+        onTouchStart={swipe.start}
+        onTouchMove={swipe.move}
+        onTouchEnd={swipe.end}
+        onTouchCancel={swipe.end}
+      >
+        <ol className="flex flex-col py-4">
+          {ordered.map(({ message: m, newDay, timeBreak, startsRun, endsRun }) => (
             <Fragment key={m.id}>
-              {newDay && (
-                <li className="my-3 text-center text-xs font-semibold text-muted-foreground">
-                  {dayLabel(new Date(m.created_at), now, locale, t)}
+              {timeBreak && (
+                // Laptops: a heading at each new day or after a pause ("Today 14:02"). Phones: only the day; the
+                // times come in with a swipe.
+                <li
+                  className={cn(
+                    "mt-4 mb-1 text-center text-[11px] text-muted-foreground",
+                    !newDay && "pointer-coarse:hidden",
+                  )}
+                >
+                  <span className="font-semibold">
+                    {dayLabel(new Date(m.created_at), now, locale, t)}
+                  </span>
+                  <span className="pointer-coarse:hidden">
+                    {" "}
+                    {timeLabel(new Date(m.created_at), locale)}
+                  </span>
                 </li>
               )}
               {m.system_event ? (
-                <li className="my-1 text-center text-xs text-muted-foreground">
+                <li className="my-2 text-center text-[11px] text-muted-foreground">
                   {systemLine(m.system_event, m.system_user_name, t)}
                 </li>
               ) : (
                 <Bubble
                   message={m}
                   ours={ours(m)}
-                  showName={
-                    startsRun && !ours(m) && (isGroup || (header.as_staff && !m.sent_as_school))
-                  }
-                  byline={
-                    m.sent_as_school && (!m.mine || header.as_staff)
-                      ? format(t.fromSchool, { school, name: m.sender_name || "" }).replace(
-                          / · $/,
-                          "",
-                        )
-                      : null
-                  }
+                  // One-to-one conversations need no names (spec §3); groups name each run's sender.
+                  showName={isGroup && startsRun && !m.mine}
+                  startsRun={startsRun}
+                  tail={endsRun}
                   seen={seen === m.id}
                   editing={editing?.id === m.id ? editing.body : null}
                   onEditChange={(body) => setEditing({ id: m.id, body })}
@@ -413,32 +465,34 @@ export function Conversation({
               )}
             </Fragment>
           ))}
-          {outgoing.map((o) => (
-            <li key={o.key} className="flex flex-col items-end gap-1">
-              <div
-                className={cn(
-                  "max-w-[80%] rounded-2xl rounded-br-md bg-brand px-3.5 py-2 whitespace-pre-wrap break-words text-white",
-                  !o.failed && "opacity-60",
-                )}
-              >
-                {o.body}
+          {outgoing.map((o, index) => (
+            <li key={o.key} className="mt-0.5 flex flex-col items-end">
+              <div className="thread-shift flex max-w-[78%] justify-end sm:max-w-[65%]">
+                <div
+                  data-side="mine"
+                  className={cn(
+                    "relative min-w-0 rounded-[18px] bg-brand px-3 py-[7px] leading-snug whitespace-pre-wrap break-words text-white",
+                    index === outgoing.length - 1 && "bubble-tail",
+                    !o.failed && "opacity-60",
+                  )}
+                >
+                  {o.body}
+                </div>
               </div>
-              <span className="text-xs text-muted-foreground">
-                {o.failed ? (
-                  <>
-                    <span className="text-destructive">{t.notSent}</span> ·{" "}
-                    <button
-                      type="button"
-                      className="font-semibold underline"
-                      onClick={() => void send(o.body, o.key)}
-                    >
-                      {t.retry}
-                    </button>
-                  </>
-                ) : (
-                  t.sending
-                )}
-              </span>
+              {o.failed ? (
+                <span className="mt-0.5 px-1 text-[11px] text-muted-foreground">
+                  <span className="text-destructive">{t.notSent}</span> ·{" "}
+                  <button
+                    type="button"
+                    className="font-semibold underline"
+                    onClick={() => void send(o.body, o.key)}
+                  >
+                    {t.retry}
+                  </button>
+                </span>
+              ) : (
+                <span className="sr-only">{t.sending}</span>
+              )}
             </li>
           ))}
         </ol>
@@ -580,11 +634,14 @@ function Linked({ text }: { text: string }) {
   );
 }
 
+const LONG_PRESS_MS = 450;
+
 function Bubble({
   message: m,
   ours,
   showName,
-  byline,
+  startsRun,
+  tail,
   seen,
   editing,
   onEditChange,
@@ -597,7 +654,8 @@ function Bubble({
   message: MessageRow;
   ours: boolean;
   showName: boolean;
-  byline: string | null;
+  startsRun: boolean;
+  tail: boolean;
   seen: boolean;
   editing: string | null;
   onEditChange: (body: string) => void;
@@ -607,74 +665,140 @@ function Bubble({
   locale: Locale;
   t: MessagesStrings;
 }) {
+  const [menu, setMenu] = useState(false);
+  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
   const when = timeLabel(new Date(m.created_at), locale);
   const sender = m.mine ? t.group.you : m.sender_name || t.formerMember;
+  const hasMenu = actions.length > 0 && editing === null;
+
+  // Phones: a long press opens the message's menu, as in Messages. A move (scrolling, swiping) cancels it.
+  const cancelPress = () => {
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  const onPointerDown = (event: React.PointerEvent) => {
+    if (!hasMenu || event.pointerType !== "touch") return;
+    const { clientX: x, clientY: y } = event;
+    press.current = {
+      x,
+      y,
+      timer: window.setTimeout(() => {
+        press.current = null;
+        navigator.vibrate?.(10);
+        setMenu(true);
+      }, LONG_PRESS_MS),
+    };
+  };
+  const onPointerMove = (event: React.PointerEvent) => {
+    const start = press.current;
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) cancelPress();
+  };
+
   return (
     <li
       aria-label={`${sender}, ${when}`}
       className={cn(
-        "group flex flex-col gap-0.5",
+        "group flex flex-col",
         ours ? "items-end" : "items-start",
-        showName && "mt-2",
+        startsRun ? "mt-2" : "mt-0.5",
+        // An open menu sits above the bubbles that follow.
+        menu && "relative z-30",
       )}
     >
       {showName && (
-        <span className="px-1 text-xs font-semibold text-muted-foreground">
+        <span className="mb-0.5 px-3 text-[11px] text-muted-foreground">
           {m.sender_name || t.formerMember}
         </span>
       )}
       <div
         className={cn(
-          "flex max-w-[85%] items-center gap-1",
+          "relative flex w-full items-center gap-1",
           ours ? "flex-row-reverse" : "flex-row",
         )}
       >
-        {editing !== null ? (
-          <div className="flex w-[min(520px,80vw)] flex-col gap-2">
-            <Textarea
-              value={editing}
-              maxLength={MAX_MESSAGE}
-              aria-label={t.edit}
-              onChange={(event) => onEditChange(event.target.value)}
-              className="min-h-20"
-              autoFocus
-            />
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={onEditCancel}>
-                {t.cancel}
-              </Button>
-              <Button size="sm" onClick={onEditSave} disabled={!editing.trim()}>
-                {t.save}
-              </Button>
+        <div
+          className={cn(
+            "relative flex max-w-[78%] items-center gap-1 sm:max-w-[65%]",
+            ours ? "thread-shift flex-row-reverse" : "flex-row",
+          )}
+        >
+          {editing !== null ? (
+            <div className="flex w-[min(520px,80vw)] flex-col gap-2">
+              <Textarea
+                value={editing}
+                maxLength={MAX_MESSAGE}
+                aria-label={t.edit}
+                onChange={(event) => onEditChange(event.target.value)}
+                className="min-h-20"
+                autoFocus
+              />
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" size="sm" onClick={onEditCancel}>
+                  {t.cancel}
+                </Button>
+                <Button size="sm" onClick={onEditSave} disabled={!editing.trim()}>
+                  {t.save}
+                </Button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <div
-            className={cn(
-              "min-w-0 rounded-2xl px-3.5 py-2 whitespace-pre-wrap break-words",
-              ours ? "rounded-br-md bg-brand text-white" : "rounded-bl-md bg-muted text-foreground",
-              m.deleted && "bg-transparent italic text-muted-foreground ring-1 ring-border",
-            )}
-          >
-            {m.deleted ? t.deleted : <Linked text={m.body ?? ""} />}
-          </div>
-        )}
-        {actions.length > 0 && editing === null && (
-          <ActionsMenu
-            label={t.messageMenu}
-            icon={<Ellipsis size={16} aria-hidden />}
-            actions={actions}
-            align={ours ? "end" : "start"}
-            buttonClassName="size-8 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 sm:aria-expanded:opacity-100"
-          />
-        )}
+          ) : (
+            <div
+              data-side={ours ? "mine" : "theirs"}
+              // The exact time and sender on hover, where the headings group the times.
+              title={`${sender} · ${when}`}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={cancelPress}
+              onPointerCancel={cancelPress}
+              onContextMenu={(event) => {
+                if (!hasMenu) return;
+                event.preventDefault();
+                setMenu(true);
+              }}
+              className={cn(
+                "relative min-w-0 rounded-[18px] px-3 py-[7px] leading-snug whitespace-pre-wrap break-words transition-transform",
+                ours ? "bg-brand text-white" : "bg-[#e9e9eb] text-foreground",
+                tail && !m.deleted && "bubble-tail",
+                m.deleted && "bg-transparent text-muted-foreground italic ring-1 ring-border",
+                menu && "scale-[0.97]",
+              )}
+            >
+              {m.deleted ? t.deleted : <Linked text={m.body ?? ""} />}
+            </div>
+          )}
+          {hasMenu && (
+            <ActionsMenu
+              label={t.messageMenu}
+              icon={<Ellipsis size={16} aria-hidden />}
+              actions={actions}
+              align={ours ? "end" : "start"}
+              open={menu}
+              onOpenChange={setMenu}
+              // Phones: the menu opens under the bubble, on its side, so it stays on screen.
+              className={cn(
+                "pointer-coarse:absolute pointer-coarse:top-full pointer-coarse:mt-1",
+                ours ? "pointer-coarse:right-0" : "pointer-coarse:left-0",
+              )}
+              // Laptops: the button shows on hover or focus. Phones: a long press; the button stays for screen
+              // readers only.
+              buttonClassName="size-8 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:sr-only"
+            />
+          )}
+        </div>
+        <span
+          aria-hidden
+          className="thread-time px-2 text-[11px] text-muted-foreground tabular-nums pointer-fine:hidden"
+        >
+          {when}
+        </span>
       </div>
-      <span className="px-1 text-[11px] text-muted-foreground tabular-nums">
-        {byline && <>{byline} · </>}
-        {when}
-        {m.edited_at && !m.deleted && <> · {t.edited}</>}
-        {seen && <> · {t.seen}</>}
-      </span>
+      {(seen || (m.edited_at && !m.deleted)) && (
+        <span className="thread-shift mt-0.5 px-1 text-[11px] text-muted-foreground">
+          {m.edited_at && !m.deleted && t.edited}
+          {m.edited_at && !m.deleted && seen && " · "}
+          {seen && <span className="font-semibold">{t.seen}</span>}
+        </span>
+      )}
     </li>
   );
 }

@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { menuItem, menuPanel } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +25,8 @@ export function ActionsMenu({
   align = "end",
   className,
   buttonClassName,
+  open: controlled,
+  onOpenChange,
 }: {
   label: string;
   icon: ReactNode;
@@ -24,8 +34,20 @@ export function ActionsMenu({
   align?: "start" | "end";
   className?: string;
   buttonClassName?: string;
+  /** Opened from outside too (a long press on a message bubble); the button still toggles it. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = controlled ?? own;
+  const changed = useRef(onOpenChange);
+  useEffect(() => {
+    changed.current = onOpenChange;
+  });
+  const setOpen = useCallback((next: boolean) => {
+    setOwn(next);
+    changed.current?.(next);
+  }, []);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -42,7 +64,7 @@ export function ActionsMenu({
     };
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
-  }, [open]);
+  }, [open, setOpen]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const items = [...(panel.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
@@ -69,7 +91,7 @@ export function ActionsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(!open)}
         className={cn(
           "grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
           buttonClassName,
