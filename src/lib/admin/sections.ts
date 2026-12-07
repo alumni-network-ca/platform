@@ -1,4 +1,9 @@
-export function adminSections(can: (permission: string) => boolean, pending: number) {
+/** `reports` is the number of open message reports, or null while the school has messages off (ADR 0026). */
+export function adminSections(
+  can: (permission: string) => boolean,
+  pending: number,
+  reports: number | null = null,
+) {
   // TODO(FRS-04): freshness. TODO(EXP-01): exports.
   return (
     [
@@ -10,7 +15,15 @@ export function adminSections(can: (permission: string) => boolean, pending: num
       { key: "staff", href: "/admin/staff", permission: "staff.manage", badge: 0 },
       { key: "schoolPage", href: "/admin/school-page", permission: "settings.manage", badge: 0 },
       { key: "audit", href: "/admin/audit", permission: "audit.read", badge: 0 },
+      {
+        key: "messageReports",
+        href: "/admin/messages/reports",
+        permission: "messages.moderate",
+        badge: reports ?? 0,
+      },
       { key: "settings", href: "/admin/settings", permission: "settings.manage", badge: 0 },
     ] as const
-  ).filter((section) => can(section.permission));
+  ).filter(
+    (section) => can(section.permission) && (section.key !== "messageReports" || reports !== null),
+  );
 }

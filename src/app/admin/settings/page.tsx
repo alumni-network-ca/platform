@@ -10,13 +10,19 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { ui } from "@/components/admin/parts";
+import { MessagesSwitches } from "@/components/messages/MessagesSwitches";
+import { saveSchoolMessages } from "@/app/messages/actions";
+import { getServerTranslations } from "@/lib/i18n-server";
 export default async function Settings() {
   const { supabase, school } = await requireStaff("/admin/settings", "settings.manage");
   const { t } = await adminCopy();
+  const { t: all } = await getServerTranslations();
   const settings = await read(
     supabase
       .from("institutions")
-      .select("email_display_name,reply_to_email,default_locale,branding")
+      .select(
+        "email_display_name,reply_to_email,default_locale,branding,messages_enabled,alumni_messages_enabled",
+      )
       .eq("id", school.id)
       .single(),
   );
@@ -100,6 +106,19 @@ export default async function Settings() {
             </NativeSelect>
           </label>
         </ActionForm>
+      </section>
+      <section className={ui.panel}>
+        <h2>{all.messages.switches.title}</h2>
+        <p className={ui.fieldHint}>{all.messages.switches.intro}</p>
+        <MessagesSwitches
+          initial={{
+            messages: settings.messages_enabled,
+            alumni: settings.alumni_messages_enabled,
+          }}
+          save={saveSchoolMessages}
+          t={all.messages.switches}
+          cancel={all.messages.cancel}
+        />
       </section>
     </>
   );

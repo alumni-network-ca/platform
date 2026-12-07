@@ -81,6 +81,8 @@ export type NavModel = {
   signOutTo: string;
   /** The notifications bell (ADR 0025): members of this school only. */
   bell: { href: string; unread: number; label: string } | null;
+  /** Messages (ADR 0026): members of a school that turned messages on. */
+  messages: { href: string; unread: number; label: string } | null;
 };
 
 export type NavStrings = (typeof translations)[Locale]["nav"];
@@ -123,6 +125,8 @@ export type NavInput = {
   hasPosts?: boolean;
   /** Unread notifications here (ADR 0025); undefined for anyone who is not an active member. */
   unread?: number;
+  /** Conversations with unread messages (ADR 0026); undefined when messages are off or for non-members. */
+  messages?: number;
 };
 
 /** The person's nav role at this address (docs/design/nav-bar.md §1). */
@@ -518,6 +522,17 @@ export function navModel(input: NavInput): NavModel {
               ? // The name says what the badge shows ("9+"), so it holds the visible text (WCAG 2.5.3).
                 format(t.notificationsUnread, { count: input.unread > 9 ? "9+" : input.unread })
               : t.notifications,
+          }
+        : null,
+    messages:
+      (role === "alumnus" || role === "reviewer" || role === "school_admin") &&
+      input.messages !== undefined
+        ? {
+            href: "/messages",
+            unread: input.messages,
+            label: input.messages
+              ? format(t.messagesUnread, { count: input.messages > 9 ? "9+" : input.messages })
+              : t.messages,
           }
         : null,
   };

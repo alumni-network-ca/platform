@@ -34,6 +34,26 @@ describe("typesFor", () => {
       ["event_rsvp", "event_pending", "access_received"],
     );
   });
+  it("message types show only while the school has messages on (ADR 0026)", () => {
+    const off = typesFor({ alumnus: true, permissions: [] });
+    expect(off).not.toContain("message_received");
+    const schoolOnly = typesFor({
+      alumnus: true,
+      permissions: [],
+      messages: { enabled: true, alumni: false },
+    });
+    expect(schoolOnly).toContain("message_received");
+    expect(schoolOnly).not.toContain("message_request");
+    expect(
+      typesFor({ alumnus: true, permissions: [], messages: { enabled: true, alumni: true } }),
+    ).toContain("message_request");
+    const moderator = typesFor({
+      alumnus: false,
+      permissions: ["messages.moderate"],
+      messages: { enabled: true, alumni: true },
+    });
+    expect(moderator).toEqual(["message_received", "message_report"]);
+  });
   it("every type has a label in both languages", () => {
     for (const type of NOTIFICATION_TYPES) {
       expect(translations.en.notifications.types[type]).toBeTruthy();

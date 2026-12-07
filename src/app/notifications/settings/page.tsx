@@ -5,6 +5,7 @@ import { hasActiveProfile, isStaff } from "@/lib/auth/home";
 import { rolePermissions } from "@/lib/auth/permissions";
 import { getServerTranslations } from "@/lib/i18n-server";
 import { typesFor } from "@/lib/notifications/types";
+import { schoolConfig } from "@/lib/tenant/config";
 import { cn } from "@/lib/utils";
 import { frame, pageTitle } from "@/components/alumni/parts";
 import { NotificationSettings } from "@/components/notifications/NotificationSettings";
@@ -18,7 +19,12 @@ export default async function Settings() {
   const permissions = isStaff(state)
     ? await rolePermissions(school.id, state.membership!.role)
     : [];
-  const types = typesFor({ alumnus: hasActiveProfile(state), permissions });
+  const config = await schoolConfig(school.id);
+  const types = typesFor({
+    alumnus: hasActiveProfile(state),
+    permissions,
+    messages: config.messages,
+  });
   const [settings, devices] = await Promise.all([
     supabase.rpc("my_notification_settings", { p_inst: school.id }),
     supabase

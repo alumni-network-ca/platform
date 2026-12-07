@@ -1,6 +1,7 @@
-# Messages: chats and group chats between alumni and the school, and between alumni (ADR 0026, Proposed).
+# Messages: chats and group chats between alumni and the school, and between alumni (ADR 0026, Accepted).
 # Asked for by Gab on 2026-12-06; Gab answered the open questions the same day (all in one version, platform admins
-# can switch it too). Nothing here starts before DEC-18 is approved by Noah.
+# can switch it too). Noah approved DEC-18 on 2026-12-07; built the same week. MSG-10 stays open for the PIA and the
+# privacy notice text.
 defaults:
   milestone: M2
   assignee: Gderhy
@@ -10,6 +11,7 @@ defaults:
 items:
   - key: MSG-01
     title: "Messages data model, RLS and RPCs"
+    state: closed
     labels: [type:feature, area:db, P1]
     size: XL
     depends: [DEC-18]
@@ -26,6 +28,7 @@ items:
 
   - key: MSG-02
     title: "Live updates with Supabase Realtime (private channels under RLS)"
+    state: closed
     labels: [type:feature, area:db, P1]
     size: M
     depends: [MSG-01]
@@ -38,6 +41,7 @@ items:
 
   - key: MSG-03
     title: "Inbox and conversation screens"
+    state: closed
     labels: [type:feature, area:ui, P1]
     size: L
     depends: [MSG-01, MSG-02]
@@ -50,6 +54,7 @@ items:
 
   - key: MSG-04
     title: "School inbox for staff"
+    state: closed
     labels: [type:feature, area:admin, P1]
     size: M
     depends: [MSG-03]
@@ -61,6 +66,7 @@ items:
 
   - key: MSG-05
     title: "Messages entry in the nav bar with unread count"
+    state: closed
     labels: [type:feature, area:ui, P1]
     size: S
     depends: [MSG-03]
@@ -70,6 +76,7 @@ items:
 
   - key: MSG-06
     title: "Groups: create, members, announcements-only"
+    state: closed
     labels: [type:feature, area:ui, P1]
     size: L
     depends: [MSG-03]
@@ -79,6 +86,7 @@ items:
 
   - key: MSG-07
     title: "Alumni to alumni: direct messages, requests, block, who can message me"
+    state: closed
     labels: [type:feature, area:ui, P1]
     size: L
     depends: [MSG-03]
@@ -87,6 +95,7 @@ items:
 
   - key: MSG-11
     title: "Contact choice for alumni and the school's on/off switches"
+    state: closed
     labels: [type:feature, area:ui, P1]
     size: M
     depends: [MSG-01]
@@ -101,6 +110,7 @@ items:
 
   - key: MSG-08
     title: "Reports queue and moderation"
+    state: closed
     labels: [type:feature, area:admin, P1]
     size: M
     depends: [MSG-01]
@@ -110,6 +120,7 @@ items:
 
   - key: MSG-09
     title: "Message notifications (push, grouped, no names or content)"
+    state: closed
     labels: [type:feature, area:email, P1]
     size: M
     depends: [MSG-01]

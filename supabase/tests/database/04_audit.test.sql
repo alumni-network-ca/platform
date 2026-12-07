@@ -352,7 +352,7 @@ select set_eq(
     'update_group', 'set_group_admin', 'leave_group', 'group_members', 'list_conversations', 'get_conversation',
     'get_messages', 'unread_conversation_count', 'send_message', 'edit_message', 'delete_message',
     'mark_conversation_read', 'mute_conversation', 'block_user', 'my_blocks', 'report_message', 'message_reports_queue',
-    'can_listen',
+    'can_listen', 'message_reach',
     -- a fundraising click is recorded in post_link_clicks (once per person, post and day), not the audit log
     'record_post_click',
     -- RLS helpers used inside policies (and by search_directory, which runs as the caller)

@@ -179,8 +179,11 @@ Where the first build differs from the text above:
   on with no policy, so a direct table read returns nothing. Same guarantee, one place to check.
 - **One switch function** (`set_school_messages`) for school admins and platform admins, instead of extending
   `update_school_settings` plus a console-only function.
-- **Staff MFA** is enforced where it already is for every staff action (the app's session check), not by a new
-  `aal2` test inside these functions, like the other staff RPCs.
+- **Staff MFA** is not enforced by these functions, like every other staff RPC today: `aal2` is not checked anywhere
+  yet (FND-11, `src/lib/auth/staff.ts`). When FND-11 lands, the messages functions get the same check.
+- **`message_reach(inst, profile)`** (MSG-06, migration `20261208000100`) tells a page whether to show "Message": on
+  a profile when the caller could start or reopen a direct conversation, on the admin record when the school could
+  open that alumnus's school conversation. The start functions still check everything again.
 - **Realtime:** the channel policy and the broadcasts are installed only where Realtime's own tables exist (hosted
   projects). The local stack and CI keep Realtime off, so pages there refetch instead (on focus and every 15 s).
 - **Auditing:** the school's switches, groups created by staff, staff removing a member and report decisions are

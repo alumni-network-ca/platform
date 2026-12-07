@@ -11,6 +11,7 @@ import { schoolToday } from "@/lib/posts/posts";
 import { schoolBranding } from "@/lib/school";
 import { hasSchoolPage, schoolPageFromRow } from "@/lib/school-page";
 import { createClient } from "@/lib/supabase/server";
+import { schoolConfig } from "@/lib/tenant/config";
 import { getOrigin, getSchool, getSite } from "@/lib/tenant/server";
 import { NavBar } from "./NavBar";
 
@@ -77,6 +78,7 @@ async function readSchool(): Promise<Reads> {
     schoolPage,
     livePosts,
     unread,
+    messages,
   ] = await Promise.all([
     state.profile &&
       read(
@@ -142,6 +144,13 @@ async function readSchool(): Promise<Reads> {
       ),
     // The bell (ADR 0025): members only; the count reads the person's own rows.
     isActiveMember(state) && read(supabase.rpc("unread_notification_count", { p_inst: school.id })),
+    // Messages (ADR 0026): members of a school that turned them on; conversations with something unread.
+    isActiveMember(state) &&
+      schoolConfig(school.id).then((config) =>
+        config.messages?.enabled
+          ? read(supabase.rpc("unread_conversation_count", { p_inst: school.id }))
+          : undefined,
+      ),
   ]);
 
   const named = profile || request;
@@ -171,6 +180,7 @@ async function readSchool(): Promise<Reads> {
         state.membership?.status === "active" &&
         state.membership.role !== "reviewer"),
     unread: isActiveMember(state) ? (unread as number) || 0 : undefined,
+    messages: typeof messages === "number" ? messages : undefined,
   };
 }
 

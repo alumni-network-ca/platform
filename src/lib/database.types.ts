@@ -2719,6 +2719,14 @@ export type Database = {
           title: string;
         }[];
       };
+      message_reach: {
+        Args: { p_inst: string; p_profile: string };
+        Returns: {
+          direct: boolean;
+          school: boolean;
+          user_id: string;
+        }[];
+      };
       message_reports_queue: {
         Args: { p_inst: string; p_status?: Database["public"]["Enums"]["message_report_status"] };
         Returns: {

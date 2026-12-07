@@ -229,6 +229,13 @@ export function NavBar({
                   <span className={cn(oneRow && "max-[720px]:sr-only")}>{pill.label}</span>
                 </span>
               )}
+              {model.messages && (
+                <Bell
+                  kind="messages"
+                  bell={model.messages}
+                  current={pathname === "/messages" || pathname.startsWith("/messages/")}
+                />
+              )}
               {model.bell && (
                 <Bell bell={model.bell} current={pathname.startsWith("/notifications")} />
               )}

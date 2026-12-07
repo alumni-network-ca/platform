@@ -33,6 +33,8 @@ export type SchoolFeatures = { yeshiva_seminary?: boolean };
 export type SchoolConfig = {
   branding: Json;
   features: SchoolFeatures;
+  /** The school's message switches (ADR 0026); absent from a config cached before messages existed. */
+  messages?: { enabled: boolean; alumni: boolean };
   career_fields: ReferenceOption[];
   offer_types: ReferenceOption[];
   role_permissions: Partial<Record<Generated["public"]["Enums"]["member_role"], string[]>>;

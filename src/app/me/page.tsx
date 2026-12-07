@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { schoolConfig } from "@/lib/tenant/config";
 import { redirect } from "next/navigation";
 import { dateLabel } from "@/lib/admin/data";
 import { format, translations } from "@/lib/i18n";
@@ -79,6 +80,13 @@ export default async function MyProfilePage({
   const { saved, confirmed } = await searchParams;
   const { profile: p, t: o } = me;
   const t = translations[me.locale].me;
+  const tm = translations[me.locale].messages;
+  // "Who can message me" (ADR 0026, messages.md §6a), while the school has messages on.
+  const messagesOn = !!(await schoolConfig(me.school.id)).messages?.enabled;
+  const contact = messagesOn
+    ? ((await me.supabase.rpc("my_message_settings", { p_inst: me.school.id })).data?.[0]
+        ?.contact ?? "nobody")
+    : null;
   const school = me.school.shortName;
   const name = `${p.preferred_name || p.first_name} ${p.last_name}`;
   const field = me.careerFields.find((f) => f.id === p.career_field_id)?.label;
@@ -208,6 +216,16 @@ export default async function MyProfilePage({
             {t.changeVisibility}
           </Link>
         </section>
+
+        {contact && (
+          <section className={sideBox}>
+            <h2 className={sideBoxTitle}>{tm.contact.legend}</h2>
+            <span className="font-semibold text-foreground">{tm.contact[contact]}</span>
+            <Link className={textLink} href="/messages/settings">
+              {tm.contact.settings}
+            </Link>
+          </section>
+        )}
 
         <section className={sideBox}>
           <h2 className={sideBoxTitle}>{t.reach}</h2>

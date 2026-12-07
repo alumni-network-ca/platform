@@ -29,6 +29,9 @@ import {
   sideBoxTitle,
 } from "@/components/alumni/profile";
 import { BackArrow } from "@/components/icons";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { openDirect } from "@/app/messages/actions";
+import { MessageCircle } from "lucide-react";
 
 // An alumnus's profile as other alumni see it (DIR-03, CON-02; design Profile). Only a published profile at this
 // school opens, checked in lib/directory/profile.ts. Email and phone are never in the page: they come one at a time
@@ -108,6 +111,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const name = `${p.preferred_name || p.first_name} ${p.last_name}`;
   const first = p.preferred_name || p.first_name;
   const own = p.user_id === user.id;
+  // "Message" only when it would work (ADR 0026): messages between alumni on and the person allows alumni.
+  const reach =
+    !own && config.messages?.alumni
+      ? (await supabase.rpc("message_reach", { p_inst: school.id, p_profile: id })).data?.[0]
+      : undefined;
   const field = config.career_fields.find((f) => f.id === p.career_field_id);
   const offerKeys = new Set(
     config.offer_types
@@ -230,6 +238,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           <h2 id="contact-title" className={sideBoxTitle}>
             {format(t.contactTitle, { name: first })}
           </h2>
+          {reach?.direct && (
+            <form action={openDirect}>
+              <input type="hidden" name="profile" value={p.id} />
+              <SubmitButton size="sm">
+                <MessageCircle size={16} aria-hidden />
+                {translations[locale].messages.message}
+              </SubmitButton>
+            </form>
+          )}
           {reveal.length === 0 && shared.length === 0 ? (
             <span>{t.noContact}</span>
           ) : (

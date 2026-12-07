@@ -89,7 +89,8 @@ tooltip.
 **Top bar (alumnus and staff, ≤720px):** one row, brand left, right cluster right; the primary-links `<nav>` is not shown
 there.
 - Brand: logo tile 36px; name 15px/700 on one line with ellipsis; the sub-label is hidden.
-- Right cluster: (later, EPIC-NOTIF) notifications bell, then the avatar button. Same menu as §3–§4.
+- Right cluster: the Messages button (while the school has messages on, messages.md §1), the notifications bell,
+  then the avatar button. Same menu as §3–§4.
 - Stays put on scroll, like an app's title bar. (It used to tuck away as in §2; in the installed iPhone app that
   left a status-bar-tall strip of the bar's colour, which read as a bar stuck halfway.) Height ≈ 56px plus the
   top safe area.

@@ -1,9 +1,9 @@
-# Messages — design spec (draft)
+# Messages — design spec
 
-Decision: [ADR 0026](../adr/0026-messages.md) (Proposed, DEC-18). There is no frame for messages on the Alumni Full
+Decision: [ADR 0026](../adr/0026-messages.md) (Accepted, DEC-18). Built in MSG-01…MSG-11. There is no frame for messages on the Alumni Full
 Flow canvas: this spec is the source until the canvas gets one. It reuses the canvas's nav bar, card, list, switch
 and dialog styles (`ui-foundation.md`). Copy below is English; every string gets an FR entry (`messages`
-namespace). Nothing here is built before DEC-18 is approved.
+namespace).
 
 ## 1. Where it lives
 
@@ -12,8 +12,7 @@ namespace). Nothing here is built before DEC-18 is approved.
   of **conversations** with unread messages (9+ above nine), same accent as the bell. Accessible name "Messages" or
   "Messages, 2 unread conversations". Links to `/messages`.
 - **Phones:** the same button in the one-row top bar (nav-bar.md §2a). The floating tab bar keeps its tabs: a sixth
-  tab would not fit at 360 px. *This adds a second icon to the phone top bar; nav-bar.md §2a lists only the bell
-  today and gets this line when MSG-05 is built.*
+  tab would not fit at 360 px (nav-bar.md §2a).
 - **Entry points into a conversation:**
   - Profile (`/profile/[id]`): "Message" next to the contact buttons, when the school turned on messages between
     alumni and the person chose "The school and alumni" (§6a). Otherwise not shown (no dead button).
@@ -36,6 +35,8 @@ namespace). Nothing here is built before DEC-18 is approved.
 - Empty: "No messages yet. You can message the school, or anyone in the directory who accepts messages."
 - Desktop (≥ 960 px): two panes, the list at 360 px and the open conversation beside it. Phones: one pane at a time,
   the conversation slides in from the right (the app's page transition) with a back button.
+  *As built: one pane at every width for now (the inbox, then the conversation with a back button); the two-pane
+  desktop layout is a follow-up. The "New" menu is built as separate buttons ("Message the school", "New group").*
 
 ## 3. A conversation, `/messages/[id]`
 

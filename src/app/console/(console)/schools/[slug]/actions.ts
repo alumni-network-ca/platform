@@ -110,3 +110,27 @@ export async function saveFeatures(_: FeaturesResult, form: FormData): Promise<F
   revalidatePath(`/console/schools/${slug}`);
   return { error: null, saved: true };
 }
+
+/** ADR 0026: a school's messages switches, from the console. The RPC checks platform admin and audits it. */
+export async function saveConsoleMessages(
+  slug: string,
+  messages: boolean,
+  alumni: boolean,
+): Promise<{ ok: boolean }> {
+  const { supabase } = await requirePlatformAdmin(`/schools/${slug}`);
+  const { data: school } = await supabase
+    .from("institutions")
+    .select("id")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (!school) return { ok: false };
+  const { error } = await supabase.rpc("set_school_messages", {
+    p_inst: school.id,
+    p_messages: !!messages,
+    p_alumni: !!messages && !!alumni,
+  });
+  if (error) return { ok: false };
+  refreshSchoolConfig(school.id);
+  revalidatePath(`/console/schools/${slug}`);
+  return { ok: true };
+}

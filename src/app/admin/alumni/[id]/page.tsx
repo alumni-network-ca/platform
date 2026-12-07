@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils";
 import { BackArrow } from "@/components/icons";
 import { ui } from "@/components/admin/parts";
 import { Badge } from "@/components/ui/badge";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { openSchoolConversation } from "@/app/messages/actions";
+import { getServerTranslations } from "@/lib/i18n-server";
 export default async function Record({
   params,
   searchParams,
@@ -30,6 +33,13 @@ export default async function Record({
       .eq("profile_id", id)
       .order("created_at", { ascending: false }),
   );
+  // "Message" (ADR 0026): opens this alumnus's conversation with the school, when they allow the school or
+  // already wrote to it. message_reach answers only for staff with the school inbox.
+  const reach =
+    p.status === "active" && (await schoolConfig(school.id)).messages?.enabled
+      ? (await supabase.rpc("message_reach", { p_inst: school.id, p_profile: id })).data?.[0]
+      : undefined;
+  const messageLabel = reach?.school ? (await getServerTranslations()).t.messages.message : null;
   const state =
     p.status !== "active"
       ? p.status
@@ -54,6 +64,12 @@ export default async function Record({
           </div>
           <Badge>{state === "deleted" ? t.unknown : t[state]}</Badge>
         </div>
+        {reach?.school && reach.user_id && (
+          <form action={openSchoolConversation} className={ui.adminActions}>
+            <input type="hidden" name="alumnus" value={reach.user_id} />
+            <SubmitButton variant="secondary">{messageLabel}</SubmitButton>
+          </form>
+        )}
         {can("records.edit") && (
           <div className={ui.adminActions}>
             <Button asChild variant="secondary">
