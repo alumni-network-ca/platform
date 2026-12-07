@@ -1,0 +1,128 @@
+# Messages: chats and group chats between alumni and the school, and between alumni (ADR 0026, Proposed).
+# Asked for by Gab on 2026-12-06. Nothing here starts before DEC-18 is approved.
+defaults:
+  milestone: M2
+  assignee: Gderhy
+  track: Tech
+  epic: EPIC-MSG
+
+items:
+  - key: MSG-01
+    title: "Messages data model, RLS and RPCs"
+    labels: [type:feature, area:db, P1]
+    size: XL
+    depends: [DEC-18]
+    summary: |
+      One migration: conversations, conversation_members, messages, user_blocks, message_reports, scoped to the school,
+      plus the RPCs of ADR 0026 (start, send, edit, delete, read, groups, block, report). New permissions
+      messages.school and messages.moderate. Rate limits in send_message. The school's two switches
+      (messages_enabled, alumni_messages_enabled) and each alumnus's contact choice (default Nobody).
+    ac:
+      - pgTAP, for every role × tenant pair - only conversation members (and messages.school holders for school
+        conversations) read messages; a support grant opens none.
+      - Blocks, the contact choice and the school's switches are enforced in the RPCs and RLS, not only the UI.
+      - A suspended or removed member loses access on the next request.
+
+  - key: MSG-02
+    title: "Live updates with Supabase Realtime (private channels under RLS)"
+    labels: [type:feature, area:db, P1]
+    size: M
+    depends: [MSG-01]
+    summary: |
+      Broadcast ids only from a trigger (realtime.broadcast_changes) on private channels conversation:{id} and
+      inbox:{user_id}, authorized by RLS on realtime.messages. Fallback refetch on focus and every 15 s.
+    ac:
+      - A non-member can't join a conversation channel (pgTAP on the realtime.messages policy).
+      - Two browsers see each other's messages within 2 s in e2e; the fallback works with realtime off.
+
+  - key: MSG-03
+    title: "Inbox and conversation screens"
+    labels: [type:feature, area:ui, P1]
+    size: L
+    depends: [MSG-01, MSG-02]
+    summary: |
+      /messages and /messages/[id] per docs/design/messages.md §2–§3: list, bubbles, composer, edit/delete, paging,
+      sending state, two panes on desktop. Network-only and no-store (Law 25).
+    ac:
+      - No message page or response is cached by the service worker or the router (test with the SW on).
+      - axe clean; keyboard reachable message menus; EN and FR.
+
+  - key: MSG-04
+    title: "School inbox for staff"
+    labels: [type:feature, area:admin, P1]
+    size: M
+    depends: [MSG-03]
+    summary: |
+      Staff tabs School inbox / Mine, "Message" on an alumnus's record, "Message the school" for alumni. Staff reply as
+      the school with their first name; aal2 and audit for staff sends.
+    ac:
+      - A reviewer without messages.school sees no School inbox and the RPC refuses.
+
+  - key: MSG-05
+    title: "Messages entry in the nav bar with unread count"
+    labels: [type:feature, area:ui, P1]
+    size: S
+    depends: [MSG-03]
+    summary: |
+      Top-bar Messages button before the bell, on desktop and phones (nav-bar.md §2a gets the line). Badge counts
+      conversations with unread messages, live.
+
+  - key: MSG-06
+    title: "Groups: create, members, announcements-only"
+    labels: [type:feature, area:ui, P1]
+    size: L
+    depends: [MSG-03]
+    summary: |
+      New group dialog, group info, admins, system lines. Staff can add a class year or an event's Going list as an
+      explicit member list.
+
+  - key: MSG-07
+    title: "Alumni to alumni: direct messages, requests, block, who can message me"
+    labels: [type:feature, area:ui, P1]
+    size: L
+    depends: [MSG-03]
+    summary: |
+      Behind the school's "Messages between alumni" switch. Message from a profile, Requests, Accept/Decline/Block.
+
+  - key: MSG-11
+    title: "Contact choice for alumni and the school's on/off switches"
+    labels: [type:feature, area:ui, P1]
+    size: M
+    depends: [MSG-01]
+    summary: |
+      "Who can message me" (Nobody by default, Only the school, The school and alumni) in /me and as a first-visit
+      card; the Messages card in School settings with its two switches and the turn-off confirmation
+      (docs/design/messages.md §6).
+    ac:
+      - A new alumnus can't be messaged or added to a group until they choose otherwise (pgTAP and e2e).
+      - With Messages off, the nav shows no Messages entry and every messaging RPC refuses; turning it back on shows
+        the old conversations.
+
+  - key: MSG-08
+    title: "Reports queue and moderation"
+    labels: [type:feature, area:admin, P1]
+    size: M
+    depends: [MSG-01]
+    summary: |
+      /admin/messages/reports for messages.moderate - the reported message with its 10 predecessors, remove message,
+      remove from group, suspend, dismiss; all audited. Reports kept 1 year after decision.
+
+  - key: MSG-09
+    title: "Message notifications (push, grouped, no names or content)"
+    labels: [type:feature, area:email, P1]
+    size: M
+    depends: [MSG-01]
+    summary: |
+      Types message_received, message_request, message_report in notify() with the ADR 0026 defaults and wording; one
+      notification per conversation; no push while the conversation is open; mute.
+    ac:
+      - A unit test fails if a message notification's title or text contains a person's name or the message text.
+
+  - key: MSG-10
+    title: "Messages privacy: PIA, notice, export, deletion and retention"
+    labels: [type:legal, area:db, P0, launch-blocker]
+    size: M
+    depends: [MSG-01]
+    summary: |
+      Privacy impact assessment (Law 25) before any school turns messages on; privacy notice section; own messages in
+      the data export; erase a person's text on profile deletion; delete conversations idle for 2 years.
