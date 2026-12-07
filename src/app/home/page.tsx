@@ -16,6 +16,7 @@ import { initials, optionsFor } from "@/lib/profile/fields";
 import { schoolBranding } from "@/lib/school";
 import { schoolConfig } from "@/lib/tenant/config";
 import { cn } from "@/lib/utils";
+import { openSchoolConversation } from "@/app/messages/actions";
 import { confirmStillAccurate } from "./actions";
 import { GraduationCap, Users } from "lucide-react";
 import {
@@ -152,6 +153,7 @@ export default async function HomePage({
   const askToConfirm = confirm !== "done" && confirmationDue(me.confirmation_due_at, new Date());
   const name = me.preferred_name || me.first_name;
   const replyTo = office?.reply_to_email;
+  const messagesOn = !!config.messages?.enabled;
 
   const avatar = (p: { id: string; first_name: string; last_name: string }, small = false) => (
     <Avatar
@@ -354,10 +356,19 @@ export default async function HomePage({
           <section className={sidePanel}>
             <h2 className="text-md font-bold">{t.privacyTitle}</h2>
             <p className="text-subtle-foreground">{format(t.privacyBody, { school: shortName })}</p>
-            {replyTo && (
-              <a className={textLink} href={`mailto:${replyTo}`}>
-                {t.contactOffice}
-              </a>
+            {messagesOn ? (
+              // A chat with the school inbox (ADR 0026) while the school has messages on; email otherwise.
+              <form action={openSchoolConversation}>
+                <button type="submit" className={cn(textLink, "cursor-pointer text-left")}>
+                  {t.contactOffice}
+                </button>
+              </form>
+            ) : (
+              replyTo && (
+                <a className={textLink} href={`mailto:${replyTo}`}>
+                  {t.contactOffice}
+                </a>
+              )
             )}
           </section>
         </aside>

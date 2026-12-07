@@ -312,6 +312,11 @@ describe("navModel", () => {
       school: { ...herzliah, replyTo: "alumni@herzliah.test" },
     };
 
+    it("contact the alumni office: a chat while the school has messages on, email otherwise", () => {
+      expect(item(at(alumnus), "contactOffice")?.href).toBe("mailto:alumni@herzliah.test");
+      expect(item(at({ ...alumnus, messages: 0 }), "contactOffice")?.href).toBe("/messages/school");
+    });
+
     it("adds a School link only when the school filled in its page (SCH-03)", () => {
       expect(links(at(alumnus)).map(([key]) => key)).not.toContain("school");
       const model = at({ ...alumnus, schoolPage: true });

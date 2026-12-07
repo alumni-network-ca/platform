@@ -249,7 +249,11 @@ export function navModel(input: NavInput): NavModel {
         ],
         t.accountSection,
       ),
-      section("help", [contact, privacy]),
+      // A chat with the school inbox while the school has messages on; email otherwise.
+      section("help", [
+        input.messages !== undefined ? item("contactOffice", "/messages/school") : contact,
+        privacy,
+      ]),
     ];
   }
 
