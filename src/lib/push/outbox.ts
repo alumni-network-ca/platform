@@ -75,6 +75,7 @@ export async function deliverPush(
         link: row.link,
         tag: row.notification_id,
         type: row.type,
+        badge: row.badge,
       },
       {
         keys,

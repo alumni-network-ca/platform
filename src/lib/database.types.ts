@@ -2436,6 +2436,7 @@ export type Database = {
         Returns: {
           attempts: number;
           auth: string;
+          badge: number;
           body: string;
           endpoint: string;
           id: string;

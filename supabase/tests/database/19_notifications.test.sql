@@ -213,7 +213,8 @@ reset role;
 
 -- The server ---------------------------------------------------------------------------------------------------------
 set local role service_role;
-select ok((select count(*) from public.claim_push_outbox(null, 100)) >= 1, 'the server claims due pushes');
+select ok((select count(*) >= 1 and bool_and(badge >= 1) from public.claim_push_outbox(null, 100)),
+  'the server claims due pushes, each with the recipient''s unread count for the app icon');
 select public.finish_push(
   (select id from public.push_outbox where subscription_id = pg_temp.id('admin-phone') limit 1), false, 410);
 select is((select count(*)::int from public.push_subscriptions where id = pg_temp.id('admin-phone')), 0,

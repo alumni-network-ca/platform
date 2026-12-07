@@ -63,7 +63,12 @@ function boot(network: (request: Request) => Promise<Response>) {
     navigate: ReturnType<typeof vi.fn>;
   }[] = [];
   const shown: { close: ReturnType<typeof vi.fn> }[] = [];
+  const navigator = {
+    setAppBadge: vi.fn(async (count: number) => void count),
+    clearAppBadge: vi.fn(async () => {}),
+  };
   const self = {
+    navigator,
     location: new URL(ORIGIN),
     addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
     skipWaiting: vi.fn(async () => {}),
@@ -218,6 +223,14 @@ describe("service worker notifications", () => {
     expect(sw.self.registration.getNotifications).toHaveBeenCalledWith({ tag: "n-1" });
     expect(earlier.close).toHaveBeenCalled();
     expect(sw.self.registration.showNotification).toHaveBeenCalledOnce();
+  });
+
+  it("puts the unread count on the app icon, and clears it at zero", async () => {
+    const sw = await installed();
+    await sw.dispatch("push", undefined, push({ title: "New message", tag: "n-1", badge: 4 })).work;
+    expect(sw.self.navigator.setAppBadge).toHaveBeenCalledWith(4);
+    await sw.dispatch("push", undefined, push({ title: "New message", tag: "n-1", badge: 0 })).work;
+    expect(sw.self.navigator.clearAppBadge).toHaveBeenCalled();
   });
 
   it("never keeps a link to another site", async () => {

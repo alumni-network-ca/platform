@@ -76,6 +76,13 @@ function safeLink(link) {
   return typeof link === "string" && link.startsWith("/") && !link.startsWith("//") ? link : "/";
 }
 
+// The unread count on the installed app's icon (iPhone home screen, desktop dock). Not every browser has it.
+function setBadge(count) {
+  const nav = self.navigator;
+  if (typeof count !== "number" || !nav || !nav.setAppBadge) return Promise.resolve();
+  return (count > 0 ? nav.setAppBadge(count) : nav.clearAppBadge()).catch(() => {});
+}
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -90,8 +97,8 @@ self.addEventListener("push", (event) => {
     ? self.registration.getNotifications({ tag: data.tag }).catch(() => [])
     : Promise.resolve([]);
   event.waitUntil(
-    earlier
-      .then((shown) => shown.forEach((n) => n.close()))
+    Promise.all([earlier, setBadge(data.badge)])
+      .then(([shown]) => shown.forEach((n) => n.close()))
       .then(() =>
         self.registration.showNotification(data.title, {
           body: data.body || "",

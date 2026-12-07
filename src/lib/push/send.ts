@@ -6,7 +6,15 @@ import { encryptPayload, type SubscriptionKeys } from "./encrypt";
 import { vapidAuthorization, type VapidKeys } from "./vapid";
 
 /** What the service worker receives (public/sw.js). No other person's name, ever: see ADR 0025. */
-export type PushPayload = { title: string; body: string; link: string; tag: string; type: string };
+export type PushPayload = {
+  title: string;
+  body: string;
+  link: string;
+  tag: string;
+  type: string;
+  /** The recipient's unread count at that school, for the app icon. */
+  badge?: number;
+};
 
 export type PushTarget = SubscriptionKeys & { endpoint: string };
 

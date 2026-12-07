@@ -316,15 +316,15 @@ select ok(public.purge_messages() >= 1, 'a conversation idle for 2 years is dele
 reset role;
 select is((select count(*)::int from public.conversations where id = pg_temp.id('alumni-group')), 0, 'with its messages');
 
--- The wording on a lock screen: who it is from stays when several are grouped, in both languages.
+-- The wording on a lock screen: no count, since a push goes out on every message (the app icon carries it).
 select is((select body from public.message_notification_text('message_received', 'en', 'from_school', 'Herzliah', 12)),
-  '12 new messages from the alumni office', 'grouped messages still say who they are from');
+  'From the alumni office', 'several messages read the same as one');
 select is((select title from public.message_notification_text('message_received', 'fr', 'from_school', 'Herzliah', 1)),
   'Nouveau message', 'in French too');
 select is((select body from public.message_notification_text('message_received', 'fr', 'from_school', 'Herzliah', 1)),
   'Du bureau des anciens', 'from the alumni office, in French');
 select is((select body from public.message_notification_text('message_received', 'en', 'staff_group', 'Class of 1988', 3)),
-  '3 new messages in Class of 1988', 'a grouped school-group message keeps the group''s name');
+  'In Class of 1988', 'a school group keeps its name, without a count');
 
 select * from finish();
 rollback;
