@@ -1,7 +1,8 @@
 # 0026: Messages — chats and group chats between alumni and the school
 
-- **Status:** Proposed (needs Noah's approval, DEC-18: it stores message content and changes ADR 0006) · **Date:**
-  2026-12-06 · **Related:** EPIC-MSG (MSG-01 … MSG-10), [0005](0005-authorization-model.md),
+- **Status:** Proposed; Gab answered the open questions on 2026-12-06 (§Answers). Needs Noah's approval (DEC-18): it
+  stores message content and changes ADR 0006 · **Date:**
+  2026-12-06 · **Related:** EPIC-MSG (MSG-01 … MSG-11), [0005](0005-authorization-model.md),
   [0006](0006-contact-channels.md), [0021](0021-school-features.md), [0024](0024-service-worker.md),
   [0025](0025-notifications.md), FUT-11
 
@@ -33,7 +34,7 @@ Constraints:
 |---|---|---|---|
 | **School inbox** (`school`) | One alumnus + "the school" (every staff member holding `messages.school`) | The alumnus ("Message the school"), or staff from the alumnus's record | Both sides. Staff answer **as the school**: the alumnus sees the school's name and logo, with the staff member's first name under each reply |
 | **Direct** (`direct`) | Two alumni of the same school | Either, from a published profile, if the other accepts messages (below) | Both |
-| **Group** (`group`) | Up to 256 people at the school, alumni and staff | School admins (any audience); alumni (optional per school, §Open questions) | Members; a group can be set to **announcements only** (only its admins write) |
+| **Group** (`group`) | Up to 256 people at the school, alumni and staff | School admins (any audience); alumni, when the school turned on messages between alumni (§Per school) | Members; a group can be set to **announcements only** (only its admins write) |
 
 - A group has a name, an optional description, admins (its creator first) and members. Group admins add and remove
   members, rename it and can delete any message in it. Staff-created groups can be built from a class year or an
@@ -81,7 +82,7 @@ Constraints:
   `delete_message`, `mark_read`, `block_user`, `report_message`, `decide_report`. Each checks the school, the
   membership, blocks and the "who can message me" choice. Staff RPCs require `aal2` and write `audit_log`.
 - **Permissions (ADR 0005 matrix):** new `messages.school` (answer the school inbox) and `messages.moderate`
-  (reports queue, remove a message, remove someone from a group). Proposed: school admin both, reviewer
+  (reports queue, remove a message, remove someone from a group). School admin both, reviewer
   `messages.school` only.
 - **Rate limits** in `send_message`: 30 messages a minute per person; at most 20 new direct conversations a day per
   alumnus (requests). Over the limit the RPC refuses with a clear error.
@@ -128,12 +129,14 @@ Constraints:
 ### Per school: the school turns it on or off (Gab, 2026-12-06)
 
 - **School admins switch messaging on and off themselves**, in School settings (`/admin/settings`, "Messages"),
-  not platform admins: unlike the features of ADR 0021, this is the school's own choice. Two switches, both **off**
-  for a new school:
+  and **platform admins can too** (Gab, 2026-12-06), from the console's school page, e.g. to set a school up or turn
+  it off for one. Two switches, both **off** for a new school:
   - **Messages**: the school inbox and groups run by staff.
   - **Messages between alumni**: direct messages and groups started by alumni (only available while Messages is on).
 - Stored as `institutions.messages_enabled` and `institutions.alumni_messages_enabled`, changed through
-  `update_school_settings` (permission `school.settings`, `aal2`, audited as `school.messages_updated`), and part of
+  `update_school_settings` (permission `school.settings`, `aal2`) for school admins and
+  `platform_set_school_messages` (`is_system_admin()`) for platform admins; both write a `school.messages_updated`
+  audit row that the school's admins see, and the switches are part of
   the cached school config (ADR 0018), so the nav and screens follow on the next request.
 - **The database enforces it:** every messaging RPC refuses when its switch is off, and RLS hides conversations of
   a kind the school has turned off. The Realtime channel policy checks it too.
@@ -152,16 +155,18 @@ Constraints:
 - ADR 0006 stays for contact reveals; its "we do not store message content" line is amended to point here.
 - FUT-11 (relay by email) is superseded by this ADR.
 - Realtime becomes a dependency (included in the Supabase plan; concurrent-connection limits to watch).
-- Not in scope: attachments, reactions, typing indicators, read receipts per person (a "Seen" mark in direct chats is
-  open question 3), voice/video, cross-school chats, email digests of messages.
+- Not in scope: attachments, reactions, typing indicators, read receipts in groups, voice/video, cross-school chats, email digests of messages.
 
-## Open questions for DEC-18
+## Answers (Gab, 2026-12-06)
 
-1. **Alumni ↔ alumni**: direct messages and alumni-created groups in this first version, or the school inbox and
-   staff groups first (proposed: school first, alumni second, same data model)?
-2. **Reviewers** answer the school inbox (proposed yes) and moderate (proposed no)?
-3. **Read receipts:** "Seen" in direct and school chats (proposed yes, can be turned off per person), none in groups?
-4. **Retention:** 2 years of inactivity, and erasing a person's text when they delete their profile?
-5. ~~Default contact choice~~: decided, **Nobody** by default and each alumnus chooses (Law 25 s. 9.1).
-6. Should platform admins also be able to keep messaging unavailable for a school (e.g. if it becomes a paid
-   option)? Proposed: not now; the school's own switches are enough.
+1. **Everything ships together:** the school inbox, staff groups, and alumni-to-alumni messages and groups in one
+   version (each still behind its school switch).
+2. **Reviewers** answer the school inbox (`messages.school`) but do not moderate; `messages.moderate` is school admins
+   only.
+3. **"Seen"** shows in direct and school conversations (the latest message the other side has read), and each person
+   can turn it off in `/me` ("Show when I've seen messages"; off means they don't see others' either). No "Seen" in
+   groups.
+4. **Retention** as proposed: conversations idle for 2 years are deleted with their messages; deleting a profile or
+   account erases that person's message text at the school; reports are kept 1 year after they are decided.
+5. **Default contact choice:** Nobody, and each alumnus chooses (Law 25 s. 9.1).
+6. **Platform admins can turn messaging on and off too**, alongside the school's admins (§Per school).

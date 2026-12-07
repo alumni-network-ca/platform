@@ -1,5 +1,6 @@
 # Messages: chats and group chats between alumni and the school, and between alumni (ADR 0026, Proposed).
-# Asked for by Gab on 2026-12-06. Nothing here starts before DEC-18 is approved.
+# Asked for by Gab on 2026-12-06; Gab answered the open questions the same day (all in one version, platform admins
+# can switch it too). Nothing here starts before DEC-18 is approved by Noah.
 defaults:
   milestone: M2
   assignee: Gderhy
@@ -91,8 +92,8 @@ items:
     depends: [MSG-01]
     summary: |
       "Who can message me" (Nobody by default, Only the school, The school and alumni) in /me and as a first-visit
-      card; the Messages card in School settings with its two switches and the turn-off confirmation
-      (docs/design/messages.md §6).
+      card; "Show when I've seen messages"; the Messages card in School settings and the same switches in the
+      platform console (platform_set_school_messages), with the turn-off confirmation (docs/design/messages.md §6).
     ac:
       - A new alumnus can't be messaged or added to a group until they choose otherwise (pgTAP and e2e).
       - With Messages off, the nav shows no Messages entry and every messaging RPC refuses; turning it back on shows
