@@ -20,6 +20,24 @@ export function appScreenHeight(input: {
   return input.portrait ? Math.max(width, height) : Math.min(width, height);
 }
 
+/**
+ * The colour the installed iPhone app paints past the page's edges when it is pulled beyond them (rubber-banding):
+ * the top bar's colour while the top of the page is the nearer edge, so pulling down stretches the bar like in a
+ * Safari tab; the page's own colour near the bottom. Null leaves the page's colour (globals.css). The installed app
+ * ignores content drawn above the page, so the bar's own stretch (NavBar) shows only in Safari.
+ */
+export function overscrollColour(input: {
+  iosApp: boolean;
+  barColour: string | null;
+  scrollY: number;
+  scrollRoom: number;
+}): string | null {
+  const { iosApp, barColour, scrollY, scrollRoom } = input;
+  if (!iosApp || !barColour || barColour === "transparent" || barColour === "rgba(0, 0, 0, 0)")
+    return null;
+  return scrollY <= Math.max(scrollRoom, 0) / 2 ? barColour : null;
+}
+
 /** Added to the viewport tag in the installed app only: an app's screens don't pinch or double-tap zoom. */
 const NO_ZOOM = ["maximum-scale=1", "user-scalable=no"];
 
@@ -83,6 +101,7 @@ export function AppViewport() {
       if (screenHeight) root.style.setProperty("--app-screen-h", `${screenHeight}px`);
       else root.style.removeProperty("--app-screen-h");
       root.toggleAttribute("data-ios-app", screenHeight !== null);
+      paintOverscroll();
       if (debug) {
         const inset = getComputedStyle(probe);
         const mode = ["fullscreen", "standalone", "minimal-ui", "browser"].find(
@@ -99,6 +118,28 @@ export function AppViewport() {
         );
       }
     };
+    let painted: string | null = null;
+    const paintOverscroll = () => {
+      const bar = document.querySelector<HTMLElement>("[data-top-bar]");
+      const colour = overscrollColour({
+        iosApp: root.hasAttribute("data-ios-app"),
+        barColour: bar ? getComputedStyle(bar).backgroundColor : null,
+        scrollY: window.scrollY,
+        scrollRoom: root.scrollHeight - window.innerHeight,
+      });
+      if (colour === painted) return;
+      painted = colour;
+      if (colour) root.style.backgroundColor = colour;
+      else root.style.removeProperty("background-color");
+    };
+    let scrollFrame = 0;
+    const onScroll = () => {
+      if (!scrollFrame)
+        scrollFrame = requestAnimationFrame(() => {
+          scrollFrame = 0;
+          paintOverscroll();
+        });
+    };
     const later = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(fit, 300);
@@ -108,7 +149,11 @@ export function AppViewport() {
     window.addEventListener("orientationchange", later);
     // Coming back to the app (from the background or the back-forward cache).
     window.addEventListener("pageshow", fit);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      root.style.removeProperty("background-color");
       window.removeEventListener("pageshow", fit);
       window.removeEventListener("resize", fit);
       window.removeEventListener("orientationchange", later);

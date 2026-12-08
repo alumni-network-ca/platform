@@ -12,6 +12,7 @@ import { schoolBranding } from "@/lib/school";
 import { getSchool } from "@/lib/tenant/server";
 import { IOS_APP_SCRIPT } from "@/lib/pwa/ios-app-script";
 import { appColour, appNames, iconPath, MANIFEST_PATH } from "@/lib/pwa/manifest";
+import { STARTUP_IMAGES } from "@/lib/pwa/startup";
 import { schoolTheme } from "@/lib/theme";
 
 // The design's typeface, served from our own domain (no request to Google from the browser). It sets
@@ -35,13 +36,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const school = await getSchool();
   // Added to an iPhone's Home Screen, the site opens as its own app, the top bar's colour behind the status bar.
   // Each school installs as its own app (docs/design/install-app.md): its manifest and Home Screen icon.
+  // Its launch screen is the school's splash, not a white screen (lib/pwa/startup.ts). Next writes `capable` as
+  // mobile-web-app-capable only; older iOS needs the apple- name for the launch screens and the status bar style.
   const app = {
     manifest: MANIFEST_PATH,
     appleWebApp: {
       capable: true,
       title: appNames(school).name,
       statusBarStyle: "black-translucent",
+      startupImage: STARTUP_IMAGES.map(({ url, media }) => ({ url, media })),
     },
+    other: { "apple-mobile-web-app-capable": "yes" },
   } as const;
   const apple = { url: iconPath("apple"), sizes: "180x180", type: "image/png" };
   if (!school) return { title: "Alumni Network", ...app, icons: { apple } };

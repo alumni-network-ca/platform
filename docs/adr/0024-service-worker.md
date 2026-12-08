@@ -25,6 +25,8 @@ where it is needed.
   - the offline page (`/api/app/offline`, per school: its name, colour and icon, in English and French, no personal
     data) and its 192 px icon, stored at install;
   - build files under `/_next/static/`: content-hashed, identical for every visitor, no personal data.
+- **Navigation preload** is on where the browser has it: a page request leaves while the worker starts, and the
+  worker answers with that response. It is the network's answer, stored nowhere, so the rule above still holds.
 - **Each version has its own caches**; activating a new version deletes the old ones.
 - **Push** handlers join this file with EPIC-NOTIF (ADR to follow).
 - `public/sw.js` is unit-tested by running it against a fake browser: the test fails if a page or API response

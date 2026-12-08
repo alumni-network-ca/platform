@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { getAccount } from "@/lib/auth/account";
 import { homeFor } from "@/lib/auth/home";
 import { getServerLocale } from "@/lib/i18n-server";
@@ -25,7 +26,18 @@ const cardTitle = "mb-2 text-lg font-bold";
 const cardBody = "leading-[1.65] text-muted-foreground";
 const footerLink = "text-sm text-on-deep-soft hover:text-white hover:underline";
 
-export default async function Home() {
+// The installed app opens here (its start_url). Behind Suspense, the page's first bytes (the school's splash,
+// components/AppSplash.tsx) go out at once instead of after the sign-in check: a signed-in person was looking at a
+// white screen for that whole check and then a second page load. The redirect still happens, from the stream.
+export default function Home() {
+  return (
+    <Suspense>
+      <Landing />
+    </Suspense>
+  );
+}
+
+async function Landing() {
   const { school, user, state } = await getAccount();
   // Signed-in visitors go straight to their home page at this school (ADR 0014).
   if (user) redirect(homeFor(state));

@@ -104,13 +104,15 @@ export function NavBar({
     <>
       <header
         ref={barRef}
+        data-top-bar=""
         data-hidden={hidden}
         className={cn(
           // Safe areas: the installed app runs under the status bar and beside the notch (viewport-fit=cover). Tucked
           // away, the bar leaves its status-bar strip in place, so the page never scrolls under the clock.
           "sticky top-0 z-[100] flex min-h-[66px] flex-wrap items-center justify-between gap-4 pt-[max(12px,env(safe-area-inset-top))] pr-[max(32px,env(safe-area-inset-right))] pb-3 pl-[max(32px,env(safe-area-inset-left))] text-white shadow-[0_8px_24px_rgba(5,18,49,0.12)] transition-transform duration-200 ease-out max-[720px]:pr-[max(16px,env(safe-area-inset-right))] max-[720px]:pl-[max(16px,env(safe-area-inset-left))] max-[720px]:data-[hidden=true]:translate-y-[calc(-100%+env(safe-area-inset-top))] max-[720px]:data-[hidden=true]:shadow-none",
           // Pulling the page down past the top (iOS rubber-band) shows what lies above the bar: a screen-tall block
-          // of the bar's own colour, so the bar looks stretched instead of opening a white gap.
+          // of the bar's own colour, so the bar looks stretched instead of opening a white gap. Safari tabs draw it;
+          // the installed iPhone app paints the page's background colour there instead (AppViewport handles that).
           "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-screen before:bg-inherit before:content-['']",
           oneRow &&
             "max-[720px]:min-h-0 max-[720px]:flex-nowrap max-[720px]:gap-3 max-[720px]:pb-2",
@@ -205,6 +207,8 @@ export function NavBar({
                   key={link.key}
                   className={navLink}
                   href={link.href}
+                  // As the tab bar: the whole page is fetched ahead, so it opens at once.
+                  prefetch
                   aria-current={ariaCurrent}
                 >
                   {content}

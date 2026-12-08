@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 import { schoolBranding } from "@/lib/school";
 import { appColour, ICON_VARIANTS, PLATFORM_MONOGRAM, type IconVariant } from "@/lib/pwa/manifest";
+import { inlineImage } from "@/lib/pwa/inline-image";
 import { getSchool } from "@/lib/tenant/server";
 
 // The installed app's icons (docs/design/install-app.md), drawn from the school's logo (or its tab icon) on a white
@@ -20,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ vari
   const size = SIZE[v];
   const school = await getSchool();
   const branding = school && schoolBranding(school);
-  const image = await inline(branding?.logo ?? branding?.favicon ?? null, request.url);
+  const image = await inlineImage(branding?.logo ?? branding?.favicon ?? null, request.url);
   const inner = Math.round(size * FILL[v]);
 
   return new ImageResponse(
@@ -81,26 +82,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ vari
       headers: { "cache-control": "public, max-age=86400", vary: "host" },
     },
   );
-}
-
-/**
- * The school's image as a data: URL. The image renderer refuses to fetch private addresses itself (localhost in
- * development), so the route reads the file from this same site and hands over its bytes. Null when it can't.
- */
-async function inline(path: string | null, base: string): Promise<string | null> {
-  if (!path) return null;
-  try {
-    const response = await fetch(new URL(path, base));
-    const type = response.headers.get("content-type") ?? "";
-    if (!response.ok || !type.startsWith("image/")) return null;
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    let binary = "";
-    for (let i = 0; i < bytes.length; i += 0x8000)
-      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return `data:${type};base64,${btoa(binary)}`;
-  } catch {
-    return null;
-  }
 }
 
 /** Up to two initials, as the nav bar's monogram. */

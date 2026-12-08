@@ -57,6 +57,8 @@ export function TabBar({
           <Link
             key={tab.key}
             href={tab.href}
+            // The whole page, data included, is fetched ahead (next.config.ts staleTimes), so a tab opens at once.
+            prefetch
             aria-label={tab.badge ? `${tab.label} (${tab.badge.label})` : tab.label}
             aria-current={on ? "page" : undefined}
             className={cn(
