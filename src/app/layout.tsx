@@ -7,6 +7,7 @@ import { AppViewport } from "@/components/AppViewport";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { Nav } from "@/components/Nav";
+import { PagesOnDevice } from "@/components/PagesOnDevice";
 import { SchoolProvider } from "@/components/SchoolProvider";
 import { schoolBranding } from "@/lib/school";
 import { getSchool } from "@/lib/tenant/server";
@@ -88,6 +89,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Suspense>
             <AppViewport />
             <ServiceWorker />
+            {/* Whose last-seen tabs this phone keeps (ADR 0027); it reads the session, so it streams in after. */}
+            <Suspense>
+              <PagesOnDevice />
+            </Suspense>
             {children}
           </LanguageProvider>
         </SchoolProvider>

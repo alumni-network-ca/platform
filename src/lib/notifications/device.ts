@@ -5,6 +5,7 @@
 // removed at sign-out so a shared phone stops getting the previous person's notifications.
 import { publicEnv } from "@/config/env/public";
 import { fromBase64Url } from "@/lib/push/bytes";
+import { syncKeptPages } from "@/lib/pwa/kept-pages";
 import { createClient } from "@/lib/supabase/client";
 import { deviceLabel } from "./types";
 
@@ -90,9 +91,12 @@ export async function forgetThisDevice(): Promise<void> {
   }
 }
 
-/** Signs out of this address (DEC-13), after forgetting this device's notifications (ADR 0025). */
+/**
+ * Signs out of this address (DEC-13), after forgetting this device's notifications (ADR 0025) and deleting the
+ * tabs kept on it (ADR 0027).
+ */
 export async function signOutHere(to: string) {
-  await forgetThisDevice();
+  await Promise.all([forgetThisDevice(), syncKeptPages(null)]);
   await createClient().auth.signOut({ scope: "local" });
   window.location.assign(to);
 }

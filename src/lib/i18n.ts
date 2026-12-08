@@ -191,6 +191,7 @@ export const translations = {
     },
     // The nav bar (docs/design/nav-bar.md). {placeholders} are filled by format().
     nav: {
+      updating: "Updating…",
       main: "Main",
       networkName: "{school} Alumni Network",
       schoolTagline: "Private · verified · connected",
@@ -327,6 +328,9 @@ export const translations = {
       yeshiva_seminary: "Yeshiva / Seminary",
       yeshiva_seminaryHint:
         "Alumni list the yeshivas and seminaries they attended after graduating, on their profile and in the directory.",
+      pages_on_device: "Pages kept on the phone",
+      pages_on_deviceHint:
+        "The installed app keeps an alumnus's last-seen main tabs on their phone, so it reopens at once. Wiped at sign-out (ADR 0027).",
     },
 
     // An alumnus's profile as other alumni see it (DIR-03, CON-02).
@@ -1897,6 +1901,7 @@ export const translations = {
       },
     },
     nav: {
+      updating: "Mise à jour…",
       main: "Principal",
       networkName: "Réseau des anciens de {school}",
       schoolTagline: "Privé · vérifié · connecté",
@@ -2031,6 +2036,9 @@ export const translations = {
       yeshiva_seminary: "Yeshiva / Séminaire",
       yeshiva_seminaryHint:
         "Les anciens indiquent les yeshivas et séminaires fréquentés après leurs études, sur leur profil et dans le répertoire.",
+      pages_on_device: "Pages gardées sur le téléphone",
+      pages_on_deviceHint:
+        "L'application installée garde les derniers onglets principaux vus par un ancien sur son téléphone, pour rouvrir aussitôt. Effacées à la déconnexion (ADR 0027).",
     },
 
     profile: {

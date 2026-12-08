@@ -7,7 +7,7 @@ import type { SchoolConfig, SchoolFeatures } from "@/lib/database";
 export type FeatureKey = keyof Required<SchoolFeatures>;
 
 /** Every feature, in the order the console lists them. */
-export const FEATURES: readonly FeatureKey[] = ["yeshiva_seminary"];
+export const FEATURES: readonly FeatureKey[] = ["yeshiva_seminary", "pages_on_device"];
 
 /** A config cached before features existed has none: every feature is off. */
 export const hasFeature = (config: Pick<SchoolConfig, "features">, key: FeatureKey) =>

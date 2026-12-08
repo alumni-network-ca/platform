@@ -34,3 +34,4 @@ Each ADR records one decision: its context, the decision itself and its conseque
 | [0024](0024-service-worker.md) | Service worker: an offline page, never stored pages (Law 25) | Accepted | |
 | [0025](0025-notifications.md) | Notifications: in-app feed and Web Push with Web Crypto | Accepted | EPIC-NOTIF |
 | [0026](0026-messages.md) | Messages: chats and group chats between alumni and the school | Accepted | DEC-18 |
+| [0027](0027-pages-on-device.md) | Last-seen pages kept on the phone, so the app reopens at once | Proposed | DEC-19 |
