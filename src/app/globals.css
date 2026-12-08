@@ -275,6 +275,36 @@ html[data-ios-app] .tab-bar {
   bottom: auto;
   top: calc(var(--app-screen-h) - 56px - var(--tab-bar-gap));
 }
+/* The top bar tucking away on phones (components/useHideOnScroll.ts, docs/design/nav-bar.md §2): it follows the
+   page pixel for pixel (--bar-hide, 0 showing to 1 tucked), leaving the status-bar strip in place, and its shadow
+   fades as it goes. When the page comes to rest it glides the rest of the way on iOS's own deceleration curve
+   (data-bar-settle). Transform only, so it never moves the layout. Only while the bar may tuck: a transform would
+   otherwise make the bar the frame for anything fixed inside it. */
+@media (max-width: 720px) {
+  [data-top-bar][data-bar-tucks] {
+    transform: translate3d(0, calc(var(--bar-hide, 0) * (env(safe-area-inset-top) - 100%)), 0);
+    box-shadow: 0 8px 24px rgba(5, 18, 49, calc(0.12 * (1 - var(--bar-hide, 0))));
+    will-change: transform;
+  }
+  [data-top-bar][data-bar-tucks][data-bar-settle] {
+    transition:
+      transform 360ms cubic-bezier(0.32, 0.72, 0, 1),
+      box-shadow 360ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-top-bar][data-bar-settle] {
+    transition: none;
+  }
+}
+/* Installed iPhone app: pulling past the top shows <html>'s colour (the app ignores content drawn above the page), so
+   it is the top bar's colour from the very first frame: the bar looks stretched on the first pull, not only once a
+   scroll has run AppViewport. AppViewport sets the bar's exact colour (--overscroll-top) and, near the bottom,
+   data-overscroll-bottom, where the page bounces past its end in the page's own colour. The body paints the page
+   colour over it everywhere else. */
+html[data-ios-app]:not([data-overscroll-bottom]) {
+  background-color: var(--overscroll-top, var(--color-brand));
+}
 /* A short page (an empty list) fills the screen like a long one, so iOS lays both out the same way. */
 html[data-ios-app] body {
   min-height: var(--app-screen-h);

@@ -32,7 +32,7 @@ Derive it on the server from `getAccount()` (`src/lib/auth/account.ts`) and the 
 ## 2. Bar layout
 
 Left → right: **brand** · **primary links** · **right cluster** (role pill + avatar button).
-Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) a bar that wraps onto several rows (staff, applicants) tucks away when the page scrolls down and returns as soon as it scrolls up; it stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`). For alumni on phones the primary links move to the floating tab bar (§2a) and the top bar is a single row that stays put (§2a).
+Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) a bar that wraps onto several rows (staff, applicants) tucks away as the page scrolls down and returns as it scrolls up. It moves with the page, pixel for pixel, like Safari's bar, then glides the rest of the way (360ms, iOS's deceleration curve `cubic-bezier(.32,.72,0,1)`; none with reduced motion) once the page comes to rest, so it is never left half-tucked; its shadow fades as it goes. It stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`). For alumni on phones the primary links move to the floating tab bar (§2a) and the top bar is a single row that stays put (§2a).
 
 | Theme | Bar background | Brand | Sub-label |
 |---|---|---|---|
@@ -190,8 +190,10 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   skeleton shows only when neither has it. Memory only: a reload or sign-out empties it, and the service worker
   still never stores a page (ADR 0024).
 - Pulled past the top, the installed iPhone app paints the page's background colour, not what lies above the page,
-  so the bar's stretched block (§2) shows only in Safari tabs. There `AppViewport` sets `<html>`'s background to the
-  top bar's colour while the top of the page is the nearer edge, and back to the page colour near the bottom.
+  so the bar's stretched block (§2) shows only in Safari tabs. There `<html>`'s background is the top bar's colour
+  from the very first frame (globals.css, on `data-ios-app`), so the first pull after a launch already shows it; the
+  bar isn't on the page yet then (the splash stands in for it). `AppViewport` then sets the bar's exact colour and,
+  near the bottom of a page, switches to the page colour, where the page bounces past its end.
 
 **Model:** `navModel()` stays the single source. It adds `tabs: NavLink[]` (each with an `icon` key), equal to
 the `links` plus Me (each where `canOpen` allows) for alumni and school staff, and empty for every other role. `NavBar` draws both from the same model; no page
