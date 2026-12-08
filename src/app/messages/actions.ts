@@ -163,6 +163,16 @@ export async function openDirect(form: FormData) {
   redirect(`/messages/${data}`);
 }
 
+/** The inbox search: alumni the caller could start (or reopen) a direct conversation with. */
+export async function searchDirectPeople(query: string) {
+  return rpc((supabase, schoolId) =>
+    supabase.rpc("direct_message_people", {
+      p_inst: schoolId,
+      p_query: String(query ?? "").slice(0, 80),
+    }),
+  );
+}
+
 // Groups --------------------------------------------------------------------------------------------------------
 
 export async function searchPeople(query: string) {

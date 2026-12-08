@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BellOff, MessageCircle, Settings, Users } from "lucide-react";
+import { BellOff, MessageCircle, Settings } from "lucide-react";
 import { getServerTranslations } from "@/lib/i18n-server";
 import { format } from "@/lib/i18n";
 import { inboxWhen, initials, previewText, type ConversationRow } from "@/lib/messages/format";
@@ -11,11 +11,11 @@ import { Avatar, frame, pageTitle } from "@/components/alumni/parts";
 import { EmptyState } from "@/components/EmptyState";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { ContactChoice } from "@/components/messages/ContactChoice";
 import { MessagesOff } from "@/components/messages/MessagesOff";
 import { InboxLive } from "@/components/messages/InboxLive";
-import { openSchoolConversation } from "./actions";
+import { InboxSearch } from "@/components/messages/InboxSearch";
+import { NewMenu } from "@/components/messages/NewMenu";
 
 // The inbox (docs/design/messages.md §2, ADR 0026): the person's conversations, newest first; staff also see the
 // school inbox. Every row comes from list_conversations, which checks the school's switches and the person's access.
@@ -50,6 +50,24 @@ export default async function Messages({
   const { logo } = schoolBranding(school);
   const now = new Date();
   const canGroup = can("messages.moderate") || (alumnus && alumniOn);
+  const findPeople = alumnus && alumniOn && box === "mine";
+  const inboxList =
+    rows.length === 0 ? (
+      <EmptyState
+        icon={box === "requests" ? BellOff : MessageCircle}
+        title={box === "school" ? t.emptySchool : box === "requests" ? t.emptyRequests : t.empty}
+      >
+        {box === "mine" ? t.emptyBody : null}
+      </EmptyState>
+    ) : (
+      <ul className="flex flex-col divide-y overflow-hidden rounded-lg border bg-card">
+        {rows.map((row) => (
+          <li key={row.id}>
+            <Row row={row} box={box} logo={logo} now={now} locale={locale} t={t} />
+          </li>
+        ))}
+      </ul>
+    );
 
   return (
     <main className={cn(frame.stack, "max-w-[760px] pb-16")}>
@@ -59,20 +77,7 @@ export default async function Messages({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className={pageTitle}>{box === "requests" ? t.requestsTitle : t.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          {alumnus && (
-            <form action={openSchoolConversation}>
-              <SubmitButton size="sm">{t.messageSchool}</SubmitButton>
-            </form>
-          )}
-          {canGroup && (
-            <Link
-              href="/messages/new"
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
-              <Users size={16} aria-hidden />
-              {t.newGroup}
-            </Link>
-          )}
+          <NewMenu school={!!alumnus} direct={findPeople} group={!!canGroup} t={t} />
           {alumnus && (
             <Link
               href="/messages/settings"
@@ -118,21 +123,21 @@ export default async function Messages({
         </nav>
       )}
 
-      {rows.length === 0 ? (
-        <EmptyState
-          icon={box === "requests" ? BellOff : MessageCircle}
-          title={box === "school" ? t.emptySchool : box === "requests" ? t.emptyRequests : t.empty}
-        >
-          {box === "mine" ? t.emptyBody : null}
-        </EmptyState>
+      {box === "requests" ? (
+        inboxList
       ) : (
-        <ul className="flex flex-col divide-y overflow-hidden rounded-lg border bg-card">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <Row row={row} box={box} logo={logo} now={now} locale={locale} t={t} />
-            </li>
-          ))}
-        </ul>
+        <InboxSearch
+          chats={rows.map((row) => ({
+            id: row.id,
+            title: row.title ?? "",
+            kind: row.kind,
+            other_user_id: row.other_user_id,
+          }))}
+          findPeople={findPeople}
+          t={t}
+        >
+          {inboxList}
+        </InboxSearch>
       )}
     </main>
   );
