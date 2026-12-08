@@ -81,8 +81,11 @@ export function useHideOnScroll(
       bar.toggleAttribute("data-bar-settle", settle);
       bar.style.setProperty("--bar-hide", String(progress));
     };
+    // A conversation is a fixed screen (components/messages/Conversation.tsx): it never scrolls, so the bar stays.
+    // iOS nudges the page to show the caret as you type; following that slid the bar on every letter.
     const blocked = () =>
       !phone.matches ||
+      document.querySelector(".chat-screen") !== null ||
       bar.matches(":focus-within") ||
       bar.querySelector('[aria-expanded="true"]') !== null;
     const pageY = () =>

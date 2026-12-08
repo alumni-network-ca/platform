@@ -514,6 +514,11 @@ html:has(.chat-screen) {
   overscroll-behavior: none;
   scroll-padding: 0;
 }
+/* The screen can't be pulled past its top, so the installed app's bar-coloured stretch (above) isn't needed; any
+   sliver iOS shows around the keyboard is the page's colour, not a flash of the brand colour. */
+html[data-ios-app]:has(.chat-screen) {
+  background-color: var(--color-background);
+}
 body:has(.chat-screen) {
   padding-bottom: 0;
 }

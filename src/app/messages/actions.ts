@@ -53,6 +53,15 @@ export async function loadHeader(conversation: string) {
   return result.ok ? { ok: true as const, data: result.data?.[0] ?? null } : result;
 }
 
+/**
+ * The newest page and the header in one request. Server actions run one at a time per page and navigations wait
+ * behind them, so the conversation's refresh is one action, not two.
+ */
+export async function loadConversation(conversation: string) {
+  const [page, head] = await Promise.all([loadMessages(conversation), loadHeader(conversation)]);
+  return { page, head };
+}
+
 export async function markRead(conversation: string) {
   if (!isUuid(conversation)) return { ok: false, error: "failed" } as const;
   return rpc((supabase) => supabase.rpc("mark_conversation_read", { p_conv: conversation }));
