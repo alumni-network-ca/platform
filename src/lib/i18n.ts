@@ -1548,7 +1548,7 @@ export const translations = {
       messageSchool: "Message the school",
       message: "Message",
       newGroup: "New group",
-      newMessage: "New message",
+      newMessage: "Message alumni",
       search: {
         label: "Search chats and alumni",
         placeholder: "Search chats, or find alumni to message",
@@ -3299,7 +3299,7 @@ export const translations = {
       messageSchool: "Écrire à l’école",
       message: "Écrire",
       newGroup: "Nouveau groupe",
-      newMessage: "Nouveau message",
+      newMessage: "Écrire à un diplômé",
       search: {
         label: "Rechercher des conversations et des anciens",
         placeholder: "Rechercher une conversation ou un ancien à qui écrire",
