@@ -102,6 +102,21 @@ export function deviceLabel(userAgent: string, maxTouchPoints = 0): string {
   return [system, browser].filter(Boolean).join(" · ");
 }
 
+/**
+ * Where to unblock notifications once someone said no (docs/design/notifications.md §3): the installed app on an
+ * iPhone or iPad is in the system's Settings, on Android in the app's info; a browser tab in the site's settings.
+ */
+export function unblockWhere(
+  userAgent: string,
+  maxTouchPoints: number,
+  standalone: boolean,
+): "ios-app" | "android-app" | "browser" {
+  if (!standalone) return "browser";
+  if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1))
+    return "ios-app";
+  return /Android/.test(userAgent) ? "android-app" : "browser";
+}
+
 /** A path on this site, the only kind of link a notification may follow; `//host` and `/\host` would leave it. */
 export function isSitePath(link: string) {
   return /^\/(?![/\\])/.test(link);

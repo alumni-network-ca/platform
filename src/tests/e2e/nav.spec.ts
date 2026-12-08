@@ -286,6 +286,7 @@ test.describe("nav bar", () => {
       "Edit profile",
       "Who can see me",
       "Email and sign-in",
+      "Notifications",
       "Language",
       "Download my data",
       "Contact the alumni office",
@@ -364,6 +365,7 @@ test.describe("nav bar", () => {
       "Alumni",
       "Audit log",
       "Two-factor and sign-in",
+      "Notifications",
       "Language",
       "Sign out",
     ]);
@@ -387,6 +389,7 @@ test.describe("nav bar", () => {
       "School settings",
       "Audit log",
       "Two-factor and sign-in",
+      "Notifications",
       "Language",
       "Sign out",
     ]);

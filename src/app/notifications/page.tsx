@@ -6,6 +6,7 @@ import { whenLabel, type NotificationType } from "@/lib/notifications/types";
 import { cn } from "@/lib/utils";
 import { frame, pageTitle, panel } from "@/components/alumni/parts";
 import { EmptyState } from "@/components/EmptyState";
+import { DeviceBanner } from "@/components/notifications/DeviceBanner";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { markAllRead } from "./actions";
 
@@ -57,6 +58,9 @@ export default async function Notifications() {
           </Link>
         </div>
       </div>
+
+      {/* This device not getting them: the fix, right where people come looking (notifications.md §2). */}
+      <DeviceBanner institutionId={school.id} />
 
       {rows.length === 0 ? (
         <EmptyState icon={BellOff} title={t.title}>

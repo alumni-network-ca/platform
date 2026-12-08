@@ -117,6 +117,19 @@ export const translations = {
       cardBody: "Turn on notifications to hear about new events, changes and reminders.",
       notNow: "Not now",
       close: "Close",
+      deviceBlockedIos:
+        "Notifications are off for this app. Open your iPhone’s Settings, tap Notifications, find this app and turn on Allow Notifications.",
+      deviceBlockedAndroid:
+        "Notifications are off for this app. Touch and hold its icon, tap App info, then Notifications, and turn them on.",
+      welcomeTitle: "Turn on notifications",
+      welcomeBody: "Hear about what matters to you as it happens.",
+      welcomeEvents: "New events, changes and reminders",
+      welcomeMessages: "Messages from classmates",
+      welcomeNews: "News from the school",
+      welcomeTurnOn: "Turn on notifications",
+      laterHint: "You can change this any time from the bell.",
+      bannerTitle: "Notifications are off on this device",
+      bannerOff: "Turn them on to hear about events, messages and school news as they happen.",
       types: {
         event_published: "New events for you",
         event_changed: "Changes to events you’re going to",
@@ -1826,6 +1839,20 @@ export const translations = {
         "Activez les notifications pour savoir quand il y a de nouveaux événements, des changements et des rappels.",
       notNow: "Pas maintenant",
       close: "Fermer",
+      deviceBlockedIos:
+        "Les notifications sont désactivées pour cette app. Ouvrez les Réglages de votre iPhone, touchez Notifications, trouvez cette app et activez Autoriser les notifications.",
+      deviceBlockedAndroid:
+        "Les notifications sont désactivées pour cette app. Maintenez son icône enfoncée, touchez Infos sur l’appli, puis Notifications, et activez-les.",
+      welcomeTitle: "Activez les notifications",
+      welcomeBody: "Sachez tout de suite ce qui vous concerne.",
+      welcomeEvents: "Nouveaux événements, changements et rappels",
+      welcomeMessages: "Messages de vos camarades",
+      welcomeNews: "Nouvelles de l’école",
+      welcomeTurnOn: "Activer les notifications",
+      laterHint: "Vous pourrez changer d’avis en tout temps depuis la cloche.",
+      bannerTitle: "Les notifications sont désactivées sur cet appareil",
+      bannerOff:
+        "Activez-les pour être avisé des événements, des messages et des nouvelles de l’école dès qu’ils arrivent.",
       types: {
         event_published: "Nouveaux événements pour vous",
         event_changed: "Changements aux événements où vous allez",

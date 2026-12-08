@@ -6,19 +6,14 @@ import { BellRing, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { format } from "@/lib/i18n";
-import {
-  deviceState,
-  forgetThisDevice,
-  thisDeviceId,
-  turnOn,
-  type DeviceState,
-} from "@/lib/notifications/device";
+import { deviceState, forgetThisDevice, thisDeviceId, turnOn } from "@/lib/notifications/device";
 import type { NotificationType } from "@/lib/notifications/types";
 import { openInstallGuide } from "@/lib/pwa/install-client";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { panel, sectionTitle } from "@/components/alumni/parts";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useBlockedText, useDeviceState } from "./DeviceBanner";
 
 type Device = { id: string; label: string; created_at: string; last_success_at: string | null };
 
@@ -37,7 +32,8 @@ export function NotificationSettings({
   const { t } = useLanguage();
   const s = t.notifications;
   const router = useRouter();
-  const [state, setState] = useState<DeviceState | null>(null);
+  const [state, setState] = useDeviceState();
+  const blocked = useBlockedText();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [mine, setMine] = useState<string | null>(null);
@@ -54,7 +50,6 @@ export function NotificationSettings({
   );
 
   useEffect(() => {
-    void deviceState().then(setState);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reads local storage once mounted
     setMine(thisDeviceId());
   }, []);
@@ -125,7 +120,7 @@ export function NotificationSettings({
       : state === "off"
         ? s.deviceOff
         : state === "blocked"
-          ? s.deviceBlocked
+          ? blocked
           : state === "install-first"
             ? s.deviceInstallFirst
             : s.deviceUnsupported;

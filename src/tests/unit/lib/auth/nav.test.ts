@@ -343,7 +343,10 @@ describe("navModel", () => {
       });
       expect(menu(model)).toEqual([
         ["profile", ["myProfile", "editProfile", "whoCanSeeMe"]],
-        ["account", ["emailAndSignIn", "language", "installApp", "downloadMyData"]],
+        [
+          "account",
+          ["emailAndSignIn", "notifications", "language", "installApp", "downloadMyData"],
+        ],
         ["help", ["contactOffice", "privacyAndTerms"]],
         ["signOut", ["signOut"]],
       ]);
@@ -357,6 +360,7 @@ describe("navModel", () => {
         chip: { text: "English · Français", kind: "info" },
       });
       expect(item(model, "emailAndSignIn")?.href).toBe("/account/email");
+      expect(item(model, "notifications")?.href).toBe("/notifications/settings");
       // Install the app: the device decides whether it shows (docs/design/install-app.md).
       expect(item(model, "installApp")).toMatchObject({
         label: "Install the app",
@@ -476,7 +480,7 @@ describe("navModel", () => {
       });
       expect(menu(model)).toEqual([
         ["admin", ["dashboard", "approvals", "alumni", "auditLog"]],
-        ["account", ["twoFactor", "language", "installApp"]],
+        ["account", ["twoFactor", "notifications", "language", "installApp"]],
         ["signOut", ["signOut"]],
       ]);
       expect(item(model, "dashboard")?.href).toBe("/admin");
