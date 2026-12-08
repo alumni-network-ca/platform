@@ -37,6 +37,9 @@ async function fetchSchool(slug: string) {
   return data;
 }
 
+/** Kept in step with public/sw.js. */
+const SESSION_USER_HEADER = "x-session-user";
+
 const notFound = () => new NextResponse("Not found", { status: 404 });
 
 export async function proxy(request: NextRequest) {
@@ -132,7 +135,13 @@ export async function proxy(request: NextRequest) {
     },
   });
   // Refreshes an expired access token. Must run before the response is returned.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  // Who this response is for, read by the service worker (public/sw.js, ADR 0027): a page kept on the phone for
+  // anyone else, or kept while no one is signed in any more, is deleted as soon as a page comes back.
+  response.headers.set(
+    SESSION_USER_HEADER,
+    typeof data?.claims?.sub === "string" ? data.claims.sub : "",
+  );
   return response;
 }
 

@@ -146,7 +146,12 @@ turns it on for a school, which waits for DEC-19. Where it differs from the text
 - **Opening at `/`.** The app starts at `/`; with a fresh kept `/home`, the worker sends it straight there.
 - **Refresh.** A page drawn more than 30 seconds before it started came from the phone: it calls
   `router.refresh()` and shows a thin "Updating…" bar until the fresh data is in.
-- **Redirects.** A 3xx, 401 or 403, or Next's streamed redirect (`__next-page-redirect`), deletes every kept tab.
+- **Redirects.** A 3xx, 401 or 403, or Next's streamed redirect (the `__next-page-redirect` meta element, never
+  text a member typed), deletes every kept tab.
+- **Who the server says it is.** Every response carries `x-session-user` (the signed-in user id, or empty), set by
+  `proxy.ts`. Any page that comes back for someone else, or for no one, deletes every kept tab. A copy left by a
+  session that ended without a sign-out can still show once on the next open, for the seconds until that page
+  arrives (exposure 2 above, bounded by 24 hours).
 - **Not done yet:** the EFVP and privacy notice updates, and the end-to-end test (it needs a production build with
   the worker). Both come before the feature is turned on for a school.
 

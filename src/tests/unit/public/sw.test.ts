@@ -388,6 +388,32 @@ describe("service worker kept tabs (ADR 0027)", () => {
     }
   });
 
+  it("a member's text that names Next's redirect never deletes anything", async () => {
+    const sw = await withStore(async () => html("<p>Name: __next-page-redirect</p>"));
+    await visit(sw, "/home");
+    await visit(sw, "/directory");
+    expect(kept(sw)).toHaveLength(2);
+  });
+
+  it("any page for someone else, or for no one, deletes every kept tab", async () => {
+    for (const user of ["", "user-2", "user-10"]) {
+      const sw = await withStore();
+      await visit(sw, "/home");
+      sw.fetch.mockImplementation(
+        async () => new Response("page", { headers: { "x-session-user": user } }),
+      );
+      await visit(sw, "/profile/abc");
+      expect(sw.caches.stores.has(STORE), user).toBe(false);
+    }
+    const same = await withStore();
+    await visit(same, "/home");
+    same.fetch.mockImplementation(
+      async () => new Response("page", { headers: { "x-session-user": "user-1" } }),
+    );
+    await visit(same, "/profile/abc");
+    expect(kept(same)).toHaveLength(1);
+  });
+
   it("never shows a copy more than 24 hours old, and deletes it", async () => {
     const later = Date.now() + 25 * 60 * 60 * 1000;
     const sw = await withStore();

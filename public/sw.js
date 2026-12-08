@@ -19,6 +19,7 @@ const KEPT_PREFIX = "pages-";
 const KEPT_TABS = ["/home", "/directory", "/posts", "/school", "/me"];
 const KEPT_FOR = 24 * 60 * 60 * 1000;
 const KEPT_AT = "x-kept-at";
+const SESSION_USER = "x-session-user";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -60,7 +61,9 @@ self.addEventListener("fetch", (event) => {
     if (!url.search && KEPT_TABS.includes(url.pathname)) return keptTab(event, url.pathname);
     if (!url.search && url.pathname === "/") return start(event);
     // Network only. The offline page answers only when there is no network at all.
-    event.respondWith(page(event).catch(() => offlinePage()));
+    const network = page(event);
+    event.respondWith(network.catch(() => offlinePage()));
+    event.waitUntil(network.then(checkOwner).catch(() => {}));
     return;
   }
   if (OFFLINE_ASSETS.includes(url.pathname)) {
@@ -131,7 +134,17 @@ const isFresh = (response, now) => now - Number(response.headers.get(KEPT_AT)) <
 // Keeps a page only if a store is open and the page says it was drawn for that store's person and build (the
 // marker lib/pwa/kept-pages.ts renders). A redirect or a refusal means the person may no longer see the tab:
 // every kept copy goes.
+// Every page the server sends says who it is for (proxy.ts). Kept tabs that belong to anyone else, or kept while
+// no one is signed in any more (session ended, signed out elsewhere), are deleted.
+async function checkOwner(response) {
+  const user = response.headers.get(SESSION_USER);
+  if (user === null) return;
+  const name = await keptStore();
+  if (name && (!user || !name.startsWith(`${KEPT_PREFIX}${user}-`))) await dropKept();
+}
+
 async function keep(pathname, response) {
+  await checkOwner(response);
   const name = await keptStore();
   if (!name) return;
   if (
@@ -148,7 +161,8 @@ async function keep(pathname, response) {
   )
     return;
   const html = await response.text();
-  if (html.includes("__next-page-redirect")) {
+  // Next's streamed redirect is a <meta> element; text a member typed is escaped and can never be one.
+  if (/<meta[^>]*\sid="__next-page-redirect"/.test(html)) {
     await dropKept();
     return;
   }
