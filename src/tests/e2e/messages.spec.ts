@@ -73,7 +73,9 @@ test("an alumnus messages the school and a school admin replies", async ({
     // The first-visit card goes once a choice is saved (spec §6a).
     await expect(page.getByRole("heading", { name: "Can people message you?" })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Message the school" }).click();
+    // "Message the school" is in the inbox's "New" menu (spec §2).
+    await page.getByRole("button", { name: "New", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Message the school" }).click();
     await expect(page).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
     await compose(page, hello);
     await page.getByRole("button", { name: "Send" }).click();
