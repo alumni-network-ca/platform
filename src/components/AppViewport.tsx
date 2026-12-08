@@ -146,7 +146,10 @@ export function AppViewport() {
     // The bar streams in after the splash and changes colour when the theme does (platform console): repaint when
     // the page's markup or the bar's class changes, not only on the next scroll.
     let changeFrame = 0;
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((records) => {
+      // Typing in a text box rewrites its text (React keeps a textarea's default value in step): not a page change,
+      // and repainting on each letter was wasted work while typing a message.
+      if (records.every((r) => r.target instanceof HTMLTextAreaElement)) return;
       if (!changeFrame)
         changeFrame = requestAnimationFrame(() => {
           changeFrame = 0;

@@ -21,7 +21,7 @@ import {
   deleteMessage,
   editMessage,
   leaveGroup,
-  loadHeader,
+  loadConversation,
   loadMessages,
   markRead,
   muteConversation,
@@ -97,9 +97,12 @@ function useChatViewport(screen: React.RefObject<HTMLElement | null>, onResize: 
       if (root.hasAttribute("data-chat-keyboard") !== keyboard) {
         root.toggleAttribute("data-chat-keyboard", keyboard);
       }
-      set("--chat-vh", keyboard ? `${view.height}px` : null);
       const shifted = window.scrollY !== 0;
       if (shifted) window.scrollTo({ top: 0, behavior: "instant" });
+      // The visible part ends at the visual viewport's bottom, which iOS can pan down (offsetTop) on top of any page
+      // scroll. Without it the composer sat under the keyboard by that much, so iOS scrolled to the caret on every
+      // letter and the page was snapped back: a flicker per keystroke.
+      set("--chat-vh", keyboard ? `${view.offsetTop + view.height}px` : null);
       // Keep the thread at its end when the screen's size changed (keyboard, rotation, browser bars).
       const size = `${view.height}x${window.innerWidth}x${root.clientHeight}`;
       if (size !== lastSize || shifted) {
@@ -198,8 +201,8 @@ export function Conversation({
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
-  const refresh = useCallback(async () => {
-    const [page, head] = await Promise.all([loadMessages(id), loadHeader(id)]);
+  const load = useCallback(async () => {
+    const { page, head } = await loadConversation(id);
     if (head.ok && head.data) setHeader(head.data);
     if (!head.ok || !head.data) {
       // Removed from the group, or the school turned messages off: the server page says why.
@@ -221,6 +224,30 @@ export function Conversation({
       }
     }
   }, [id, router, scrollToEnd, t.deleted, t.someone]);
+
+  // One refresh at a time, plus one more pass if anything asked meanwhile. Server actions run one after another and
+  // a navigation waits behind them: a refresh per send and per live broadcast piled up while Send was tapped
+  // quickly, so new messages seemed stuck and Back did nothing until the queue drained. Callers get a promise that
+  // settles once a pass started after their call has finished.
+  const refreshing = useRef<Promise<void> | null>(null);
+  const again = useRef(false);
+  const refresh = useCallback((): Promise<void> => {
+    if (refreshing.current) {
+      again.current = true;
+      return refreshing.current;
+    }
+    const passes = async () => {
+      do {
+        again.current = false;
+        await load();
+      } while (again.current);
+    };
+    const running = passes().finally(() => {
+      refreshing.current = null;
+    });
+    refreshing.current = running;
+    return running;
+  }, [load]);
 
   useEffect(() => {
     const latest = [...initial].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
