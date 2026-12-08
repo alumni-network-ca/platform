@@ -469,9 +469,12 @@ html[data-booted] [data-app-splash] {
    the nav bar and the page doesn't scroll; the thread scrolls inside it, between the header and the composer
    (components/messages/Conversation.tsx, useChatViewport). While the keyboard is up, --chat-vh is the height left
    above it, so the composer rides on the keyboard. The installed iPhone app sizes from its real screen. */
+/* No scroll padding: the composer already sits on the keyboard. The tab bar's 88px (above) made iOS lift the whole
+   page to reveal the caret on every keystroke, then useChatViewport snapped it back: a flicker per letter. */
 html:has(.chat-screen) {
   overflow: hidden;
   overscroll-behavior: none;
+  scroll-padding: 0;
 }
 body:has(.chat-screen) {
   padding-bottom: 0;
