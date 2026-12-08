@@ -80,17 +80,32 @@ function useChatViewport(screen: React.RefObject<HTMLElement | null>, onResize: 
     const view = window.visualViewport;
     if (!el) return;
     const root = document.documentElement;
+    let lastSize = "";
+    // Only what changed is written: iOS sends viewport events while typing, and restyling the screen on each one
+    // is wasted work at best.
+    const set = (name: string, value: string | null) => {
+      if (el.style.getPropertyValue(name) === (value ?? "")) return;
+      if (value === null) el.style.removeProperty(name);
+      else el.style.setProperty(name, value);
+    };
     const fit = () => {
-      el.style.setProperty("--chat-top", `${el.offsetTop}px`);
+      set("--chat-top", `${el.offsetTop}px`);
       // Zoomed in (a browser tab keeps pinch zoom, WCAG 1.4.4): the reader pans the page, leave it be.
       if (!view || view.scale > 1.01) return;
       // The keyboard takes a third of the screen or more; a browser's bars coming and going are far less.
       const keyboard = root.clientHeight - view.height > 120;
-      root.toggleAttribute("data-chat-keyboard", keyboard);
-      if (keyboard) el.style.setProperty("--chat-vh", `${view.height}px`);
-      else el.style.removeProperty("--chat-vh");
-      if (window.scrollY !== 0) window.scrollTo({ top: 0, behavior: "instant" });
-      requestAnimationFrame(() => resized.current());
+      if (root.hasAttribute("data-chat-keyboard") !== keyboard) {
+        root.toggleAttribute("data-chat-keyboard", keyboard);
+      }
+      set("--chat-vh", keyboard ? `${view.height}px` : null);
+      const shifted = window.scrollY !== 0;
+      if (shifted) window.scrollTo({ top: 0, behavior: "instant" });
+      // Keep the thread at its end when the screen's size changed (keyboard, rotation, browser bars).
+      const size = `${view.height}x${window.innerWidth}x${root.clientHeight}`;
+      if (size !== lastSize || shifted) {
+        lastSize = size;
+        requestAnimationFrame(() => resized.current());
+      }
     };
     fit();
     view?.addEventListener("resize", fit);
@@ -863,18 +878,26 @@ function Bubble({
 function Composer({ onSend, t }: { onSend: (body: string) => void; t: MessagesStrings }) {
   const [body, setBody] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
+  const lastLength = useRef(0);
   const left = MAX_MESSAGE - body.length;
 
   // Grows from one line to six, then scrolls. scrollHeight leaves out the borders, so they are added back: without
   // them the box is always a hair short and shows a scroll bar. No scroll bar either way (spec §3: a chat field).
+  // The box is only collapsed to measure when text got shorter: collapsing a focused field on every keystroke makes
+  // iOS re-scroll to the caret, which flickered the screen. The height is only written when it changes.
   useLayoutEffect(() => {
     const el = field.current;
     if (!el) return;
-    el.style.height = "auto";
+    const shrank = body.length < lastLength.current;
+    lastLength.current = body.length;
+    const before = el.style.height;
+    if (shrank) el.style.height = "auto";
     const full = el.scrollHeight + el.offsetHeight - el.clientHeight;
     const max = 6 * 24 + 22;
-    el.style.height = `${Math.min(full, max)}px`;
-    el.style.overflowY = full > max ? "auto" : "hidden";
+    const height = `${Math.min(full, max)}px`;
+    if (shrank || height !== before) el.style.height = height;
+    const overflow = full > max ? "auto" : "hidden";
+    if (el.style.overflowY !== overflow) el.style.overflowY = overflow;
   }, [body]);
 
   const submit = () => {
