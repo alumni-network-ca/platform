@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { blockingViolations } from "./fixtures/a11y";
 import { accounts } from "./fixtures/accounts";
 import { addressOf, signInAs } from "./fixtures/session";

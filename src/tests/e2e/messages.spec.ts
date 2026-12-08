@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures/test";
 import { adminClient } from "@scripts/lib/supabase-admin";
 import { accounts } from "./fixtures/accounts";
 import { blockingViolations } from "./fixtures/a11y";

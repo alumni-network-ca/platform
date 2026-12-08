@@ -299,7 +299,8 @@ export function NavBar({
           )}
         </div>
       </header>
-      {member && <InstallPrompt />}
+      {/* Everyone on a phone, signed in or not, except in the platform console (install-app.md §2). */}
+      {model.role !== "platform_admin" && <InstallPrompt />}
       {member && <AlertsPrompt />}
       {tabbed && (
         <TabBar tabs={model.tabs} current={currentLink(model.tabs, pathname)} label={model.label} />

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures/test";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@scripts/lib/supabase-admin";

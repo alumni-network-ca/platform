@@ -87,24 +87,6 @@ export function installKind({
 export const isHandheld = ({ userAgent: ua, maxTouchPoints }: Device) =>
   /Android|iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && maxTouchPoints > 1);
 
-/** What the device remembers about the prompt (localStorage). */
-export type PromptMemory = {
-  /** Separate days this person opened the site here. */
-  visitDays: number;
-  /** When they last closed the card, if ever. */
-  dismissedAt: number | null;
-  /** How many times they closed it. */
-  dismissals: number;
-};
-
-const DAY = 86_400_000;
-/** Visits on this many separate days before the card shows on its own. */
-export const VISITS_BEFORE_PROMPT = 3;
-/** "Not now" waits this long before asking again. */
-export const SNOOZE_DAYS = 30;
-/** After this many "Not now", the card never shows on its own again (the account menu still offers it). */
-export const MAX_DISMISSALS = 2;
-
 /** A browser's steps. The catalog keeps them as one string per browser, one step per line (catalog values are
  *  strings), and has no entry for "none": there is nothing to do. */
 export function stepList(
@@ -115,17 +97,9 @@ export function stepList(
 }
 
 /**
- * Whether the card shows now: never when the device can't install; after a few visits or right after a meaningful
- * action (an RSVP, a saved profile); never again soon after "Not now", and never on its own after two of them.
+ * Whether the card shows now: on a phone or tablet that can install, once per browser session, on whatever page
+ * the person opens first, until they close it with "Not now" or × (then not again until their next session).
  */
-export function shouldPrompt(
-  kind: InstallKind,
-  memory: PromptMemory,
-  now: number,
-  meaningful = false,
-): boolean {
-  if (kind === "none") return false;
-  if (memory.dismissals >= MAX_DISMISSALS) return false;
-  if (memory.dismissedAt !== null && now - memory.dismissedAt < SNOOZE_DAYS * DAY) return false;
-  return meaningful || memory.visitDays >= VISITS_BEFORE_PROMPT;
+export function shouldPrompt(device: Device, kind: InstallKind, dismissedThisSession: boolean) {
+  return kind !== "none" && isHandheld(device) && !dismissedThisSession;
 }

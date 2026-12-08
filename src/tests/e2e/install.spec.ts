@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { blockingViolations } from "./fixtures/a11y";
 import { accounts } from "./fixtures/accounts";
 import { addressOf, signInAs } from "./fixtures/session";
@@ -9,21 +9,6 @@ import { addressOf, signInAs } from "./fixtures/session";
 const IPHONE_SAFARI_26 =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
 
-/** A device that has visited on three separate days: the card is due. */
-async function seasoned(context: BrowserContext, memory: object = {}) {
-  await context.addInitScript(
-    (stored) => {
-      if (!localStorage.getItem("alumni.install"))
-        localStorage.setItem("alumni.install", JSON.stringify(stored));
-    },
-    {
-      days: ["2026-12-01", "2026-12-02", "2026-12-03"],
-      dismissedAt: null,
-      dismissals: 0,
-      ...memory,
-    },
-  );
-}
 const card = (page: Page) => page.locator("[data-install-card]");
 
 test.describe("app manifest and icons", () => {
@@ -70,12 +55,11 @@ test.describe("app manifest and icons", () => {
 test.describe("install card on an Android phone", () => {
   test.beforeEach(({ isMobile }) => test.skip(!isMobile, "the card is for phones and tablets"));
 
-  test("after a few visits: Chrome's menu steps, and Not now is remembered", async ({
+  test("from the first page: Chrome's menu steps, and Not now lasts the session", async ({
     page,
     context,
     baseURL,
   }) => {
-    await seasoned(context);
     await signInAs(context, baseURL!, accounts.alumni);
     await page.goto("/home");
     await expect(card(page)).toContainText("Get the Herzliah Alumni app");
@@ -99,13 +83,20 @@ test.describe("install card on an Android phone", () => {
     await page.keyboard.press("Escape");
     await expect(guide).toHaveCount(0);
 
-    // The guide closed the card for this visit; on the next one it is back until Not now.
-    await page.reload();
-    await card(page).getByRole("button", { name: "Not now" }).click();
+    // Seen the steps: no card again this session, on any page.
     await expect(card(page)).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(card(page)).toHaveCount(0);
+
+    // A new session (a new tab after the browser was closed): back, until Not now.
+    const next = await context.newPage();
+    await next.goto("/directory");
+    await card(next).getByRole("button", { name: "Not now" }).click();
+    await expect(card(next)).toHaveCount(0);
+    await next.goto("/home");
+    await expect(next.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(card(next)).toHaveCount(0);
 
     // The account menu still offers it.
     await page
@@ -116,17 +107,15 @@ test.describe("install card on an Android phone", () => {
     await expect(guide).toBeVisible();
   });
 
-  test("not on a first visit, and never for an applicant", async ({ page, context, baseURL }) => {
-    await signInAs(context, baseURL!, accounts.alumni);
-    await page.goto("/home");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(card(page)).toHaveCount(0);
+  test("for everyone on a phone, signed in or not", async ({ page, context, baseURL }) => {
+    await page.goto("/");
+    await expect(card(page)).toContainText("Get the Herzliah Alumni app");
+    expect(await blockingViolations(page)).toEqual([]);
 
-    await seasoned(context);
     await signInAs(context, baseURL!, accounts.pending);
-    await page.goto("/account/pending");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(card(page)).toHaveCount(0);
+    const applicant = await context.newPage();
+    await applicant.goto("/account/pending");
+    await expect(card(applicant)).toContainText("Get the Herzliah Alumni app");
   });
 });
 
@@ -139,7 +128,6 @@ test.describe("install card on an iPhone", () => {
     context,
     baseURL,
   }) => {
-    await seasoned(context);
     await signInAs(context, baseURL!, accounts.alumni);
     await page.goto("/directory");
     await card(page).getByRole("button", { name: "Show me how" }).click();
@@ -156,7 +144,6 @@ test.describe("install card on an iPhone", () => {
   });
 
   test("inside the installed app: no card", async ({ page, context, baseURL }) => {
-    await seasoned(context);
     await context.addInitScript(() =>
       Object.defineProperty(navigator, "standalone", { get: () => true }),
     );

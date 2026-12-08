@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "./fixtures/test";
 import { blockingViolations } from "./fixtures/a11y";
 import { accounts, LOCAL_PASSWORD } from "./fixtures/accounts";
 import { authLinkFor, newAddress } from "./fixtures/mailpit";
