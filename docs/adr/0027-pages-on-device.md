@@ -131,6 +131,25 @@ unlocked phone can open the app and read the same pages live, because the sessio
 - Offline reading follows almost for free (a kept tab could show with no connection). It is **not** part of this
   decision: the offline page still answers when there is no network, until a later decision says otherwise.
 
+## Implementation (built ahead of the decision, off for every school)
+
+The code ships with the `pages_on_device` school feature off, so nothing is kept anywhere until a platform admin
+turns it on for a school, which waits for DEC-19. Where it differs from the text above:
+
+- **The page owns the store.** `components/PagesOnDevice.tsx` reads, on the server, whether this person may have
+  tabs kept (`keepsPages`: the feature on, an active alumnus who uses the network, not a platform admin). The page
+  then opens the store `pages-<user id>-<build>` and deletes every other one (`lib/pwa/kept-pages.ts`), or deletes
+  them all. The worker never opens a store, so with none open it keeps nothing.
+- **A marker, not a message.** The page carries `data-kept-pages="<user id>-<build>"`; the worker keeps a page only
+  if its marker matches the open store. A page drawn for anyone else, or for no one, is never kept.
+- **Stricter age rule.** A copy older than 24 hours is deleted the next time a tab is kept, not after 7 days.
+- **Opening at `/`.** The app starts at `/`; with a fresh kept `/home`, the worker sends it straight there.
+- **Refresh.** A page drawn more than 30 seconds before it started came from the phone: it calls
+  `router.refresh()` and shows a thin "Updating…" bar until the fresh data is in.
+- **Redirects.** A 3xx, 401 or 403, or Next's streamed redirect (`__next-page-redirect`), deletes every kept tab.
+- **Not done yet:** the EFVP and privacy notice updates, and the end-to-end test (it needs a production build with
+  the worker). Both come before the feature is turned on for a school.
+
 ## Open questions for Noah
 
 1. Is the 24-hour window acceptable, or should a kept page show only for a shorter time (for example 1 hour)?

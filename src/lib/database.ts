@@ -28,7 +28,7 @@ export type ReferenceOption = {
 };
 
 /** Parts of the product a platform admin switches on for one school (institutions.features, ADR 0021). */
-export type SchoolFeatures = { yeshiva_seminary?: boolean };
+export type SchoolFeatures = { yeshiva_seminary?: boolean; pages_on_device?: boolean };
 
 export type SchoolConfig = {
   branding: Json;

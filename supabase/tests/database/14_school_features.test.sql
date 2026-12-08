@@ -134,5 +134,14 @@ select is(
   2, 'but they are kept, for when the feature comes back'
 );
 
+-- Pages on the phone (ADR 0027): a second key the function keeps --------------------------------------------
+select pg_temp.login('11111111-1111-4111-8111-000000000006');
+select is(
+  public.platform_set_school_features('aaaaaaaa-0000-4000-8000-000000000001',
+    '{"yeshiva_seminary": false, "pages_on_device": true}'),
+  '{"yeshiva_seminary": false, "pages_on_device": true}'::jsonb, 'pages_on_device is a feature too'
+);
+reset role;
+
 select * from finish();
 rollback;

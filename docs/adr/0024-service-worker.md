@@ -18,7 +18,8 @@ where it is needed.
 - **One service worker, `public/sw.js`, plain JavaScript**, registered at `/` on production builds only
   (`components/ServiceWorker.tsx`). In development it would serve stale build files over hot reload, so there it is
   unregistered. Served with `no-cache` so a new version is picked up on the next visit.
-- **Pages and API responses are never stored.** Every page request goes to the network. When the network fails
+- **Pages and API responses are never stored**, except an alumnus's main tabs where the school has turned on
+  [ADR 0027](0027-pages-on-device.md) (proposed; the feature ships off). Every page request goes to the network. When the network fails
   (no connection at all, not an error page from the server), the worker answers with the address's **offline page**.
   API, data (`_rsc`), images and other sites' requests are not touched.
 - **What it stores**, and nothing else:
