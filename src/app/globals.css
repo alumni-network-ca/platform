@@ -465,19 +465,35 @@ html[data-booted] [data-app-splash] {
   }
 }
 
-/* The conversation's composer (docs/design/messages.md §3) stays at the bottom of the screen, above the phone tab
-   bar; while typing the tab bar hides, so it drops onto the keyboard. */
+/* A conversation (docs/design/messages.md §3) is a screen of its own, like a messaging app: it fills the window under
+   the nav bar and the page doesn't scroll; the thread scrolls inside it, between the header and the composer
+   (components/messages/Conversation.tsx, useChatViewport). While the keyboard is up, --chat-vh is the height left
+   above it, so the composer rides on the keyboard. The installed iPhone app sizes from its real screen. */
+html:has(.chat-screen) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body:has(.chat-screen) {
+  padding-bottom: 0;
+}
+.chat-screen {
+  height: calc(var(--chat-vh, 100dvh) - var(--chat-top, 66px));
+}
+html[data-ios-app]:not([data-chat-keyboard]) .chat-screen {
+  height: calc(var(--app-screen-h) - var(--chat-top, 66px));
+}
 .composer-dock {
-  bottom: 0;
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
+/* Phones: the composer stays clear of the floating tab bar; while typing the tab bar hides and the keyboard covers
+   the home indicator, so it sits right on the keyboard. */
 @media (max-width: 720px) {
   body:has([data-tab-bar]) .composer-dock {
-    bottom: calc(max(10px, env(safe-area-inset-bottom) - 14px) + 62px);
-    padding-bottom: 8px;
+    padding-bottom: calc(max(10px, env(safe-area-inset-bottom) - 14px) + 62px);
   }
+  html[data-chat-keyboard] .composer-dock,
   body:has([data-tab-bar]) .composer-dock:focus-within {
-    bottom: 0;
+    padding-bottom: 8px;
   }
 }
 

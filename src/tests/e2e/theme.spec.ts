@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "./fixtures/test";
 import { schoolTheme } from "@/lib/theme";
 import { blockingViolations } from "./fixtures/a11y";
 import { accounts } from "./fixtures/accounts";

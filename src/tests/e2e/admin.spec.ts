@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { adminClient } from "@scripts/lib/supabase-admin";
 import { accounts } from "./fixtures/accounts";
 import { signInAs, stack, addressOf } from "./fixtures/session";

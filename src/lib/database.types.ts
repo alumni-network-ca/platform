@@ -2483,6 +2483,15 @@ export type Database = {
       delete_message: { Args: { p_message: string }; Returns: undefined };
       delete_my_profile: { Args: { p_inst: string }; Returns: undefined };
       delete_post: { Args: { p_post: string }; Returns: undefined };
+      direct_message_people: {
+        Args: { p_inst: string; p_limit?: number; p_query?: string };
+        Returns: {
+          grad_year: number;
+          name: string;
+          profile_id: string;
+          user_id: string;
+        }[];
+      };
       directory_facets: { Args: { p_inst: string }; Returns: Json };
       directory_profile_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
       drop_event_reminder: { Args: { p_event: string; p_user?: string }; Returns: undefined };

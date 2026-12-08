@@ -61,6 +61,50 @@ const PAGE = 50;
 const REVEAL_PX = 64;
 const EDIT_WINDOW_MS = 15 * 60_000;
 
+/** The screen's header, thread and composer share one centred column; their borders run edge to edge. */
+const inner = "mx-auto w-full max-w-[760px] px-4 sm:px-6";
+
+/**
+ * Fits the conversation to what is visible (docs/design/messages.md §3). The page itself doesn't scroll (globals.css,
+ * `.chat-screen`): the screen fills the window under the nav bar. While the on-screen keyboard is up, the screen
+ * shrinks to the part of the window above it, so the composer sits right on the keyboard and the newest message just
+ * above it; iOS's own shift of the page to reveal the field is undone. `onResize` keeps the thread at its end.
+ */
+function useChatViewport(screen: React.RefObject<HTMLElement | null>, onResize: () => void) {
+  const resized = useRef(onResize);
+  useEffect(() => {
+    resized.current = onResize;
+  });
+  useEffect(() => {
+    const el = screen.current;
+    const view = window.visualViewport;
+    if (!el) return;
+    const root = document.documentElement;
+    const fit = () => {
+      el.style.setProperty("--chat-top", `${el.offsetTop}px`);
+      // Zoomed in (a browser tab keeps pinch zoom, WCAG 1.4.4): the reader pans the page, leave it be.
+      if (!view || view.scale > 1.01) return;
+      // The keyboard takes a third of the screen or more; a browser's bars coming and going are far less.
+      const keyboard = root.clientHeight - view.height > 120;
+      root.toggleAttribute("data-chat-keyboard", keyboard);
+      if (keyboard) el.style.setProperty("--chat-vh", `${view.height}px`);
+      else el.style.removeProperty("--chat-vh");
+      if (window.scrollY !== 0) window.scrollTo({ top: 0, behavior: "instant" });
+      requestAnimationFrame(() => resized.current());
+    };
+    fit();
+    view?.addEventListener("resize", fit);
+    view?.addEventListener("scroll", fit);
+    window.addEventListener("resize", fit);
+    return () => {
+      view?.removeEventListener("resize", fit);
+      view?.removeEventListener("scroll", fit);
+      window.removeEventListener("resize", fit);
+      root.removeAttribute("data-chat-keyboard");
+    };
+  }, [screen]);
+}
+
 type Outgoing = { key: string; body: string; failed: boolean };
 type ErrorKey = keyof MessagesStrings["errors"];
 type Dialog =
@@ -105,31 +149,38 @@ export function Conversation({
   const isGroup = header.kind === "group";
   const requested = header.request_state === "pending";
 
+  // The thread scrolls inside the screen, not the page: the header and the composer stay put, and the composer sits
+  // on the keyboard (useChatViewport).
+  const screenRef = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const scrollToEnd = useCallback((smooth = false) => {
-    window.scrollTo({
-      top: document.documentElement.scrollHeight,
-      behavior: smooth ? "smooth" : "auto",
-    });
+    const el = scroller.current;
+    el?.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
     setNewBelow(false);
   }, []);
+  useChatViewport(screenRef, () => {
+    if (atBottom.current) scrollToEnd();
+  });
 
   // Open at the newest message; mark the conversation read (not a request: the sender learns nothing until accepted).
   useLayoutEffect(() => {
-    window.scrollTo({ top: document.documentElement.scrollHeight });
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, []);
   useEffect(() => {
     if (!requested) void markRead(id);
   }, [id, requested]);
 
   useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
     const onScroll = () => {
-      const gap = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
-      atBottom.current = gap < 160;
+      atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
       if (atBottom.current) setNewBelow(false);
     };
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
   const refresh = useCallback(async () => {
@@ -327,8 +378,8 @@ export function Conversation({
   const schoolSide = header.kind === "school" && !header.as_staff;
 
   return (
-    <main className="mx-auto flex w-full max-w-[760px] flex-col px-4 sm:px-6">
-      <header className="-mx-4 flex items-center gap-3 border-b px-4 py-2.5 sm:-mx-6 sm:px-6">
+    <main ref={screenRef} className="chat-screen flex flex-col">
+      <header className={cn(inner, "flex shrink-0 items-center gap-3 border-b py-2.5")}>
         <Link
           href={header.as_staff && header.kind === "school" ? "/messages?box=school" : "/messages"}
           aria-label={t.back}
@@ -372,147 +423,153 @@ export function Conversation({
         )}
       </header>
 
-      {hasMore && (
-        <div className="flex justify-center pt-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={loadingEarlier}
-            onClick={async () => {
-              const oldest = [...messages].sort((a, b) =>
-                a.created_at.localeCompare(b.created_at),
-              )[0];
-              if (!oldest) return;
-              setLoadingEarlier(true);
-              const before = document.documentElement.scrollHeight;
-              const page = await loadMessages(id, oldest.created_at);
-              setLoadingEarlier(false);
-              if (!page.ok) return setError(page.error);
-              const rows = page.data ?? [];
-              setHasMore(rows.length >= PAGE);
-              setMessages((current) => mergeMessages(current, rows));
-              // Keep the reader where they were: the earlier messages go above.
-              requestAnimationFrame(() =>
-                window.scrollBy(0, document.documentElement.scrollHeight - before),
-              );
-            }}
-          >
-            {t.earlier}
-          </Button>
-        </div>
-      )}
-
-      <div
-        ref={threadRef}
-        role="log"
-        aria-live="off"
-        aria-label={t.log}
-        className="thread"
-        onTouchStart={swipe.start}
-        onTouchMove={swipe.move}
-        onTouchEnd={swipe.end}
-        onTouchCancel={swipe.end}
-      >
-        <ol className="flex flex-col py-4">
-          {ordered.map(({ message: m, newDay, timeBreak, startsRun, endsRun }) => (
-            <Fragment key={m.id}>
-              {timeBreak && (
-                // Laptops: a heading at each new day or after a pause ("Today 14:02"). Phones: only the day; the
-                // times come in with a swipe.
-                <li
-                  className={cn(
-                    "mt-4 mb-1 text-center text-[11px] text-muted-foreground",
-                    !newDay && "pointer-coarse:hidden",
-                  )}
-                >
-                  <span className="font-semibold">
-                    {dayLabel(new Date(m.created_at), now, locale, t)}
-                  </span>
-                  <span className="pointer-coarse:hidden">
-                    {" "}
-                    {timeLabel(new Date(m.created_at), locale)}
-                  </span>
-                </li>
-              )}
-              {m.system_event ? (
-                <li className="my-2 text-center text-[11px] text-muted-foreground">
-                  {systemLine(m.system_event, m.system_user_name, t)}
-                </li>
-              ) : (
-                <Bubble
-                  message={m}
-                  ours={ours(m)}
-                  // One-to-one conversations need no names (spec §3); groups name each run's sender.
-                  showName={isGroup && startsRun && !m.mine}
-                  startsRun={startsRun}
-                  tail={endsRun}
-                  seen={seen === m.id}
-                  editing={editing?.id === m.id ? editing.body : null}
-                  onEditChange={(body) => setEditing({ id: m.id, body })}
-                  onEditCancel={() => setEditing(null)}
-                  onEditSave={() => {
-                    const body = editing?.body.trim() ?? "";
-                    if (!body) return;
-                    run(
-                      () => editMessage(m.id, body),
-                      () => setEditing(null),
+      <div className="relative min-h-0 flex-1">
+        <div ref={scroller} className="absolute inset-0 overflow-y-auto overscroll-contain">
+          <div className={inner}>
+            {hasMore && (
+              <div className="flex justify-center pt-4">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={loadingEarlier}
+                  onClick={async () => {
+                    const oldest = [...messages].sort((a, b) =>
+                      a.created_at.localeCompare(b.created_at),
+                    )[0];
+                    if (!oldest) return;
+                    setLoadingEarlier(true);
+                    const before = scroller.current?.scrollHeight ?? 0;
+                    const page = await loadMessages(id, oldest.created_at);
+                    setLoadingEarlier(false);
+                    if (!page.ok) return setError(page.error);
+                    const rows = page.data ?? [];
+                    setHasMore(rows.length >= PAGE);
+                    setMessages((current) => mergeMessages(current, rows));
+                    // Keep the reader where they were: the earlier messages go above.
+                    requestAnimationFrame(() =>
+                      scroller.current?.scrollBy(0, scroller.current.scrollHeight - before),
                     );
                   }}
-                  actions={messageActions(m)}
-                  locale={locale}
-                  t={t}
-                />
-              )}
-            </Fragment>
-          ))}
-          {outgoing.map((o, index) => (
-            <li key={o.key} className="mt-0.5 flex flex-col items-end">
-              <div className="thread-shift flex max-w-[78%] justify-end sm:max-w-[65%]">
-                <div
-                  data-side="mine"
-                  className={cn(
-                    "relative min-w-0 rounded-[18px] bg-brand px-3 py-[7px] leading-snug whitespace-pre-wrap break-words text-white",
-                    index === outgoing.length - 1 && "bubble-tail",
-                    !o.failed && "opacity-60",
-                  )}
                 >
-                  {o.body}
-                </div>
+                  {t.earlier}
+                </Button>
               </div>
-              {o.failed ? (
-                <span className="mt-0.5 px-1 text-[11px] text-muted-foreground">
-                  <span className="text-destructive">{t.notSent}</span> ·{" "}
-                  <button
-                    type="button"
-                    className="font-semibold underline"
-                    onClick={() => void send(o.body, o.key)}
-                  >
-                    {t.retry}
-                  </button>
-                </span>
-              ) : (
-                <span className="sr-only">{t.sending}</span>
-              )}
-            </li>
-          ))}
-        </ol>
+            )}
+
+            <div
+              ref={threadRef}
+              role="log"
+              aria-live="off"
+              aria-label={t.log}
+              className="thread"
+              onTouchStart={swipe.start}
+              onTouchMove={swipe.move}
+              onTouchEnd={swipe.end}
+              onTouchCancel={swipe.end}
+            >
+              <ol className="flex flex-col py-4">
+                {ordered.map(({ message: m, newDay, timeBreak, startsRun, endsRun }) => (
+                  <Fragment key={m.id}>
+                    {timeBreak && (
+                      // Laptops: a heading at each new day or after a pause ("Today 14:02"). Phones: only the day; the
+                      // times come in with a swipe.
+                      <li
+                        className={cn(
+                          "mt-4 mb-1 text-center text-[11px] text-muted-foreground",
+                          !newDay && "pointer-coarse:hidden",
+                        )}
+                      >
+                        <span className="font-semibold">
+                          {dayLabel(new Date(m.created_at), now, locale, t)}
+                        </span>
+                        <span className="pointer-coarse:hidden">
+                          {" "}
+                          {timeLabel(new Date(m.created_at), locale)}
+                        </span>
+                      </li>
+                    )}
+                    {m.system_event ? (
+                      <li className="my-2 text-center text-[11px] text-muted-foreground">
+                        {systemLine(m.system_event, m.system_user_name, t)}
+                      </li>
+                    ) : (
+                      <Bubble
+                        message={m}
+                        ours={ours(m)}
+                        // One-to-one conversations need no names (spec §3); groups name each run's sender.
+                        showName={isGroup && startsRun && !m.mine}
+                        startsRun={startsRun}
+                        tail={endsRun}
+                        seen={seen === m.id}
+                        editing={editing?.id === m.id ? editing.body : null}
+                        onEditChange={(body) => setEditing({ id: m.id, body })}
+                        onEditCancel={() => setEditing(null)}
+                        onEditSave={() => {
+                          const body = editing?.body.trim() ?? "";
+                          if (!body) return;
+                          run(
+                            () => editMessage(m.id, body),
+                            () => setEditing(null),
+                          );
+                        }}
+                        actions={messageActions(m)}
+                        locale={locale}
+                        t={t}
+                      />
+                    )}
+                  </Fragment>
+                ))}
+                {outgoing.map((o, index) => (
+                  <li key={o.key} className="mt-0.5 flex flex-col items-end">
+                    <div className="thread-shift flex max-w-[78%] justify-end sm:max-w-[65%]">
+                      <div
+                        data-side="mine"
+                        className={cn(
+                          "relative min-w-0 rounded-[18px] bg-brand px-3 py-[7px] leading-snug whitespace-pre-wrap break-words text-white",
+                          index === outgoing.length - 1 && "bubble-tail",
+                          !o.failed && "opacity-60",
+                        )}
+                      >
+                        {o.body}
+                      </div>
+                    </div>
+                    {o.failed ? (
+                      <span className="mt-0.5 px-1 text-[11px] text-muted-foreground">
+                        <span className="text-destructive">{t.notSent}</span> ·{" "}
+                        <button
+                          type="button"
+                          className="font-semibold underline"
+                          onClick={() => void send(o.body, o.key)}
+                        >
+                          {t.retry}
+                        </button>
+                      </span>
+                    ) : (
+                      <span className="sr-only">{t.sending}</span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        {newBelow && (
+          <button
+            type="button"
+            onClick={() => scrollToEnd(true)}
+            className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground shadow-lg"
+          >
+            {t.newBelow}
+            <ArrowDown size={16} aria-hidden />
+          </button>
+        )}
       </div>
       <p aria-live="polite" className="sr-only">
         {announce}
       </p>
 
-      {newBelow && (
-        <button
-          type="button"
-          onClick={() => scrollToEnd(true)}
-          className="fixed bottom-40 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground shadow-lg"
-        >
-          {t.newBelow}
-          <ArrowDown size={16} aria-hidden />
-        </button>
-      )}
-
-      <div className="composer-dock sticky z-20 -mx-4 flex flex-col gap-2 border-t bg-background px-4 pt-3 sm:-mx-6 sm:px-6">
+      <div className={cn(inner, "composer-dock flex shrink-0 flex-col gap-2 border-t pt-3")}>
         {error && (
           <Alert variant="error" role="alert">
             {t.errors[error]}
@@ -872,6 +929,9 @@ function Composer({ onSend, t }: { onSend: (body: string) => void; t: MessagesSt
         size="icon"
         aria-label={t.send}
         disabled={!body.trim()}
+        onPointerDown={(event) => {
+          if (document.activeElement === field.current) event.preventDefault();
+        }}
         className="size-11 shrink-0 rounded-full"
       >
         <SendHorizontal size={20} aria-hidden />
