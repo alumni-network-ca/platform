@@ -275,6 +275,14 @@ html[data-ios-app] .tab-bar {
   bottom: auto;
   top: calc(var(--app-screen-h) - 56px - var(--tab-bar-gap));
 }
+/* Installed iPhone app: pulling past the top shows <html>'s colour (the app ignores content drawn above the page), so
+   it is the top bar's colour from the very first frame: the bar looks stretched on the first pull, not only once a
+   scroll has run AppViewport. AppViewport sets the bar's exact colour (--overscroll-top) and, near the bottom,
+   data-overscroll-bottom, where the page bounces past its end in the page's own colour. The body paints the page
+   colour over it everywhere else. */
+html[data-ios-app]:not([data-overscroll-bottom]) {
+  background-color: var(--overscroll-top, var(--color-brand));
+}
 /* A short page (an empty list) fills the screen like a long one, so iOS lays both out the same way. */
 html[data-ios-app] body {
   min-height: var(--app-screen-h);

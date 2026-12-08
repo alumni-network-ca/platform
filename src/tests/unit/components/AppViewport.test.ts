@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { appScreenHeight, overscrollColour, viewportContent } from "@/components/AppViewport";
+import {
+  appScreenHeight,
+  barOverscrollColour,
+  overscrollEdge,
+  viewportContent,
+} from "@/components/AppViewport";
 
 // An iPhone 15: 393 × 852 points.
 const iphone = { width: 393, height: 852 };
@@ -39,28 +44,34 @@ describe("viewportContent", () => {
   });
 });
 
-describe("overscrollColour", () => {
-  const blue = "rgb(11, 33, 89)";
-  const app = { iosApp: true, barColour: blue, scrollY: 0, scrollRoom: 2000 };
+describe("overscrollEdge", () => {
+  const page = { scrollY: 0, scrollRoom: 2000 };
 
-  it("is the top bar's colour near the top of the page, so pulling down stretches the bar", () => {
-    expect(overscrollColour(app)).toBe(blue);
-    expect(overscrollColour({ ...app, scrollY: -60 })).toBe(blue);
-    expect(overscrollColour({ ...app, scrollY: 1000 })).toBe(blue);
+  it("is the top near the top of the page, so pulling down stretches the bar", () => {
+    expect(overscrollEdge(page)).toBe("top");
+    expect(overscrollEdge({ ...page, scrollY: -60 })).toBe("top");
+    expect(overscrollEdge({ ...page, scrollY: 1000 })).toBe("top");
   });
 
-  it("leaves the page's colour near the bottom, where the page bounces past its end", () => {
-    expect(overscrollColour({ ...app, scrollY: 1001 })).toBeNull();
-    expect(overscrollColour({ ...app, scrollY: 2040 })).toBeNull();
+  it("is the bottom near the end, where the page bounces past its end in its own colour", () => {
+    expect(overscrollEdge({ ...page, scrollY: 1001 })).toBe("bottom");
+    expect(overscrollEdge({ ...page, scrollY: 2040 })).toBe("bottom");
   });
 
-  it("is the bar's colour on a page too short to scroll", () => {
-    expect(overscrollColour({ ...app, scrollRoom: -20 })).toBe(blue);
+  it("is the top on a page too short to scroll", () => {
+    expect(overscrollEdge({ ...page, scrollRoom: -20 })).toBe("top");
+    expect(overscrollEdge({ scrollY: 0, scrollRoom: 0 })).toBe("top");
+  });
+});
+
+describe("barOverscrollColour", () => {
+  it("is the bar's painted colour", () => {
+    expect(barOverscrollColour("rgb(11, 33, 89)")).toBe("rgb(11, 33, 89)");
   });
 
-  it("is left alone in Safari, with no bar yet, or a see-through bar", () => {
-    expect(overscrollColour({ ...app, iosApp: false })).toBeNull();
-    expect(overscrollColour({ ...app, barColour: null })).toBeNull();
-    expect(overscrollColour({ ...app, barColour: "rgba(0, 0, 0, 0)" })).toBeNull();
+  it("is null with no bar yet or a see-through bar, leaving globals.css's brand colour", () => {
+    expect(barOverscrollColour(null)).toBeNull();
+    expect(barOverscrollColour("transparent")).toBeNull();
+    expect(barOverscrollColour("rgba(0, 0, 0, 0)")).toBeNull();
   });
 });

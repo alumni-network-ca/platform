@@ -21,21 +21,20 @@ export function appScreenHeight(input: {
 }
 
 /**
- * The colour the installed iPhone app paints past the page's edges when it is pulled beyond them (rubber-banding):
- * the top bar's colour while the top of the page is the nearer edge, so pulling down stretches the bar like in a
- * Safari tab; the page's own colour near the bottom. Null leaves the page's colour (globals.css). The installed app
- * ignores content drawn above the page, so the bar's own stretch (NavBar) shows only in Safari.
+ * Which edge of the page the installed iPhone app should colour for when it is pulled past it (rubber-banding): the
+ * top while it is the nearer edge, so pulling down stretches the top bar like in a Safari tab; the bottom near the
+ * end, where the page's own colour shows. A page too short to scroll counts as the top. globals.css paints <html>
+ * with the bar's colour from the first frame and switches to the page colour on `data-overscroll-bottom`.
  */
-export function overscrollColour(input: {
-  iosApp: boolean;
-  barColour: string | null;
-  scrollY: number;
-  scrollRoom: number;
-}): string | null {
-  const { iosApp, barColour, scrollY, scrollRoom } = input;
-  if (!iosApp || !barColour || barColour === "transparent" || barColour === "rgba(0, 0, 0, 0)")
-    return null;
-  return scrollY <= Math.max(scrollRoom, 0) / 2 ? barColour : null;
+export function overscrollEdge(input: { scrollY: number; scrollRoom: number }): "top" | "bottom" {
+  const { scrollY, scrollRoom } = input;
+  return scrollY <= Math.max(scrollRoom, 0) / 2 ? "top" : "bottom";
+}
+
+/** The top bar's painted colour, or null while there is no bar yet or it is see-through (globals.css keeps the brand colour). */
+export function barOverscrollColour(barColour: string | null): string | null {
+  if (!barColour || barColour === "transparent" || barColour === "rgba(0, 0, 0, 0)") return null;
+  return barColour;
 }
 
 /** Added to the viewport tag in the installed app only: an app's screens don't pinch or double-tap zoom. */
@@ -118,20 +117,48 @@ export function AppViewport() {
         );
       }
     };
+    // The installed app ignores content drawn above the page, so the bar's own stretch (NavBar) shows only in
+    // Safari: there, <html>'s colour is what fills a pull past the top. globals.css paints it the brand colour from
+    // the first frame (the bar isn't there yet on a full load: the splash stands in for it until it streams in);
+    // this keeps it the bar's exact colour and switches to the page colour near the bottom.
+    let bar: HTMLElement | null = null;
     let painted: string | null = null;
     const paintOverscroll = () => {
-      const bar = document.querySelector<HTMLElement>("[data-top-bar]");
-      const colour = overscrollColour({
-        iosApp: root.hasAttribute("data-ios-app"),
-        barColour: bar ? getComputedStyle(bar).backgroundColor : null,
+      if (!root.hasAttribute("data-ios-app")) {
+        root.style.removeProperty("--overscroll-top");
+        root.removeAttribute("data-overscroll-bottom");
+        painted = null;
+        return;
+      }
+      if (!bar?.isConnected) bar = document.querySelector<HTMLElement>("[data-top-bar]");
+      const colour = barOverscrollColour(bar ? getComputedStyle(bar).backgroundColor : null);
+      if (colour !== painted) {
+        painted = colour;
+        if (colour) root.style.setProperty("--overscroll-top", colour);
+        else root.style.removeProperty("--overscroll-top");
+      }
+      const edge = overscrollEdge({
         scrollY: window.scrollY,
         scrollRoom: root.scrollHeight - window.innerHeight,
       });
-      if (colour === painted) return;
-      painted = colour;
-      if (colour) root.style.backgroundColor = colour;
-      else root.style.removeProperty("background-color");
+      root.toggleAttribute("data-overscroll-bottom", edge === "bottom");
     };
+    // The bar streams in after the splash and changes colour when the theme does (platform console): repaint when
+    // the page's markup or the bar's class changes, not only on the next scroll.
+    let changeFrame = 0;
+    const observer = new MutationObserver(() => {
+      if (!changeFrame)
+        changeFrame = requestAnimationFrame(() => {
+          changeFrame = 0;
+          paintOverscroll();
+        });
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
     let scrollFrame = 0;
     const onScroll = () => {
       if (!scrollFrame)
@@ -153,7 +180,10 @@ export function AppViewport() {
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (scrollFrame) cancelAnimationFrame(scrollFrame);
-      root.style.removeProperty("background-color");
+      observer.disconnect();
+      if (changeFrame) cancelAnimationFrame(changeFrame);
+      root.style.removeProperty("--overscroll-top");
+      root.removeAttribute("data-overscroll-bottom");
       window.removeEventListener("pageshow", fit);
       window.removeEventListener("resize", fit);
       window.removeEventListener("orientationchange", later);

@@ -190,8 +190,10 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   skeleton shows only when neither has it. Memory only: a reload or sign-out empties it, and the service worker
   still never stores a page (ADR 0024).
 - Pulled past the top, the installed iPhone app paints the page's background colour, not what lies above the page,
-  so the bar's stretched block (§2) shows only in Safari tabs. There `AppViewport` sets `<html>`'s background to the
-  top bar's colour while the top of the page is the nearer edge, and back to the page colour near the bottom.
+  so the bar's stretched block (§2) shows only in Safari tabs. There `<html>`'s background is the top bar's colour
+  from the very first frame (globals.css, on `data-ios-app`), so the first pull after a launch already shows it; the
+  bar isn't on the page yet then (the splash stands in for it). `AppViewport` then sets the bar's exact colour and,
+  near the bottom of a page, switches to the page colour, where the page bounces past its end.
 
 **Model:** `navModel()` stays the single source. It adds `tabs: NavLink[]` (each with an `icon` key), equal to
 the `links` plus Me (each where `canOpen` allows) for alumni and school staff, and empty for every other role. `NavBar` draws both from the same model; no page
