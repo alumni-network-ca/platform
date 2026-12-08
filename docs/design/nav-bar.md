@@ -32,7 +32,7 @@ Derive it on the server from `getAccount()` (`src/lib/auth/account.ts`) and the 
 ## 2. Bar layout
 
 Left → right: **brand** · **primary links** · **right cluster** (role pill + avatar button).
-Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) a bar that wraps onto several rows (staff, applicants) tucks away when the page scrolls down and returns as soon as it scrolls up; it stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`). For alumni on phones the primary links move to the floating tab bar (§2a) and the top bar is a single row that stays put (§2a).
+Height ≈ 66px, padding `12px 32px`, `flex-wrap: wrap` so it stacks on phones. Sticky top, existing `.topnav`. On phones (≤720px) a bar that wraps onto several rows (staff, applicants) tucks away as the page scrolls down and returns as it scrolls up. It moves with the page, pixel for pixel, like Safari's bar, then glides the rest of the way (360ms, iOS's deceleration curve `cubic-bezier(.32,.72,0,1)`; none with reduced motion) once the page comes to rest, so it is never left half-tucked; its shadow fades as it goes. It stays visible at the top of the page and while focus or the account menu is inside it (`components/useHideOnScroll.ts`). For alumni on phones the primary links move to the floating tab bar (§2a) and the top bar is a single row that stays put (§2a).
 
 | Theme | Bar background | Brand | Sub-label |
 |---|---|---|---|

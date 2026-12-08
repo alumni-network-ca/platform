@@ -98,18 +98,18 @@ export function NavBar({
   // On phones a multi-row bar tucks away on scroll down and returns on scroll up. The alumni one-row bar stays put,
   // like an app's title bar: tucked away in the installed iPhone app it left a status-bar-tall strip that read as
   // a bar stuck halfway (nav-bar.md §2). The landing bar isn't sticky there.
-  const hidden = useHideOnScroll(barRef, !landingTagline && !oneRow, pathname);
+  useHideOnScroll(barRef, !landingTagline && !oneRow, pathname);
 
   return (
     <>
       <header
         ref={barRef}
         data-top-bar=""
-        data-hidden={hidden}
         className={cn(
-          // Safe areas: the installed app runs under the status bar and beside the notch (viewport-fit=cover). Tucked
-          // away, the bar leaves its status-bar strip in place, so the page never scrolls under the clock.
-          "sticky top-0 z-[100] flex min-h-[66px] flex-wrap items-center justify-between gap-4 pt-[max(12px,env(safe-area-inset-top))] pr-[max(32px,env(safe-area-inset-right))] pb-3 pl-[max(32px,env(safe-area-inset-left))] text-white shadow-[0_8px_24px_rgba(5,18,49,0.12)] transition-transform duration-200 ease-out max-[720px]:pr-[max(16px,env(safe-area-inset-right))] max-[720px]:pl-[max(16px,env(safe-area-inset-left))] max-[720px]:data-[hidden=true]:translate-y-[calc(-100%+env(safe-area-inset-top))] max-[720px]:data-[hidden=true]:shadow-none",
+          // Safe areas: the installed app runs under the status bar and beside the notch (viewport-fit=cover). Tucking
+          // away on phones (useHideOnScroll, globals.css) leaves its status-bar strip in place, so the page never
+          // scrolls under the clock.
+          "sticky top-0 z-[100] flex min-h-[66px] flex-wrap items-center justify-between gap-4 pt-[max(12px,env(safe-area-inset-top))] pr-[max(32px,env(safe-area-inset-right))] pb-3 pl-[max(32px,env(safe-area-inset-left))] text-white shadow-[0_8px_24px_rgba(5,18,49,0.12)] max-[720px]:pr-[max(16px,env(safe-area-inset-right))] max-[720px]:pl-[max(16px,env(safe-area-inset-left))]",
           // Pulling the page down past the top (iOS rubber-band) shows what lies above the bar: a screen-tall block
           // of the bar's own colour, so the bar looks stretched instead of opening a white gap. Safari tabs draw it;
           // the installed iPhone app paints the page's background colour there instead (AppViewport handles that).
