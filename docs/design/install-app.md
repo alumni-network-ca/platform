@@ -26,8 +26,7 @@ and sheet styles (`ui-foundation.md`). Copy below is English; every string has a
 
 ## 2. Who is offered the app
 
-- Signed-in members only: alumni, reviewers and school admins. Never guests, applicants, invitees or the
-  platform admin console.
+- Everyone: guests, applicants, invitees and members alike, on every page. Never the platform admin console.
 - Phones and tablets only for the card (§3). Desktop browsers get only the menu item (§4).
 - Never when already running as the installed app (`display-mode: standalone` or `navigator.standalone`).
 - Never when the browser cannot install at all (desktop Firefox, for example): the menu item is hidden too.
@@ -40,11 +39,11 @@ A small card above the tab bar (above the bottom edge when there is no tab bar; 
   other app."
 - **Buttons:** "Install" when the browser offers its own install prompt (Chrome, Edge, Samsung on Android),
   otherwise "Show me how". Then "Not now" and a close ×.
-- **When:** after visits on 3 different days, or straight after a meaningful action (saving the profile,
-  an RSVP, submitting an event).
-- **Not now / ×:** hides it for 30 days. After the second dismissal it never comes back on its own; the
-  menu item stays.
-- Remembered on the device (`localStorage` key `alumni.install`), not on the account: it is about this phone.
+- **When:** once per browser session, on whatever page the person opens first, and on every page after it
+  until they act on it.
+- **Not now / ×, Install or Show me how:** no card for the rest of that browser session. The next session shows
+  it again; the menu item stays.
+- Remembered in the browser session (`sessionStorage` key `alumni.install.dismissed`), not on the account.
 
 ## 4. Account menu item
 
@@ -81,4 +80,5 @@ the person's own browser, with the browser's real icons inline (Share, More, Men
 
 - The canvas has no install card or sheet; layout follows the canvas's card and sheet styles.
 - "Install the app" in the account menu is new.
-- The card waits for 3 visit days or a meaningful action, not a fixed number of page views.
+- The card shows to everyone, once every browser session, until the app is installed (changed 2026-12-07 at
+  the product owner's request; it used to wait for 3 visit days and snooze 30 days after "Not now").

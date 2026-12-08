@@ -5,13 +5,12 @@ import { Dialog } from "radix-ui";
 import { Ellipsis, EllipsisVertical, Menu, Share, Smartphone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format } from "@/lib/i18n";
-import { isHandheld, shouldPrompt, stepList, type InstallKind } from "@/lib/pwa/install";
+import { shouldPrompt, stepList, type InstallKind } from "@/lib/pwa/install";
 import {
-  MEANINGFUL,
+  dismissedThisSession,
   OPEN_GUIDE,
   promptInstall,
   recordDismissal,
-  recordVisit,
   useInstall,
 } from "@/lib/pwa/install-client";
 import { appNames } from "@/lib/pwa/manifest";
@@ -20,9 +19,9 @@ import { useLanguage } from "./LanguageProvider";
 import { useMaybeSchool } from "./SchoolProvider";
 
 /**
- * "Get the app" for signed-in members (docs/design/install-app.md): a small card after a few visits or a
- * meaningful action, on phones and tablets, and the account menu's "Install the app" anywhere. Where the browser
- * can install in one tap it does; elsewhere a sheet shows that browser's own steps.
+ * "Get the app" (docs/design/install-app.md): on phones and tablets, a small card once per browser session on
+ * whatever page the person opens, until "Not now"; and the account menu's "Install the app" anywhere. Where the
+ * browser can install in one tap it does; elsewhere a sheet shows that browser's own steps.
  */
 export function InstallPrompt() {
   const install = useInstall();
@@ -32,20 +31,13 @@ export function InstallPrompt() {
   const [card, setCard] = useState(false);
   const [guide, setGuide] = useState(false);
   const kind = install?.kind ?? "none";
-  const handheld = install ? isHandheld(install.device) : false;
 
-  // The card: counts this visit, then shows when the device can install and the person hasn't said "not now".
+  // The card: shows when this phone can install and the person hasn't closed it this session.
   useEffect(() => {
-    if (!install || install.kind === "none" || !handheld) return;
-    const memory = recordVisit();
+    if (!install) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the device once it is mounted
-    if (shouldPrompt(install.kind, memory, Date.now())) setCard(true);
-    const offer = () => {
-      if (shouldPrompt(install.kind, recordVisit(), Date.now(), true)) setCard(true);
-    };
-    window.addEventListener(MEANINGFUL, offer);
-    return () => window.removeEventListener(MEANINGFUL, offer);
-  }, [install, handheld]);
+    setCard(shouldPrompt(install.device, install.kind, dismissedThisSession()));
+  }, [install]);
 
   // The account menu's "Install the app".
   useEffect(() => {
@@ -55,6 +47,8 @@ export function InstallPrompt() {
   });
 
   async function start() {
+    // Tapped from the card: they've seen how, so no card again this session.
+    if (card) recordDismissal();
     if (kind === "prompt") {
       setCard(false);
       await promptInstall();

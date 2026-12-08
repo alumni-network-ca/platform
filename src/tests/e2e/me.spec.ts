@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { adminClient } from "@scripts/lib/supabase-admin.ts";
 import { blockingViolations } from "./fixtures/a11y";
 import { directoryHits, onboardedAlumnus, publish } from "./fixtures/alumni";

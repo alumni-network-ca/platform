@@ -1,9 +1,9 @@
 "use client";
 
 // The browser side of installing (docs/design/install-app.md): keeps Chromium's beforeinstallprompt so an Install
-// button can use it later, reads the device for lib/pwa/install.ts, and remembers the prompt in localStorage.
+// button can use it later, reads the device for lib/pwa/install.ts, and remembers "Not now" for the session.
 import { useEffect, useState } from "react";
-import { installKind, type Device, type InstallKind, type PromptMemory } from "./install";
+import { installKind, type Device, type InstallKind } from "./install";
 
 /** Chromium's install event (not in the DOM typings). */
 type BeforeInstallPromptEvent = Event & {
@@ -72,61 +72,28 @@ export async function promptInstall(): Promise<boolean> {
 
 /** Opens the install steps (the account menu's "Install the app"). */
 export const OPEN_GUIDE = "alumni:install-guide";
-/** A meaningful moment (an RSVP, a saved profile): the card may show now instead of after a few visits. */
+/** A meaningful moment (an RSVP, a saved profile): the notifications card may show now (AlertsPrompt). */
 export const MEANINGFUL = "alumni:install-offer";
 export const offerInstall = () => window.dispatchEvent(new Event(MEANINGFUL));
 export const openInstallGuide = () => window.dispatchEvent(new Event(OPEN_GUIDE));
 
-const KEY = "alumni.install";
-const VISIT = "alumni.install.visit";
+// Remembered for this browser session only (sessionStorage): closed, the card stays away until the next session.
+const DISMISSED = "alumni.install.dismissed";
 
-type Stored = { days: string[]; dismissedAt: number | null; dismissals: number };
-
-function load(): Stored {
+/** Whether the person closed the card earlier in this browser session. */
+export function dismissedThisSession(): boolean {
   try {
-    const value = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Stored> | null;
-    return {
-      days: Array.isArray(value?.days) ? value.days.slice(-5) : [],
-      dismissedAt: typeof value?.dismissedAt === "number" ? value.dismissedAt : null,
-      dismissals: typeof value?.dismissals === "number" ? value.dismissals : 0,
-    };
+    return sessionStorage.getItem(DISMISSED) === "1";
   } catch {
-    return { days: [], dismissedAt: null, dismissals: 0 };
+    return false;
   }
 }
 
-function save(value: Stored) {
+/** "Not now" or ×: no card for the rest of this browser session. */
+export function recordDismissal() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(value));
+    sessionStorage.setItem(DISMISSED, "1");
   } catch {
-    // Private browsing or storage turned off: the card just asks again next time.
+    // Private browsing or storage turned off: the card may show again on the next full page load.
   }
-}
-
-/** Counts today's visit once per browser session and returns what the device remembers. */
-export function recordVisit(now = new Date()): PromptMemory {
-  const stored = load();
-  let counted = false;
-  try {
-    counted = sessionStorage.getItem(VISIT) === "1";
-    sessionStorage.setItem(VISIT, "1");
-  } catch {
-    // As above.
-  }
-  const today = now.toISOString().slice(0, 10);
-  if (!counted && !stored.days.includes(today)) {
-    stored.days = [...stored.days, today].slice(-5);
-    save(stored);
-  }
-  return {
-    visitDays: stored.days.length,
-    dismissedAt: stored.dismissedAt,
-    dismissals: stored.dismissals,
-  };
-}
-
-/** "Not now": remembered on this device. */
-export function recordDismissal(now = Date.now()) {
-  const stored = load();
-  save({ ...stored, dismissedAt: now, dismissals: stored.dismissals + 1 });
 }

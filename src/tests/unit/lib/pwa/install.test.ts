@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  stepList,
-  installKind,
-  isHandheld,
-  MAX_DISMISSALS,
-  shouldPrompt,
-  SNOOZE_DAYS,
-  VISITS_BEFORE_PROMPT,
-  type Device,
-} from "@/lib/pwa/install";
+import { stepList, installKind, isHandheld, shouldPrompt, type Device } from "@/lib/pwa/install";
 import { translations } from "@/lib/i18n";
 
 // Real user agents, one per browser the install steps name (docs/design/install-app.md).
@@ -123,47 +114,22 @@ describe("isHandheld", () => {
 });
 
 describe("shouldPrompt", () => {
-  const DAY = 86_400_000;
-  const now = Date.parse("2026-12-06T12:00:00Z");
-  const fresh = { visitDays: 1, dismissedAt: null, dismissals: 0 };
-
-  it("waits for a few visits", () => {
-    expect(shouldPrompt("ios-safari", fresh, now)).toBe(false);
-    expect(shouldPrompt("ios-safari", { ...fresh, visitDays: VISITS_BEFORE_PROMPT }, now)).toBe(
-      true,
-    );
+  it("on every phone or tablet that can install, from the first page of a session", () => {
+    for (const ua of [UA.iphoneSafari26, UA.iphoneChrome, UA.iphoneGmail, UA.androidChrome]) {
+      const phone = device(ua);
+      expect(shouldPrompt(phone, installKind(phone), false)).toBe(true);
+    }
   });
 
-  it("or a meaningful action, even on the first visit", () => {
-    expect(shouldPrompt("android-chrome", fresh, now, true)).toBe(true);
+  it("not again in a session where it was closed", () => {
+    const phone = device(UA.androidChrome);
+    expect(shouldPrompt(phone, installKind(phone), true)).toBe(false);
   });
 
-  it("never where the device can't install", () => {
-    expect(shouldPrompt("none", { ...fresh, visitDays: 9 }, now, true)).toBe(false);
-  });
-
-  it("waits a month after Not now, and stops after two", () => {
-    const visited = { ...fresh, visitDays: 5 };
-    expect(shouldPrompt("prompt", { ...visited, dismissedAt: now - DAY, dismissals: 1 }, now)).toBe(
-      false,
-    );
-    expect(
-      shouldPrompt("prompt", { ...visited, dismissedAt: now - DAY, dismissals: 1 }, now, true),
-    ).toBe(false);
-    expect(
-      shouldPrompt(
-        "prompt",
-        { ...visited, dismissedAt: now - (SNOOZE_DAYS + 1) * DAY, dismissals: 1 },
-        now,
-      ),
-    ).toBe(true);
-    expect(
-      shouldPrompt(
-        "prompt",
-        { ...visited, dismissedAt: now - 365 * DAY, dismissals: MAX_DISMISSALS },
-        now,
-        true,
-      ),
-    ).toBe(false);
+  it("never on a computer, or where the device can't install", () => {
+    const mac = device(UA.macSafari);
+    expect(shouldPrompt(mac, installKind(mac), false)).toBe(false);
+    const installed = device(UA.iphoneSafari26, { standalone: true });
+    expect(shouldPrompt(installed, installKind(installed), false)).toBe(false);
   });
 });
