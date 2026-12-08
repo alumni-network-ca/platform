@@ -10,7 +10,7 @@ import { ActionsMenu, type MenuAction } from "./ActionsMenu";
 import { INBOX_SEARCH_ID } from "./InboxSearch";
 
 /**
- * The inbox's "New" button (docs/design/messages.md §2): a menu with "Message the school" (alumni), "New message"
+ * The inbox's "New" button (docs/design/messages.md §2): a menu with "Message the school" (alumni), "Message alumni"
  * (alumni, where messages between alumni are on: it moves to the search, which finds people to message) and
  * "New group" (those who may create one). Each item is shown only when the database would allow it.
  */
@@ -36,9 +36,11 @@ export function NewMenu({
             label: t.newMessage,
             onSelect: () => {
               const input = document.getElementById(INBOX_SEARCH_ID) as HTMLInputElement | null;
+              // Focused right here, inside the tap: iOS and Android open the keyboard only for a focus made
+              // during the tap itself, never one deferred with a timer. Closing the menu on a tap doesn't move
+              // focus back to its button, so nothing takes it away afterwards.
+              input?.focus({ preventScroll: true });
               input?.scrollIntoView({ block: "center" });
-              // After the menu closes and gives focus back to its button.
-              window.setTimeout(() => input?.focus(), 0);
             },
           },
         ]

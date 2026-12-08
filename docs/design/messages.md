@@ -25,7 +25,7 @@ namespace).
 ## 2. `/messages` — the inbox
 
 - Title "Messages", a "New" button (menu: "Message the school" for alumni, "New group" for those who may create one,
-  "New message" for alumni ↔ alumni), and a "Requests (2)" link when there are any.
+  "Message alumni" for alumni ↔ alumni; it was "New message" until 2026-12-08, Gab), and a "Requests (2)" link when there are any.
 - Staff see two tabs: **School inbox** (every alumnus's conversation with the school, unread first, then newest) and
   **Mine** (their groups and their own chats as an alumnus, if they are one).
 - A list, newest activity first. Each row: avatar (the school's logo for the school conversation; initials circle for
