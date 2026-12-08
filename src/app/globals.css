@@ -301,9 +301,17 @@ html[data-ios-app] .tab-bar {
    it is the top bar's colour from the very first frame: the bar looks stretched on the first pull, not only once a
    scroll has run AppViewport. AppViewport sets the bar's exact colour (--overscroll-top) and, near the bottom,
    data-overscroll-bottom, where the page bounces past its end in the page's own colour. The body paints the page
-   colour over it everywhere else. */
+   colour over it everywhere else (as an image, below). */
 html[data-ios-app]:not([data-overscroll-bottom]) {
   background-color: var(--overscroll-top, var(--color-brand));
+}
+/* WebKit colours the area past the page's edges with the body's background colour laid over <html>'s, so an opaque
+   body hid the bar's colour above and the pull showed the page colour. In the installed app the body paints the page
+   colour as an image instead: it looks the same, but its background colour is transparent, so <html>'s shows through
+   past the edges. */
+html[data-ios-app] body {
+  background-color: transparent;
+  background-image: linear-gradient(var(--color-background), var(--color-background));
 }
 /* A short page (an empty list) fills the screen like a long one, so iOS lays both out the same way. */
 html[data-ios-app] body {

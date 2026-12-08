@@ -193,7 +193,7 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   so the bar's stretched block (§2) shows only in Safari tabs. There `<html>`'s background is the top bar's colour
   from the very first frame (globals.css, on `data-ios-app`), so the first pull after a launch already shows it; the
   bar isn't on the page yet then (the splash stands in for it). `AppViewport` then sets the bar's exact colour and,
-  near the bottom of a page, switches to the page colour, where the page bounces past its end.
+  near the bottom of a page, switches to the page colour, where the page bounces past its end. WebKit lays the body's background colour over `<html>`'s for that area, so in the installed app the body paints the page colour as a background image and keeps its background colour transparent.
 
 **Model:** `navModel()` stays the single source. It adds `tabs: NavLink[]` (each with an `icon` key), equal to
 the `links` plus Me (each where `canOpen` allows) for alumni and school staff, and empty for every other role. `NavBar` draws both from the same model; no page
