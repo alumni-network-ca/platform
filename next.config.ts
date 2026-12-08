@@ -20,7 +20,11 @@ const nextConfig: NextConfig = {
     // (docs/design/nav-bar.md §2a). Memory only: a reload or sign-out (a full page load) empties it, and nothing
     // is written to disk, so the service worker rule (ADR 0024: never store private pages) still holds. Server
     // actions that change data revalidate, which empties it too.
-    staleTimes: { dynamic: 60 },
+    //
+    // The nav and tab bars prefetch their pages in full (`prefetch` on their links), data included, so tapping one
+    // shows it at once. Such a prefetch is kept for `static` seconds, then fetched again while its link is on screen:
+    // a minute, like a page seen, so what a tab shows at once is never more than a minute old. Memory only as well.
+    staleTimes: { dynamic: 60, static: 60 },
   },
   async headers() {
     return [

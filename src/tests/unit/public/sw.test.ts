@@ -17,6 +17,7 @@ type FakeEvent = {
   respondWith: (response: Promise<Response> | Response) => void;
   waitUntil: (work: Promise<unknown>) => void;
   responded?: Promise<Response>;
+  preloadResponse?: Promise<Response | undefined>;
   work?: Promise<unknown>;
 };
 
@@ -168,6 +169,22 @@ describe("service worker", () => {
     const again = await sw.dispatch("fetch", chunk).responded;
     expect(await again!.text()).toBe("network /_next/static/chunks/app-1a2b.js");
     expect(sw.fetch).not.toHaveBeenCalled();
+  });
+
+  it("uses the page the browser preloaded while it started, and stores it neither", async () => {
+    const preloadSw = boot(online);
+    const enable = vi.fn(async () => {});
+    Object.assign(preloadSw.self.registration, { navigationPreload: { enable } });
+    await preloadSw.dispatch("install").work;
+    await preloadSw.dispatch("activate").work;
+    expect(enable).toHaveBeenCalled();
+    preloadSw.fetch.mockClear();
+    const response = await preloadSw.dispatch("fetch", page("/me"), {
+      preloadResponse: Promise.resolve(new Response("preloaded /me")),
+    }).responded;
+    expect(await response!.text()).toBe("preloaded /me");
+    expect(preloadSw.fetch).not.toHaveBeenCalled();
+    expect(storedUrls(preloadSw)).not.toContain(`${ORIGIN}/me`);
   });
 
   it("with no connection, any page opens the offline page", async () => {

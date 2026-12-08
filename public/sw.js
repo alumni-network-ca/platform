@@ -30,6 +30,12 @@ self.addEventListener("activate", (event) => {
           names.filter((name) => !keep.includes(name)).map((name) => caches.delete(name)),
         ),
       )
+      // Navigation preload: the page request leaves while the worker is still starting, instead of after. Opening
+      // the app from the Home Screen starts the worker first, so this is time the page no longer waits.
+      .then(
+        () => self.registration.navigationPreload && self.registration.navigationPreload.enable(),
+      )
+      .catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
@@ -42,7 +48,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     // Network only. The offline page answers only when there is no network at all, never a stored page.
-    event.respondWith(fetch(request).catch(() => offlinePage()));
+    event.respondWith(page(event).catch(() => offlinePage()));
     return;
   }
   if (OFFLINE_ASSETS.includes(url.pathname)) {
@@ -54,6 +60,12 @@ self.addEventListener("fetch", (event) => {
   }
   // Everything else (API, data, images) goes to the browser as if there were no service worker.
 });
+
+// The page from the network: the preloaded response when the browser started one (never stored either).
+async function page(event) {
+  const preloaded = await event.preloadResponse;
+  return preloaded || fetch(event.request);
+}
 
 async function offlinePage() {
   const page = await caches.match(OFFLINE_URL);

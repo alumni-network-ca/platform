@@ -184,9 +184,14 @@ in the top bar. Only one of the two is ever displayed, so screen readers meet a 
   text selection or long-press callout on the page (Gab, 2026-12-06). Text fields stay selectable so editing,
   copy and paste work. Computers with a mouse keep text selection.
   Inputs are 16px on phones, so focusing one never zooms either.
-- Switching tabs: a page seen in the last 60s shows again at once from the router's in-memory cache
-  (`experimental.staleTimes.dynamic`); its `loading.tsx` skeleton shows otherwise. Memory only: a reload or
-  sign-out empties it, and the service worker still never stores a page (ADR 0024).
+- Switching tabs: the tab bar's and the top bar's links prefetch their pages in full, data included (`prefetch`),
+  and a page seen in the last 60s shows again from the router's in-memory cache, so a tab opens at once; what it
+  shows is at most a minute old (`experimental.staleTimes`, `dynamic` and `static` both 60s), and its `loading.tsx`
+  skeleton shows only when neither has it. Memory only: a reload or sign-out empties it, and the service worker
+  still never stores a page (ADR 0024).
+- Pulled past the top, the installed iPhone app paints the page's background colour, not what lies above the page,
+  so the bar's stretched block (§2) shows only in Safari tabs. There `AppViewport` sets `<html>`'s background to the
+  top bar's colour while the top of the page is the nearer edge, and back to the page colour near the bottom.
 
 **Model:** `navModel()` stays the single source. It adds `tabs: NavLink[]` (each with an `icon` key), equal to
 the `links` plus Me (each where `canOpen` allows) for alumni and school staff, and empty for every other role. `NavBar` draws both from the same model; no page
@@ -196,6 +201,12 @@ draws its own bar.
 
 Not on the design canvas; added for the installed app (Dec 2026).
 
+- **Launch (installed iPhone app):** from the tap on the icon until the first page paints, iOS shows the page's
+  `apple-touch-startup-image` for the screen, or a white screen if there is none. Each iPhone screen size gets one
+  (`lib/pwa/startup.ts`, drawn at `/api/app/splash/{px width}x{px height}`): the same picture as the first-load splash
+  below, without the motion, so one hands over to the other without a jump. iOS reads them when the app is added to
+  the Home Screen: an app added before must be added again to get them. The app opens on `/`, which sends a signed-in
+  person on from behind Suspense, so the splash streams at once instead of after the sign-in check.
 - **First load:** while the bar reads who the person is, a splash fills the screen instead of a blank white page: the school's nav bar colour, its logo (or its first letter), its short name and a small sweeping bar. It is the bar's Suspense fallback in the root layout, so it shows only on a full page load, and never again once the app has started (a save that re-renders the bar must not cover the page). It is hidden from screen readers: the page's skeleton announces "Loading…". Motion stops for reduced-motion users.
 - **Moving between pages:** the bar stays; the page shows its skeleton (`loading.tsx`) at once and fills in when its data arrives. Pages that can answer "not found" (the school page, one post, one event) have none: a skeleton streams the page before it decides, and the 404 status would become a 200.
 

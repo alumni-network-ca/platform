@@ -3,7 +3,7 @@ import { accounts } from "./fixtures/accounts";
 import { signInAs } from "./fixtures/session";
 
 // Loading states (FND-02): on a slow server, a click shows the next page's skeleton at once, under the nav bar that
-// stays in place, and the page replaces it when it arrives. The test holds back the server's answer to a client
+// stays in place, and the page replaces it when it arrives. The main tabs prefetch their whole page, so they skip it. The test holds back the server's answer to a client
 // navigation to make the wait visible. Prefetches (production only) go through: they bring the skeleton in advance.
 
 /** Holds back every client navigation's server response until release() is called. */
@@ -25,7 +25,7 @@ test.describe("loading states", () => {
   // Skeletons come from prefetched loading.tsx files, which `next dev` does not prefetch.
   test.skip(!process.env.CI, "needs the production server (CI=1)");
 
-  test("the directory shows its skeleton under the nav bar while it loads", async ({
+  test("a main tab opens at once from its prefetch, with no skeleton, even on a slow server", async ({
     page,
     context,
     baseURL,
@@ -33,21 +33,19 @@ test.describe("loading states", () => {
     await signInAs(context, baseURL!, accounts.alumni);
     await page.goto("/home");
     const nav = page.getByRole("banner");
-    // The main links: in the top bar, or in the floating tab bar on a phone.
+    // The main links: in the top bar, or in the floating tab bar on a phone. They prefetch their pages in full
+    // (docs/design/nav-bar.md §2a, switching tabs).
     const links = page.getByRole("navigation", { name: "Main" });
     await expect(links.getByRole("link", { name: "Directory", exact: true })).toBeVisible();
-    // Let the prefetch of the directory's loading state land before holding the navigation.
     await page.waitForLoadState("networkidle");
     const release = await holdNavigations(page);
 
     await links.getByRole("link", { name: "Directory", exact: true }).click();
-    await expect(loading(page)).toBeAttached();
-    await expect(page.locator("main[aria-busy=true]")).toBeVisible();
-    await expect(nav).toBeVisible();
-
-    release();
+    // The server is held back, yet the page is there: it came with the prefetch.
     await expect(page.getByRole("heading", { level: 1, name: /^Find .* alumni$/ })).toBeVisible();
     await expect(loading(page)).toHaveCount(0);
+    await expect(nav).toBeVisible();
+    release();
   });
 
   test("an admin section shows its skeleton beside the admin menu", async ({

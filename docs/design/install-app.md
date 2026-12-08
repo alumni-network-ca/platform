@@ -19,7 +19,10 @@ and sheet styles (`ui-foundation.md`). Copy below is English; every string has a
   bar match the top bar.
 - Maskable icon: the logo on a white circle (72 %) on the school colour, so Android's mask never crops it.
 - Apple touch icon is 180 × 180. `appleWebApp` is capable, with a black-translucent status bar (the top bar runs
-  under it, see `nav-bar.md` §2a, full screen).
+  under it, see `nav-bar.md` §2a, full screen). `apple-mobile-web-app-capable` is written too: Next writes only
+  `mobile-web-app-capable`.
+- iPhone launch screens: one `apple-touch-startup-image` per screen size, the school's splash
+  (`nav-bar.md` §2b), at `/api/app/splash/{px width}x{px height}`.
 
 ## 2. Who is offered the app
 
