@@ -6,7 +6,7 @@
 import { publicEnv } from "@/config/env/public";
 import { fromBase64Url } from "@/lib/push/bytes";
 import { createClient } from "@/lib/supabase/client";
-import { deviceLabel } from "./types";
+import { deviceLabel, unblockWhere } from "./types";
 
 export type DeviceState = "unsupported" | "install-first" | "blocked" | "off" | "on";
 
@@ -36,6 +36,10 @@ export async function deviceState(): Promise<DeviceState> {
   if (!reg) return "unsupported";
   return (await reg.pushManager.getSubscription()) ? "on" : "off";
 }
+
+/** Where this device's notifications are unblocked (lib/notifications/types.ts). */
+export const unblockHere = () =>
+  unblockWhere(navigator.userAgent, navigator.maxTouchPoints, isStandalone());
 
 export const thisDeviceId = () => {
   try {

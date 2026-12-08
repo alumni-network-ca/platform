@@ -6,6 +6,7 @@ import {
   isSitePath,
   NOTIFICATION_TYPES,
   typesFor,
+  unblockWhere,
   unsubscribePaths,
   whenLabel,
 } from "@/lib/notifications/types";
@@ -158,5 +159,25 @@ describe("emailNotificationType", () => {
       page: "/email/unsubscribe/tok/event_published",
       action: "/api/email/unsubscribe/tok/event_published",
     });
+  });
+});
+
+describe("unblockWhere", () => {
+  const iphone =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+  const ipadAsMac =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15";
+  const android =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  it("the installed app on an iPhone or iPad is unblocked in the system's Settings", () => {
+    expect(unblockWhere(iphone, 5, true)).toBe("ios-app");
+    expect(unblockWhere(ipadAsMac, 5, true)).toBe("ios-app");
+  });
+  it("the installed app on Android is unblocked from the app's info", () => {
+    expect(unblockWhere(android, 5, true)).toBe("android-app");
+  });
+  it("a browser tab, or an installed app on a computer, uses the site settings", () => {
+    expect(unblockWhere(android, 5, false)).toBe("browser");
+    expect(unblockWhere(ipadAsMac, 0, true)).toBe("browser");
   });
 });
