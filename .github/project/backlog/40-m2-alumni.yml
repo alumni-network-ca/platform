@@ -147,6 +147,7 @@ items:
       - Nothing is ever merged automatically.
 
   - key: ONB-08
+    state: closed
     title: "Bulk approval: school admins accept many access requests at once"
     epic: EPIC-ONB
     labels: [type:feature, area:onboarding, area:admin, P1]
@@ -183,6 +184,7 @@ items:
       - "E2E: select three pending requests (one with a match), approve, see two approved and one skipped, with outbox assertions (app mail goes through Resend, not Mailpit)."
 
   - key: ONB-09
+    state: closed
     title: "Optional student ID on the access request, used to help reviewers match"
     epic: EPIC-ONB
     labels: [type:feature, area:onboarding, area:admin, P1]
@@ -501,6 +503,7 @@ items:
     summary: Saved from the toggle once signed in. It drives the UI and email locale (DEC-07).
 
   - key: PRF-08
+    state: closed
     title: "Yeshiva / Seminary on profiles, at schools that have it"
     epic: EPIC-PRF
     labels: [type:feature, area:profile, area:directory, P1]

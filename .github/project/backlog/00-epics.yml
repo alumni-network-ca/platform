@@ -185,6 +185,7 @@ items:
     summary: A page for signed-in alumni with the school's own links and contacts (website, donate link, socials, about, address, alumni office), all optional and edited by school admins. The platform never handles payments.
 
   - key: EPIC-NOTIF
+    state: closed
     title: "Epic: Notifications (in-app and phone)"
     milestone: M2
     labels: [type:epic, area:ui, P1]
