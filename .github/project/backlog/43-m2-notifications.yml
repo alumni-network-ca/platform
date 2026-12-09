@@ -8,6 +8,7 @@ defaults:
 
 items:
   - key: NOTIF-01
+    state: closed
     title: "Notifications data model, RLS and notify() helper"
     labels: [type:feature, area:db, P1]
     size: L
@@ -23,6 +24,7 @@ items:
       - Missing preference rows fall back to the defaults in ADR 0025.
 
   - key: NOTIF-02
+    state: closed
     title: "Web Push with Web Crypto: VAPID and aes128gcm"
     labels: [type:feature, area:email, P1]
     size: M
@@ -35,6 +37,7 @@ items:
       - A missing key turns push off with a logged warning; the in-app list still works.
 
   - key: NOTIF-03
+    state: closed
     title: "Push outbox: send after the transaction, sweeper with backoff"
     labels: [type:feature, area:email, P1]
     size: M
@@ -48,6 +51,7 @@ items:
       - Logs keep ids and status codes only, never titles or endpoints.
 
   - key: NOTIF-04
+    state: closed
     title: "Notify on events, posts and sign-ups"
     labels: [type:feature, area:db, P1]
     size: M
@@ -62,6 +66,7 @@ items:
       - EN and FR titles follow the recipient's language.
 
   - key: NOTIF-05
+    state: closed
     title: "Service worker: show notifications and open their link"
     labels: [type:feature, area:ui, P1]
     size: S
@@ -74,6 +79,7 @@ items:
       - A tap on a notification opens the right page in the installed app.
 
   - key: NOTIF-06
+    state: closed
     title: "Bell, /notifications page and unread count"
     labels: [type:feature, area:ui, P1]
     size: M
@@ -86,6 +92,7 @@ items:
       - The unread count updates after reading; the page is axe-clean on desktop and mobile.
 
   - key: NOTIF-07
+    state: closed
     title: "Notification settings and the turn-on card"
     labels: [type:feature, area:profile, P1]
     size: M
@@ -101,6 +108,7 @@ items:
       - A blocked permission shows how to unblock it, not a dead switch.
 
   - key: NOTIF-08
+    state: closed
     title: "Notifications test evidence: isolation, Law 25 wording, e2e"
     labels: [type:test, area:db, P1]
     size: S

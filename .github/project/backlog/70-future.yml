@@ -18,6 +18,8 @@ items:
       consent wording, an abuse procedure and isolation tests before any release.
 
   - key: FUT-02
+    state: closed
+    state_reason: not_planned
     title: "Class reunion organizer"
     size: L
     summary: "Superseded by EVT-01..EVT-09 (milestone M2). Original idea: help a graduating class organize a reunion using the directory without exposing contact details beyond what each alumnus allows."
@@ -28,6 +30,8 @@ items:
     summary: Job postings and opportunity boards, distinct from the launch networking preferences.
 
   - key: FUT-04
+    state: closed
+    state_reason: not_planned
     title: "Events (listings, registration, invitations)"
     size: L
     summary: "Superseded by EVT-01..EVT-09 (milestone M2): event listings, RSVP and invitations per institution."

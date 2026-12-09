@@ -433,6 +433,7 @@ items:
       - The console list shows each school's long name in the console user's language.
 
   - key: SA-07
+    state: closed
     title: "School features: platform admins switch parts of the product on per school"
     epic: EPIC-SA
     labels: [type:feature, area:platform, area:db, P1]

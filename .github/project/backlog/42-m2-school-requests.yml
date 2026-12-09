@@ -8,6 +8,7 @@ defaults:
 items:
   # ---------------------------------------------------------------- events and reunions
   - key: EVT-01
+    state: closed
     title: "Events data model, RLS and audit (needs an ADR)"
     epic: EPIC-EVT
     labels: [type:feature, area:db, P1]
@@ -26,6 +27,7 @@ items:
       - Every status change writes an audit row.
 
   - key: EVT-02
+    state: closed
     title: "Create and manage events (school admins and alumni)"
     epic: EPIC-EVT
     labels: [type:feature, area:admin, area:directory, P1]
@@ -43,6 +45,7 @@ items:
       - Dates show in the school's time zone and the viewer's language.
 
   - key: EVT-03
+    state: closed
     title: "Event audience: whole school, chosen graduation years, or invite-only"
     epic: EPIC-EVT
     labels: [type:feature, area:db, area:directory, P1]
@@ -69,7 +72,8 @@ items:
       created by admins publish at once. The queue follows the existing approval queue's pattern, and organizers see
       their event's state and the rejection reason. Provisional rule chosen 2026-11-24: approval required. Herzliah
       has not confirmed it; ask them whether alumni events need review, whether this should be a school setting, and
-      who at the school reviews them.
+      who at the school reviews them. Built in PR 321 with approval required; this item stays open only for
+      Herzliah's answer.
     ac:
       - A pending event is visible only to its organizers and to admins; nobody else can read it, not even by direct link.
       - Approve and reject write audit rows and email the organizer (EVT-06).
@@ -77,6 +81,7 @@ items:
       - The provisional rule and its owner are recorded in docs/DECISIONS.md until Herzliah answers.
 
   - key: EVT-05
+    state: closed
     title: "Events in News & events, event page and RSVP"
     epic: EPIC-EVT
     labels: [type:feature, area:directory, area:ui, P1]
@@ -97,6 +102,7 @@ items:
       - Page is keyboard accessible and passes the accessibility check used in QA.
 
   - key: EVT-06
+    state: closed
     title: "Event emails: invitation, RSVP confirmation, reminder, change and cancellation"
     epic: EPIC-EVT
     labels: [type:feature, area:email, P1]
@@ -114,6 +120,7 @@ items:
       - Both languages are covered by the i18n checks in docs/i18n-checks.md.
 
   - key: EVT-07
+    state: closed
     title: "Class reunion helper: start a reunion for a graduation year"
     epic: EPIC-EVT
     labels: [type:feature, area:directory, P1]
@@ -129,6 +136,7 @@ items:
       - A reunion can be started by an admin or by an alumnus of that year, and by nobody else.
 
   - key: EVT-08
+    state: closed
     title: "Events navigation, English and French copy, and design screens"
     epic: EPIC-EVT
     labels: [type:feature, area:ui, area:i18n, P1]
@@ -145,6 +153,7 @@ items:
       - The design screens exist in docs/design/alumni-full-flow/ before the UI is built (done 2026-11-30, pending Noah's review).
 
   - key: EVT-09
+    state: closed
     title: "Events test evidence: isolation, audience, roles, e2e"
     epic: EPIC-EVT
     labels: [type:test, area:db, P1]
@@ -159,6 +168,7 @@ items:
 
   # ---------------------------------------------------------------- school posts (news and fundraising)
   - key: POST-01
+    state: closed
     title: "School posts data model, RLS and audit (news and fundraising kinds)"
     epic: EPIC-POSTS
     labels: [type:feature, area:db, P1]
@@ -184,6 +194,7 @@ items:
       - A school admin can't read `post_link_clicks`, directly or through any RPC (pgTAP).
 
   - key: POST-02
+    state: closed
     title: "Admin: write, preview, schedule and publish school posts"
     epic: EPIC-POSTS
     labels: [type:feature, area:admin, area:ui, P1]
@@ -202,6 +213,7 @@ items:
       - Links open in a new tab with rel="noopener noreferrer".
 
   - key: POST-03
+    state: closed
     title: "Alumni: School posts page, article page and Support section"
     epic: EPIC-POSTS
     labels: [type:feature, area:ui, area:directory, P1]
@@ -221,6 +233,7 @@ items:
       - The nav entry is the shared nav component, with no per-page copy.
 
   - key: POST-04
+    state: closed
     title: "Optional notification email when a post is published"
     epic: EPIC-POSTS
     labels: [type:feature, area:email, P1]
@@ -237,6 +250,7 @@ items:
       - Drafts and scheduled posts never trigger an email before they publish.
 
   - key: POST-05
+    state: closed
     title: "School posts test evidence and content-safety checks"
     epic: EPIC-POSTS
     labels: [type:test, area:db, P1]
@@ -274,6 +288,18 @@ items:
       agrees schools should see it. Until then `post_link_clicks` has no school-staff read.
     ac:
       - Counts are per post and never identify an alumnus.
+
+  - key: POST-08
+    title: "School posts follow-ups left out of the first build"
+    epic: EPIC-POSTS
+    labels: [type:feature, area:ui, P2]
+    size: M
+    depends: [POST-03]
+    summary: |
+      PR 317 shipped POST-01..POST-05 without these parts of their scope: optional English and French versions of
+      a post, news categories, the order of fundraising posts, and a latest-posts block on the alumni home page.
+    ac:
+      - Each part is built, or recorded in docs/DECISIONS.md as dropped.
 
   # ---------------------------------------------------------------- school page (links and contacts)
   - key: SCH-01

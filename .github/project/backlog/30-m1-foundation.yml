@@ -22,6 +22,7 @@ items:
       - CI fails if the generated types drift from the migrations.
 
   - key: FND-02
+    state: closed
     title: "Design system: Tailwind v4 + shadcn/ui + tenant theme tokens"
     labels: [type:feature, area:ui, P0, launch-blocker]
     size: L
