@@ -21,7 +21,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ size
   const logo = school ? await inlineImage(schoolBranding(school).logo, request.url) : null;
 
   return new ImageResponse(
-    // AppSplash: a centred column, 20px apart, of an 80px logo (or first letter), the short name and a short bar.
+    // AppSplash: a centred column, 20px apart, of an 80px logo (or first letter) and the short name. Not its bar: a
+    // picture can't move, and a bar that sits still while iOS reaches the server looked stuck. The splash's bar shows
+    // up already part filled for the time spent here. An empty 4px row keeps the logo and name where they will be.
     <div
       style={{
         width: "100%",
@@ -62,14 +64,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ size
         </div>
       )}
       <div style={{ fontSize: px(18), fontWeight: 600, letterSpacing: "-0.01em" }}>{name}</div>
-      <div
-        style={{
-          width: px(96),
-          height: px(4),
-          borderRadius: px(4),
-          background: "rgba(255,255,255,0.2)",
-        }}
-      />
+      <div style={{ width: px(96), height: px(4) }} />
     </div>,
     {
       width: width * ratio,
