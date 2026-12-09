@@ -2,8 +2,8 @@
 // on the Home Screen icon until the first page paints, unless the page names an apple-touch-startup-image for the
 // exact screen: one per iPhone screen size, portrait, in device pixels. iOS reads them when the app is added to the
 // Home Screen, so an app added before they existed shows them only once it is added again.
-// app/api/app/splash/[size]/route.tsx draws them like components/AppSplash.tsx, so the launch screen hands over to
-// the first-load splash without a jump.
+// app/api/app/splash/[size]/route.tsx draws them like components/AppSplash.tsx (without its bar, which a picture
+// can't move), so the launch screen hands over to the first-load splash without a jump.
 
 /** iPhone screens in CSS pixels (portrait) and their pixel ratio. */
 const SCREENS: readonly { width: number; height: number; ratio: number }[] = [

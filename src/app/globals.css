@@ -385,23 +385,25 @@ html[data-ios-app] .install-card {
   }
 }
 
-/* The first-load screen (components/AppSplash.tsx): the logo breathes and a short bar sweeps across. */
-/* Only before the app has started: a save or refresh can re-render the bar's Suspense fallback, and the splash
-   must not cover the page then (components/AppViewport.tsx sets data-booted). */
-html[data-booted] [data-app-splash] {
-  display: none;
-}
+/* The first-load screen (components/AppSplash.tsx): the logo breathes and the bar fills, quickly at first, then
+   slower and slower, never quite full (lib/pwa/splash-script.ts starts it where the time already waited puts it). */
 .app-splash-pulse {
   animation: app-splash-pulse 1.6s ease-in-out infinite;
 }
-.app-splash-bar::after {
-  content: "";
-  display: block;
-  height: 100%;
-  width: 40%;
-  border-radius: inherit;
-  background: currentColor;
-  animation: app-splash-sweep 1.2s ease-in-out infinite;
+.app-splash-fill {
+  width: 0;
+  animation: app-splash-fill 14s cubic-bezier(0.05, 0.75, 0.15, 1) forwards;
+}
+/* The bar is in (AppReady, once React has put it on the page): the splash script runs the fill to the end, then the
+   splash fades out. This part needs no script. */
+body:has([data-app-ready]:not([hidden] *)) [data-app-splash] {
+  pointer-events: none;
+  animation: app-splash-out 260ms ease-in 180ms forwards;
+}
+/* Gone for good once the app has started: a refresh can re-render the bar's Suspense boundary without it for a
+   moment, and the splash must not come back over the page then (the splash script sets data-booted). */
+html[data-booted] [data-app-splash] {
+  display: none;
 }
 @keyframes app-splash-pulse {
   50% {
@@ -409,12 +411,21 @@ html[data-booted] [data-app-splash] {
     scale: 0.96;
   }
 }
-@keyframes app-splash-sweep {
-  from {
-    translate: -100% 0;
-  }
+@keyframes app-splash-fill {
   to {
-    translate: 250% 0;
+    width: 92%;
+  }
+}
+@keyframes app-splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* A bar that jumps straight to nearly full says nothing: without motion, the splash shows the logo and name only. */
+@media (prefers-reduced-motion: reduce) {
+  .app-splash-bar {
+    visibility: hidden;
   }
 }
 

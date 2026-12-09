@@ -70,8 +70,6 @@ export function AppViewport() {
 
   useEffect(() => {
     const root = document.documentElement;
-    // The app has started: the first-load splash never comes back (globals.css, `[data-app-splash]`).
-    root.setAttribute("data-booted", "");
     const debug = new URLSearchParams(window.location.search).has("viewport");
     const probe = document.createElement("div");
     if (debug) {

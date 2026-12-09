@@ -2,7 +2,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Suspense } from "react";
-import { AppSplash } from "@/components/AppSplash";
+import { AppReady, AppSplash } from "@/components/AppSplash";
 import { AppViewport } from "@/components/AppViewport";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { LanguageProvider } from "@/components/LanguageProvider";
@@ -83,9 +83,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <LanguageProvider>
             {/* The one nav bar (docs/design/nav-bar.md). In the layout, it stays put while a page loads; actions
                 that change what it shows revalidate the root layout. While it reads who the person is on a full
-                page load, the school's splash screen shows instead of a blank page (components/AppSplash.tsx). */}
-            <Suspense fallback={<AppSplash school={school} />}>
+                page load, the school's splash screen covers the page from its first bytes, and goes once the bar
+                (with AppReady) is in (components/AppSplash.tsx). */}
+            <AppSplash school={school} />
+            <Suspense>
               <Nav />
+              <AppReady />
             </Suspense>
             <AppViewport />
             <ServiceWorker />
