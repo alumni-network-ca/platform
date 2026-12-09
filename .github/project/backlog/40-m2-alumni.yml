@@ -69,6 +69,7 @@ items:
       - Duplicate submissions update the existing pending request.
 
   - key: ONB-04
+    state: closed
     title: "Access request review: approve (link or create), needs-info, reject"
     epic: EPIC-ONB
     labels: [type:feature, area:onboarding, area:admin, P0, launch-blocker]
@@ -126,6 +127,7 @@ items:
       Clear EN/FR pages for each state, with next steps and the support contact. FND-09's landing routing sends each
       state here after sign-in. Route guards: no directory or profile pages until the membership is active. Server
       checks back the guards, not just redirects.
+      The four state pages, landing routing and the server-side guards are built. Left: a button for applicants to withdraw their own request (PR 285 sends the withdrawal email, but nothing triggers it yet).
     ac:
       - Pending and rejected users get no private-directory data from pages or from direct API requests.
 
@@ -490,6 +492,7 @@ items:
       - **Export:** JSON of the user's profile, channels, preferences, consents and contact events they initiated.
       - **Delete:** after re-authentication, removes this school's profile and membership, and purges it within 30 days
         (DEC-08). The login itself is removed only when the person has no membership left at another school. Audited, with minimal personal data in the audit.
+      Export, delete with re-authentication, and the audit row are built (PR 249). Left: the job that purges deleted profiles after 30 days; nothing purges them yet.
     ac:
       - After deletion, the person can't be found anywhere in the directory, and sign-in fails.
 
@@ -523,6 +526,7 @@ items:
 
   # ---------------------------------------------------------------- directory (WS3)
   - key: DIR-01
+    state: closed
     title: "search_directory RPC: combined filters, text search, pagination, indexes"
     epic: EPIC-DIR
     labels: [type:feature, area:directory, area:db, P0, launch-blocker]

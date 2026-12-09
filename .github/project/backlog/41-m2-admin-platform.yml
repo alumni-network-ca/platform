@@ -478,6 +478,7 @@ items:
       - A consent row exists for every onboarded user with the current versions.
 
   - key: PUB-03
+    state: closed
     title: "Root site alumninetwork.ca ('for schools')"
     epic: EPIC-PUB
     labels: [type:feature, area:public, P2]
