@@ -241,9 +241,8 @@ export function navModel(input: NavInput): NavModel {
       section(
         "account",
         [
-          item("emailAndSignIn", "/account/email"),
-          // Where notifications are set up, not only behind the bell (notifications.md §3).
-          item("notifications", "/notifications/settings"),
+          // Notifications, messages, email, password and privacy, one page (docs/design/settings.md).
+          item("settings", "/settings"),
           language,
           installApp,
           // The download is a POST from the "Your data" box on /me (each export is audited).
@@ -383,7 +382,7 @@ export function navModel(input: NavInput): NavModel {
           item("twoFactor", "/account/email", {
             chip: user?.twoFactor ? { text: t.on, kind: "good" } : undefined,
           }),
-          item("notifications", "/notifications/settings"),
+          item("settings", "/settings"),
           language,
           installApp,
         ],
