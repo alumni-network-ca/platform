@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { FieldSkeleton, LoadingStatus, TextLines, times } from "./parts";
 import { ui } from "@/components/admin/parts";
+import { cn } from "@/lib/utils";
 
 // Skeletons of the school admin pages and the platform console. They render inside the shell's <main>, under the
 // nav bar and beside the admin menu, which stay in place while the page loads.
@@ -81,9 +82,32 @@ export function AdminDashboardSkeleton({ label }: { label: string }) {
     <>
       <LoadingStatus label={label} />
       <Title action />
-      <Skeleton className="h-[88px] rounded-lg" />
-      <Stats count={4} />
-      <Panel lines={5} />
+      <div className={ui.dashRow} aria-hidden="true">
+        <Skeleton className={cn(ui.dashWide, "h-[300px] rounded-lg")} />
+        <div className={ui.dashNarrow}>
+          <Panel lines={3} />
+        </div>
+      </div>
+      <div className={ui.panel} aria-hidden="true">
+        <Skeleton className="h-5 w-56" />
+        <div className={ui.journeyGrid}>
+          {times(4).map((i) => (
+            <div key={i} className={ui.statCard}>
+              <Skeleton className="h-8 w-14" />
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-3 w-36 max-w-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className={ui.dashRowTop} aria-hidden="true">
+        <div className={ui.dashWide}>
+          <Panel lines={5} />
+        </div>
+        <div className={ui.dashNarrow}>
+          <Panel lines={4} />
+        </div>
+      </div>
     </>
   );
 }
