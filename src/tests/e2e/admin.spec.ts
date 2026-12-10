@@ -10,7 +10,8 @@ for (const role of ["admin", "reviewer"] as const) {
     await page.goto("/admin");
     const sidebar = page.getByRole("navigation", { name: "Dashboard", exact: true });
     await expect(sidebar.getByRole("link")).toHaveCount(role === "reviewer" ? 4 : 9);
-    await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
+    // The dashboard's heading is the greeting (AdmDashboard, redesigned 2026-12-10).
+    await expect(page.getByRole("heading", { level: 1, name: /^Welcome back/ })).toBeVisible();
     expect(await blockingViolations(page)).toEqual([]);
   });
 }
@@ -383,7 +384,7 @@ test("school console screens pass accessibility and fit the viewport", async ({
 }, info) => {
   await signInAs(context, baseURL!, accounts.admin);
   const screens = [
-    { path: "/admin", heading: "Dashboard", image: "dashboard" },
+    { path: "/admin", heading: /^Welcome back/, image: "dashboard" },
     { path: "/admin/approvals", heading: "Approvals" },
     { path: "/admin/alumni", heading: "Alumni", image: "roster" },
     { path: "/admin/alumni/00000000-0000-4000-8000-000000000001", heading: "Ari Benaroch" },
@@ -411,7 +412,7 @@ test("French staff copy renders on the server and in forms", async ({ page, cont
   await context.addCookies([{ name: "herzliah-language", value: "fr", url: baseURL! }]);
   await signInAs(context, baseURL!, accounts.admin);
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Tableau de bord", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Bon retour/ })).toBeVisible();
   await page.goto("/admin/templates");
   await expect(
     page.getByRole("heading", { level: 1, name: "Modèles de courriel", exact: true }),
