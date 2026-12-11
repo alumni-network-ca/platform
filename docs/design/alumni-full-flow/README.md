@@ -92,6 +92,21 @@ Only these copies were changed (EPIC-EVT, milestone M2); the cloud canvas doesn'
 | `AdmPostEvent`, `AdmEventReview` | New A7.5 admin event form, which publishes at once. New A7.6 review page, where a reject needs a reason; its `viewer` tweak shows the reviewer's read-only view. |
 | `NavBar` | The alumni link **Posts** becomes **News & events**, as does the staff-alumnus menu item. |
 
+## Dashboard redesign · December 10, 2026
+
+Drawn on a separate cloud canvas, "Admin dashboard redesign" (claude.ai artifact `TxCLUG7GUCpYq4TJhaBwR6`), and copied here as `AdmDashboard`. The repository copy imports the shared `NavBar`; the canvas draws the bar. Its tweaks are `role` (school_admin, reviewer), `state` (busy, caught_up, welcome) and `messages`.
+
+| Part | What it shows |
+|---|---|
+| Title | Greeting, school and today's date; the period as three linked buttons (`?period=`) instead of a select and Apply. |
+| Needs you | The pending count and the oldest wait on the brand colour, with the three requests that have waited longest and their match chip. With nothing pending: "You're all caught up". |
+| Also waiting | Needs info, reported messages (school admins and moderators, messages on) and events waiting for review (`posts.manage`). |
+| From sign-up to the directory | Pending and needs info are counted now; approved-not-published and published follow the period, as `admin_dashboard` computes them. |
+| Recent activity, Shortcuts | The last five audit rows, platform support highlighted; the school's `/join` link with Copy, and shortcuts filtered by permission. |
+| Record health | Overdue confirmations and bounced email, drawn as not tracked until FRS-04 and EML-05. |
+
+The A6.6 welcome is now a white card above the queue, so two brand-coloured blocks don't stack.
+
 ## Rules drawn on the canvas
 
 - **School admin** sees every school admin page. **Reviewer** sees the dashboard, decides sign-ups, reads the roster, records and audit log; no record actions, exports, templates, staff or settings (ADR 0005).
@@ -129,7 +144,7 @@ Signed-out pages use the `guest` role: FR, Sign in and the proposed Join now act
 
 | Screen | Route | Backlog | Database |
 |---|---|---|---|
-| **Built** · A1.1 Dashboard (`AdmDashboard`) | `/admin` | ADM-01, ADM-02 | `admin_dashboard`; period metrics and recent audit activity. Overdue confirmations need FRS-04, bounces EML-05 |
+| **Built** · A1.1 Dashboard (`AdmDashboard`, redesigned 2026-12-10) | `/admin` | ADM-01, ADM-02 | `admin_dashboard`, the three oldest pending `access_requests` with `access_request_matches`, `message_reports_queue`, pending `events`, `audit_log`. Overdue confirmations need FRS-04, bounces EML-05 |
 | **Built** · A1.2 Approval queue (`AdmQueue`) | `/admin/approvals` | ADM-05, ONB-08 | `access_requests`, `access_request_matches`; matches distinguish claimed and unclaimed records. School admins approve several at once with `approve_access_requests` |
 | **Built** · A1.3 Review a request (`AdmReview`) | `/admin/approvals/[id]` | ADM-05 | `decide_access_request` (approve and link or create, needs info, reject) |
 | **Built** · A2.1 Alumni roster (`AdmRoster`) | `/admin/alumni` | ADM-03 | `admin_roster`; the freshness filter needs FRS-04, the email column EML-05 |

@@ -10,78 +10,257 @@
 <helmet>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0}
-a{color:#7b1e3d}a:hover{color:#611630}
-select,button{font:inherit}
+body{margin:0;background:#f7f7f6}
+a{color:#7b1e3d;text-decoration:none}a:hover{color:#611630;text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.card-link:hover{border-color:#c3c9d6 !important;box-shadow:0 1px 3px rgba(11,33,89,.08);text-decoration:none}
+.row-link:hover{background:#faeef3 !important;text-decoration:none}
+.side-link:hover{background:#f3f4f7;text-decoration:none}
+.hero-row:hover{background:rgba(255,255,255,.12) !important;text-decoration:none}
+.tnum{font-variant-numeric:tabular-nums}
+@media (max-width:700px){.admin-side{max-width:none !important;flex-basis:100% !important;flex-direction:row !important;overflow-x:auto;border-right:0 !important;border-bottom:1px solid #e2e5ee;padding:8px 12px !important;gap:4px !important}.admin-side a{white-space:nowrap;gap:8px}}
 </style>
 </helmet>
-<div style="min-height: 960px; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column">
-  <dc-import name="NavBar" role="school_admin" active="admin" open="{{ false }}" hint-size="100%,66px"></dc-import>
+<div style="min-height: 100vh; background: #f7f7f6; font-family: Inter, Arial, sans-serif; color: #0b2159; display: flex; flex-direction: column; font-size: 14px">
+
+  <dc-import name="NavBar" role="{{role}}" active="admin" open="{{ false }}" hint-size="100%,66px"></dc-import>
+
   <div style="flex: 1; display: flex; flex-wrap: wrap">
-    <nav aria-label="Admin" style="flex: 1 1 200px; max-width: 232px; background: #ffffff; border-right: 1px solid #e2e5ee; padding: 20px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
-      <sc-for list="{{nav}}" as="n" hint-placeholder-count="10">
-        <a href="{{n.href}}" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: {{n.weight}}; background: {{n.bg}}; color: #0b2159; text-decoration: none">{{n.label}}<sc-if value="{{n.hasBadge}}" hint-placeholder-val="{{false}}"><span style="min-width: 22px; padding: 2px 7px; box-sizing: border-box; border-radius: 999px; background: #7b1e3d; color: #ffffff; font-size: 12px; font-weight: 700; text-align: center">{{n.badge}}</span></sc-if></a>
+    <!-- Admin sidebar -->
+    <nav aria-label="Admin" class="admin-side" style="flex: 1 1 200px; max-width: 232px; background: #ffffff; border-right: 1px solid #e2e5ee; padding: 20px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="9">
+        <a href="#" class="side-link" aria-current="{{n.current}}" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: {{n.weight}}; background: {{n.bg}}; color: #0b2159">{{n.label}}<sc-if value="{{n.hasBadge}}" hint-placeholder-val="{{false}}"><span class="tnum" style="min-width: 22px; padding: 2px 7px; box-sizing: border-box; border-radius: 999px; background: #7b1e3d; color: #ffffff; font-size: 12px; font-weight: 700; text-align: center">{{n.badge}}</span></sc-if></a>
       </sc-for>
     </nav>
-    <main style="flex: 999 1 640px; min-width: 0; padding: 32px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+    <main style="flex: 999 1 560px; min-width: 0; padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 36px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1240px">
+
+      <!-- Title row -->
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
-        <div style="display: flex; flex-direction: column; gap: 6px">
-          <h1 style="margin: 0; font-size: 28px; font-weight: 800">Good morning, Ruth</h1>
-          <p style="margin: 0; font-size: 15px; color: #3a4a70">7 sign-ups are waiting for a decision.</p>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <p style="margin: 0; font-size: 13px; font-weight: 600; color: #4a5575">Herzliah · Thursday, December 10</p>
+          <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em">Welcome back, Ruth</h1>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 6px">
-          <label for="dash-range" style="font-size: 13px; font-weight: 600">Period</label>
-          <select id="dash-range" style="padding: 9px 12px; border: 1px solid #8a93ab; border-radius: 7px; background: #ffffff; color: #0b2159; font-size: 14px"><option>Last 30 days</option><option>This school year</option><option>All time</option></select>
+        <div role="group" aria-label="Period" style="display: flex; padding: 4px; gap: 2px; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 10px">
+          <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 7px; font-size: 13px; font-weight: 600; background: {{p.bg}}; color: {{p.fg}}">{{p.label}}</button>
+          </sc-for>
         </div>
       </div>
-      <a href="AdmQueue.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 12px; background: #0b2159; color: #ffffff; text-decoration: none">
-        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #eab6ce">Needs you</span><span style="font-size: 22px; font-weight: 800">7 pending sign-ups · oldest waiting 4 days</span></span>
-        <span style="padding: 11px 18px; border-radius: 7px; background: #ffffff; color: #0b2159; font-weight: 700; font-size: 14px">Review queue →</span>
-      </a>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px">
-        <sc-for list="{{cards}}" as="c" hint-placeholder-count="7">
-          <a href="{{c.href}}" style="display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; color: #0b2159; text-decoration: none">
-            <span style="font-size: 13px; font-weight: 600; color: #3a4a70">{{c.label}}</span>
-            <span style="font-size: 32px; font-weight: 800; line-height: 1">{{c.value}}</span>
-            <span style="font-size: 12px; color: #4a5575">{{c.note}}</span>
-          </a>
-        </sc-for>
+
+      <!-- A6.6 welcome, once after accepting a staff invitation -->
+      <sc-if value="{{showWelcome}}" hint-placeholder-val="{{false}}">
+        <section aria-labelledby="welcome-title" style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h2 id="welcome-title" style="margin: 0; font-size: 20px; font-weight: 800">Welcome to the team, Ruth</h2>
+              <p style="margin: 0; color: #3a4a70">You’re a {{roleWord}} at Herzliah. Here’s where to start.</p>
+            </div>
+            <button type="button" onClick="{{dismissWelcome}}" style="min-height: 36px; padding: 0 14px; border: 1px solid #c3c9d6; border-radius: 8px; background: #ffffff; color: #0b2159; font-size: 13px; font-weight: 600">Dismiss</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+            <a href="#" class="card-link" style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid #e2e5ee; border-radius: 10px; color: #0b2159"><strong>Review sign-up requests</strong><span style="color: #4a5575; font-size: 13px">Approve graduates, ask for details or decline.</span></a>
+            <a href="#" class="card-link" style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid #e2e5ee; border-radius: 10px; color: #0b2159"><strong>Look up a graduate</strong><span style="color: #4a5575; font-size: 13px">Search records by name or class.</span></a>
+            <a href="#" class="card-link" style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid #e2e5ee; border-radius: 10px; color: #0b2159"><strong>See what staff have done</strong><span style="color: #4a5575; font-size: 13px">Every approval, role change and record edit is in the audit log.</span></a>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- Row 1: what needs you -->
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+
+        <sc-if value="{{busy}}" hint-placeholder-val="{{true}}">
+          <section aria-labelledby="queue-title" style="flex: 2 1 420px; min-width: 0; background: #0b2159; color: #ffffff; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #eab6ce">Needs you</span>
+                <h2 id="queue-title" style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2"><span class="tnum">7</span> sign-ups waiting for a decision</h2>
+                <p style="margin: 0; color: #d2d7e4">The oldest has waited 4 days. Applicants can’t see the directory until you decide.</p>
+              </div>
+              <a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 8px; background: #ffffff; color: #0b2159; font-weight: 700; text-decoration: none">Open the queue
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+            </div>
+            <div style="display: flex; flex-direction: column; border-top: 1px solid #6b7a9e">
+              <span style="padding: 12px 0 6px; font-size: 12px; font-weight: 600; color: #b8c0d8">Waiting longest</span>
+              <sc-for list="{{oldest}}" as="r" hint-placeholder-count="3">
+                <a href="#" class="hero-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 10px; margin: 0 -10px; border-radius: 8px; color: #ffffff; background: transparent">
+                  <span style="width: 34px; height: 34px; border-radius: 999px; background: #d6e2ff; color: #0b2159; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none">{{r.initials}}</span>
+                  <span style="display: flex; flex-direction: column; flex: 1 1 160px; min-width: 0"><strong style="font-size: 14px">{{r.name}}</strong><span style="font-size: 13px; color: #b8c0d8">Class of {{r.year}}</span></span>
+                  <sc-if value="{{r.hasChip}}" hint-placeholder-val="{{false}}"><span style="padding: 3px 9px; border-radius: 999px; background: #d6e2ff; color: #0b2159; font-size: 12px; font-weight: 600">{{r.chip}}</span></sc-if>
+                  <span class="tnum" style="font-size: 13px; color: #d2d7e4; min-width: 92px; text-align: right">{{r.waited}}</span>
+                </a>
+              </sc-for>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{calm}}" hint-placeholder-val="{{false}}">
+          <section aria-labelledby="calm-title" style="flex: 2 1 420px; min-width: 0; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
+            <span style="width: 48px; height: 48px; border-radius: 999px; background: #e3f2ea; color: #1d6b43; display: grid; place-items: center; flex: none">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 240px">
+              <h2 id="calm-title" style="margin: 0; font-size: 20px; font-weight: 800">You’re all caught up</h2>
+              <p style="margin: 0; color: #3a4a70">No sign-ups are waiting for a decision. New requests show up here and in the Approvals badge.</p>
+            </div>
+            <a href="#" style="font-weight: 600">Approval history</a>
+          </section>
+        </sc-if>
+
+        <section aria-labelledby="waiting-title" style="flex: 1 1 260px; min-width: 0; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+          <h2 id="waiting-title" style="margin: 0 0 6px; font-size: 15px; font-weight: 700">Also waiting</h2>
+          <sc-for list="{{waiting}}" as="w" hint-placeholder-count="3">
+            <a href="#" class="row-link" style="display: flex; align-items: center; gap: 12px; padding: 10px; margin: 0 -10px; border-radius: 8px; color: #0b2159; background: transparent">
+              <span class="tnum" style="min-width: 36px; height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 8px; background: {{w.tint}}; color: {{w.ink}}; display: grid; place-items: center; font-weight: 800; font-size: 15px">{{w.count}}</span>
+              <span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><strong style="font-size: 14px">{{w.label}}</strong><span style="font-size: 13px; color: #4a5575">{{w.note}}</span></span>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a93ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
+            </a>
+          </sc-for>
+          <sc-if value="{{nothingWaiting}}" hint-placeholder-val="{{false}}"><p style="margin: 0; color: #4a5575">Nothing else needs you.</p></sc-if>
+        </section>
       </div>
-      <section style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
-        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Recent activity</h2><a href="AdmAudit.dc.html" style="font-size: 14px; font-weight: 600">Audit log →</a></div>
-        <sc-for list="{{activity}}" as="a" hint-placeholder-count="4">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid #eef0f4; font-size: 14px"><span>{{a.text}}</span><span style="color: #4a5575">{{a.when}}</span></div>
-        </sc-for>
+
+      <!-- Row 2: sign-up journey -->
+      <section aria-labelledby="journey-title" style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+          <h2 id="journey-title" style="margin: 0; font-size: 17px; font-weight: 700">From sign-up to the directory</h2>
+          <span style="font-size: 13px; color: #4a5575">Waiting counts are right now · the rest are {{periodLower}}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px">
+          <sc-for list="{{journey}}" as="j" hint-placeholder-count="4">
+            <a href="#" class="card-link" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid #e2e5ee; border-radius: 10px; color: #0b2159; background: #ffffff">
+              <span style="display: flex; justify-content: flex-end; align-items: center; gap: 8px"><span style="padding: 2px 8px; border-radius: 999px; background: #eef0f4; color: #3a4a70; font-size: 11px; font-weight: 600">{{j.scope}}</span></span>
+              <span class="tnum" style="font-size: 34px; font-weight: 800; line-height: 1">{{j.value}}</span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{j.label}}</strong><span style="font-size: 13px; color: #4a5575">{{j.note}}</span></span>
+              <span aria-hidden="true" style="height: 6px; border-radius: 999px; background: #eef0f4; overflow: hidden"><span style="display: block; height: 100%; width: {{j.bar}}; background: {{j.barColor}}; border-radius: 999px"></span></span>
+            </a>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #3a4a70">{{journeyNote}}</p>
       </section>
+
+      <!-- Row 3: activity + shortcuts -->
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section aria-labelledby="activity-title" style="flex: 2 1 420px; min-width: 0; background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+            <h2 id="activity-title" style="margin: 0; font-size: 17px; font-weight: 700">Recent activity</h2>
+            <a href="#" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600">Audit log<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+          </div>
+          <sc-for list="{{activity}}" as="a" hint-placeholder-count="5">
+            <div style="display: flex; gap: 12px; padding: 12px; margin: 0 -12px; border-radius: 8px; background: {{a.bg}}; border: 1px solid {{a.border}}">
+              <span style="width: 32px; height: 32px; border-radius: 999px; background: {{a.avatarBg}}; color: {{a.avatarFg}}; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none">{{a.initials}}</span>
+              <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+                <span style="font-size: 14px; line-height: 1.4">{{a.text}}</span>
+                <sc-if value="{{a.hasDetail}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #7a4a00; font-weight: 500">{{a.detail}}</span></sc-if>
+              </span>
+              <span style="font-size: 13px; color: #4a5575; white-space: nowrap">{{a.when}}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <section aria-labelledby="shortcuts-title" style="background: #ffffff; border: 1px solid #e2e5ee; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+            <h2 id="shortcuts-title" style="margin: 0 0 4px; font-size: 15px; font-weight: 700">Shortcuts</h2>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; background: #faeef3">
+              <span style="font-size: 13px; font-weight: 600">Your sign-up link</span>
+              <span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+                <code style="flex: 1 1 140px; min-width: 0; padding: 8px 10px; border-radius: 6px; background: #ffffff; border: 1px solid #e2e5ee; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">herzliah.alumninetwork.ca/join</code>
+                <button type="button" onClick="{{copy}}" style="min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #7b1e3d; color: #ffffff; font-size: 13px; font-weight: 600">{{copyLabel}}</button>
+              </span>
+              <span style="font-size: 12px; color: #3a4a70">Share it in school emails. Everyone who joins still waits for a reviewer.</span>
+            </div>
+            <sc-for list="{{shortcuts}}" as="s" hint-placeholder-count="3">
+              <a href="#" class="row-link" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 10px; margin: 0 -10px; border-radius: 8px; color: #0b2159; font-weight: 600; background: transparent">{{s.label}}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a93ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg></a>
+            </sc-for>
+          </section>
+
+          <section aria-labelledby="health-title" style="background: #ffffff; border: 1px dashed #c3c9d6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+            <h2 id="health-title" style="margin: 0; font-size: 15px; font-weight: 700">Record health</h2>
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span>Overdue confirmations</span><span style="color: #4a5575">Not tracked yet</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span>Bounced email</span><span style="color: #4a5575">Not tracked yet</span></div>
+            <p style="margin: 0; font-size: 12px; color: #4a5575">These arrive with yearly confirmations and email delivery tracking.</p>
+          </section>
+        </div>
+      </div>
     </main>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["school_admin","reviewer"],"default":"school_admin"},"state":{"editor":"enum","options":["busy","caught_up","welcome"],"default":"busy"},"messages":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { period: '30d', copied: false, dismissed: false }; }
   renderVals() {
-    var active = 'dashboard';
-    var items = [['dashboard', 'Dashboard', 'AdmDashboard.dc.html'], ['queue', 'Approvals', 'AdmQueue.dc.html', 7], ['roster', 'Alumni', 'AdmRoster.dc.html'], ['templates', 'Email templates', 'AdmTemplates.dc.html'], ['posts', 'Posts', 'AdmPosts.dc.html'], ['freshness', 'Freshness', 'AdmFreshness.dc.html'], ['exports', 'Exports', 'AdmExport.dc.html'], ['staff', 'Staff', 'AdmStaff.dc.html'], ['audit', 'Audit log', 'AdmAudit.dc.html'], ['settings', 'Settings', 'AdmSettings.dc.html']];
+    var self = this;
+    var role = this.props.role ?? 'school_admin';
+    var st = this.props.state ?? 'busy';
+    var messages = this.props.messages ?? true;
+    var admin = role === 'school_admin';
+    var calm = st === 'caught_up';
+    var period = this.state.period;
+    var pending = calm ? 0 : 7;
+    var reports = messages ? 2 : 0;
+
+    var items = [['Dashboard', 0, true], ['Approvals', pending], ['Alumni', 0]];
+    if (admin) items.push(['Email templates', 0], ['Posts', 0], ['Staff', 0], ['School page', 0]);
+    items.push(['Audit log', 0]);
+    if (messages) items.push(['Message reports', reports]);
+    if (admin) items.push(['Settings', 0]);
     var nav = items.map(function (it) {
-      var on = it[0] === active;
-      return { label: it[1], href: it[2], badge: it[3] || 0, hasBadge: !!it[3], weight: on ? '700' : '500', bg: on ? '#faeef3' : 'transparent' };
+      return { label: it[0], badge: it[1], hasBadge: !!it[1], weight: it[2] ? '700' : '500', bg: it[2] ? '#faeef3' : 'transparent', current: it[2] ? 'page' : 'false' };
     });
-    var cards = [
-      { label: 'Pending review', value: '7', note: 'Sign-ups waiting for a decision', href: 'AdmQueue.dc.html' },
-      { label: 'Needs info', value: '2', note: 'Waiting on the applicant', href: 'AdmQueue.dc.html' },
-      { label: 'Approved, not published', value: '12', note: 'Haven’t finished onboarding', href: 'AdmRoster.dc.html' },
-      { label: 'Published profiles', value: '200', note: 'Visible to members', href: 'AdmRoster.dc.html' },
-      { label: 'Overdue confirmation', value: '9', note: 'No reply after 2 reminders', href: 'AdmFreshness.dc.html' },
-      { label: 'Bounced email', value: '3', note: 'Address no longer works', href: 'AdmRoster.dc.html' },
-      { label: 'Contacts initiated', value: '46', note: 'Contact details revealed — not messages sent', href: 'AdmAudit.dc.html' }
+
+    var periodDefs = [['30d', 'Last 30 days', 'in the last 30 days'], ['year', 'This school year', 'this school year'], ['all', 'All time', 'all time']];
+    var periods = periodDefs.map(function (p) {
+      var on = p[0] === period;
+      return { label: p[1], pressed: on ? 'true' : 'false', bg: on ? '#0b2159' : 'transparent', fg: on ? '#ffffff' : '#3a4a70', pick: function () { self.setState({ period: p[0] }); } };
+    });
+    var periodLower = periodDefs.filter(function (p) { return p[0] === period; })[0][2];
+
+    var oldest = [
+      { initials: 'LM', name: 'Leo Mizrahi', year: '2019', waited: 'Waiting 4 days', chip: 'Possible match', hasChip: true },
+      { initials: 'SA', name: 'Sarah Azoulay', year: '2008', waited: 'Waiting 3 days', chip: 'Same student ID', hasChip: true },
+      { initials: 'JC', name: 'Jonathan Cohen', year: '2021', waited: 'Waiting 2 days', chip: '', hasChip: false }
     ];
+
+    var waiting = [{ count: 2, label: 'Needs info', note: 'Waiting on the applicant’s reply', tint: '#fff4de', ink: '#7a4a00' }];
+    if (messages) waiting.push({ count: reports, label: 'Reported messages', note: 'Read and decide', tint: '#fde7e7', ink: '#9b1c1c' });
+    if (admin) waiting.push({ count: 1, label: 'Event to review', note: 'Class of 2016 reunion', tint: '#e2f1f1', ink: '#0e5c5c' });
+
+    var nums = { '30d': [12, 23], year: [31, 148], all: [44, 612] }[period];
+    function pct(n) { return Math.max(4, Math.round(n / Math.max(pending, 2, nums[0], nums[1]) * 100)) + '%'; }
+    var journey = [
+      { step: 'Step 1', scope: 'Now', value: pending, label: 'Pending review', note: 'Sign-ups waiting for a decision', bar: pct(pending), barColor: '#7b1e3d' },
+      { step: 'Step 1b', scope: 'Now', value: 2, label: 'Needs info', note: 'You asked; they haven’t replied', bar: pct(2), barColor: '#b7791f' },
+      { step: 'Step 2', scope: periodDefs.filter(function (p) { return p[0] === period; })[0][1], value: nums[0], label: 'Approved, not published', note: 'Haven’t finished their profile', bar: pct(nums[0]), barColor: '#3a4a70' },
+      { step: 'Step 3', scope: periodDefs.filter(function (p) { return p[0] === period; })[0][1], value: nums[1], label: 'Published', note: 'Visible to members', bar: pct(nums[1]), barColor: '#0b2159' }
+    ];
+    var journeyNote = nums[0] + ' approved graduates haven’t published a profile yet. They can sign in, but classmates can’t find them in the directory yet.';
+
     var activity = [
-      { text: 'Ruth Klein approved Dana Levy (2014)', when: '2 h ago' },
-      { text: 'Avi Sasson (reviewer) asked Leo Mizrahi (2019) for more info', when: 'Yesterday' },
-      { text: 'Ruth Klein approved the French “Access approved” template', when: 'Oct 26' },
-      { text: 'Annual confirmation emails sent to 18 alumni', when: 'Oct 25' }
-    ];
-    return { nav: nav, cards: cards, activity: activity };
+      { initials: 'RK', text: 'Ruth Klein approved Dana Levy (2014)', when: '2 h ago' },
+      { initials: 'AS', text: 'Avi Sasson asked Leo Mizrahi (2019) for more info', when: 'Yesterday' },
+      { initials: 'PA', text: 'Platform support opened access to Herzliah for 2 hours', detail: 'Reason: help with a duplicate record', when: 'Dec 8', warn: true },
+      { initials: 'RK', text: 'Ruth Klein published the post “Winter campaign 2026”', when: 'Dec 7' },
+      { initials: 'AS', text: 'Avi Sasson declined a request from Mark Stein (2030)', when: 'Dec 6' }
+    ].map(function (a) {
+      return { initials: a.initials, text: a.text, when: a.when, detail: a.detail || '', hasDetail: !!a.detail,
+        bg: a.warn ? '#fff8eb' : 'transparent', border: a.warn ? '#f2d49b' : 'transparent',
+        avatarBg: a.warn ? '#f2d49b' : '#eef0f4', avatarFg: a.warn ? '#5c3700' : '#0b2159' };
+    });
+
+    var shortcuts = [{ label: 'Look up a graduate' }];
+    if (admin) shortcuts.push({ label: 'Write a post' }, { label: 'Invite a staff member' });
+    else shortcuts.push({ label: 'Approval history' });
+
+    return {
+      role: role, roleWord: admin ? 'school admin' : 'reviewer',
+      nav: nav, periods: periods, periodLower: periodLower,
+      showWelcome: st === 'welcome' && !this.state.dismissed,
+      dismissWelcome: function () { self.setState({ dismissed: true }); },
+      busy: !calm, calm: calm, oldest: oldest, waiting: waiting, nothingWaiting: waiting.length === 0,
+      journey: journey, journeyNote: journeyNote, activity: activity, shortcuts: shortcuts,
+      copyLabel: this.state.copied ? 'Copied' : 'Copy',
+      copy: function () { self.setState({ copied: true }); setTimeout(function () { self.setState({ copied: false }); }, 1800); }
+    };
   }
 }
 </script>

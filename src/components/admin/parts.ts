@@ -86,6 +86,42 @@ export const ui = {
     "[&_small]:mb-1.5 [&_small]:block [&_small]:font-bold [&_small]:text-on-brand-accent [&_strong]:block [&_strong]:text-[1.375rem]",
     focusRing,
   ),
+  // The dashboard (A1.1, redesigned 2026-12-10: docs/design/alumni-full-flow/AdmDashboard.dc.html).
+  /** The period as three linked buttons; the current one is filled. */
+  periodGroup: "flex flex-wrap gap-0.5 rounded-[10px] border bg-card p-1",
+  periodLink: cn(
+    "inline-flex min-h-9 items-center rounded-md px-3.5 text-sm font-semibold text-subtle-foreground transition-colors hover:bg-accent hover:text-foreground",
+    "aria-[current=page]:bg-brand aria-[current=page]:text-brand-foreground",
+    focusRing,
+  ),
+  /** Two columns that stack on a phone: a wide one, then a narrow one. */
+  dashRow: "flex flex-wrap items-stretch gap-4",
+  dashRowTop: "flex flex-wrap items-start gap-4",
+  dashWide: "min-w-0 flex-[2_1_420px]",
+  dashNarrow: "flex min-w-0 flex-[1_1_260px] flex-col gap-4",
+  /** The queue on the brand colour, with the requests that have waited longest. */
+  queuePanel:
+    "flex flex-col gap-4 rounded-lg bg-brand px-6 py-5.5 text-brand-foreground [&_h2]:text-2xl [&_h2]:leading-tight [&_h2]:font-extrabold",
+  queueEyebrow: "text-xs font-bold tracking-[0.08em] text-on-brand-accent uppercase",
+  queueRow: cn(
+    "-mx-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-md px-2.5 py-2.5 text-brand-foreground transition-colors hover:bg-white/10",
+    focusRing,
+  ),
+  /** A row in a white panel that opens a page. */
+  listRow: cn(
+    "-mx-2.5 flex items-center gap-3 rounded-md px-2.5 py-2.5 text-foreground transition-colors hover:bg-primary-soft",
+    focusRing,
+  ),
+  initials:
+    "grid size-8 flex-none place-items-center rounded-full bg-muted text-xs font-bold text-foreground",
+  countTile:
+    "grid h-9 min-w-9 flex-none place-items-center rounded-md px-2 text-md font-extrabold tabular-nums",
+  journeyGrid: "grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-3",
+  journeyBar:
+    "h-1.5 overflow-hidden rounded-full bg-muted [&>span]:block [&>span]:h-full [&>span]:rounded-full",
+  /** A panel for figures the app does not track yet. */
+  panelPlanned: "border-dashed border-border-strong",
+
   /** Tabs under a page's title: the current one is underlined in the school's colour. */
   adminTabs: cn(
     "flex flex-wrap gap-1.5 border-b",
@@ -127,13 +163,13 @@ export const ui = {
     "flex items-center gap-2.5 text-[1rem] [&_input]:size-[18px] [&_input]:accent-primary",
   roleCardLabel: "text-xs font-bold tracking-[0.06em] text-muted-foreground uppercase",
 
-  // The welcome banner after accepting a staff invitation (A6.6).
-  welcomeBanner: "grid gap-4.5 rounded-xl bg-brand px-7 py-6.5 text-brand-foreground",
+  // The welcome card after accepting a staff invitation (A6.6), white since the dashboard redesign.
+  welcomeBanner: "grid gap-4 rounded-lg border bg-card px-6 py-5.5",
   welcomeHead:
-    "flex flex-wrap items-start justify-between gap-x-7 gap-y-3.5 [&_h2]:text-[1.625rem] [&_h2]:font-extrabold [&_h2]:tracking-[-0.02em] [&_p]:mt-2 [&_p]:text-on-brand-soft",
-  welcomeCards: "grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3",
+    "flex flex-wrap items-start justify-between gap-x-7 gap-y-3 [&_h2]:text-xl [&_h2]:font-extrabold [&_p]:mt-1 [&_p]:text-subtle-foreground",
+  welcomeCards: "grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3",
   welcomeCard: cn(
-    "grid gap-1.5 rounded-lg bg-card p-4.5 text-base leading-normal text-foreground transition-shadow hover:shadow-md [&_span]:text-subtle-foreground",
+    "grid gap-1 rounded-[10px] border px-4 py-3.5 text-base leading-normal text-foreground transition-[border-color,box-shadow] hover:border-input hover:shadow-sm [&_span]:text-sm [&_span]:text-muted-foreground",
     focusRing,
   ),
 
