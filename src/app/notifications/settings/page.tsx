@@ -41,11 +41,11 @@ export default async function Settings() {
     <main className={cn(frame.stack, "max-w-[760px] pb-16")}>
       <div>
         <Link
-          href="/notifications"
+          href="/settings"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft size={16} aria-hidden />
-          {t.notifications.back}
+          {t.settings.back}
         </Link>
         <h1 className={cn(pageTitle, "mt-2")}>{t.notifications.settingsTitle}</h1>
         <p className="mt-2 text-muted-foreground">{t.notifications.settingsIntro}</p>

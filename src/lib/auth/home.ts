@@ -64,7 +64,9 @@ export function canOpen(state: AccountState, path: string): boolean {
   if (under("/notifications") || under("/messages")) return isActiveMember(state);
   if (under("/onboarding") || under("/me")) return hasActiveProfile(state);
   // Sign-in settings are open to anyone signed in, whatever their state at this school.
-  if (pathname === "/account/email" || pathname === "/account/password") return true;
+  // The settings page (docs/design/settings.md) lists only the rows the person may open.
+  if (pathname === "/account/email" || pathname === "/account/password" || pathname === "/settings")
+    return true;
   // A platform admin with no role here may still sign up as a graduate of the school.
   if (pathname === "/join" && homeFor(state) === "/account/platform") return true;
   if (pathname === "/join/edit")

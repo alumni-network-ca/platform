@@ -3,6 +3,8 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
+import { BackArrow } from "@/components/icons";
+import { translations } from "@/lib/i18n";
 import { MIN_PASSWORD_LENGTH } from "@/config/auth";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -164,6 +166,10 @@ export function PasswordForm({
       )}
       {!recovery && (
         <Footer>
+          <Link className={footerLink} href="/settings">
+            <BackArrow />
+            {translations[locale].settings.back}
+          </Link>
           <Link className={footerLink} href="/account/email">
             {t.email}
           </Link>

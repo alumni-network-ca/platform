@@ -241,7 +241,7 @@ exist yet and leave a TODO with the backlog key.
 - My profile → `/me`
 - Edit profile → `/onboarding` (or the profile editor)
 - Who can see me → `/me` visibility section · chip = current visibility (good)
-- *Account*: Email and sign-in → `/account/email` · Notifications → `/notifications/settings` (added 2026-12-08, notifications.md §3) · Language (chip "English · Français") · Download my data (PUB-02 / Law 25)
+- *Account*: Settings → `/settings` ([`settings.md`](settings.md); replaced Email and sign-in and Notifications 2026-12-10) · Language (chip "English · Français") · Download my data (PUB-02 / Law 25)
 - Contact the alumni office (mailto institution reply-to) · Privacy policy and terms (PUB-02)
 - Sign out
 
@@ -259,12 +259,12 @@ exist yet and leave a TODO with the backlog key.
 
 **reviewer** — status line = school name
 - *Admin*: Dashboard → `/admin` · Approvals → queue · chip = pending count (count) · Alumni → roster · chip "Read-only" (info) · Audit log
-- *Account*: Two-factor and sign-in · chip "On" (good) · Notifications → `/notifications/settings` · Language
+- *Account*: Two-factor and sign-in · chip "On" (good) · Settings → `/settings` · Language
 - Sign out
 
 **school_admin** — status line = school name
 - *Admin*: Dashboard · Approvals (count chip) · Alumni · Posts (`posts.manage`; EPIC-POSTS) · Staff · School settings
-- *Account*: Two-factor and sign-in (chip "On") · Notifications → `/notifications/settings` · Language
+- *Account*: Two-factor and sign-in (chip "On") · Settings → `/settings` · Language
 - Sign out
 
 **school_admin or reviewer with `alsoAlumnus`** — status line "{School} · Class of {year}"; insert after *Admin*:

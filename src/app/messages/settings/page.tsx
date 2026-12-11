@@ -25,7 +25,7 @@ export default async function MessageSettings() {
 
   return (
     <main className={cn(frame.stack, "max-w-[640px] pb-16")}>
-      <BackLink href="/messages">{t.back}</BackLink>
+      <BackLink href="/settings">{all.settings.back}</BackLink>
       <h1 className={pageTitle}>{t.contact.settings}</h1>
       <ContactChoice initial={mine?.contact ?? "nobody"} t={t} alumniOn={alumniOn} />
       <div className="rounded-lg border bg-card p-4">
